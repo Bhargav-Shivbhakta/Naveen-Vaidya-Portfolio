@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Intro text</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="display: flex; flex-direction: column; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: {{ ink }}">
+<sc-if value="{{ showTop }}" hint-placeholder-val="{{ true }}">
+<div><p style="margin: 0 0 12px; font-size: 26px; line-height: 34px; font-weight: 600; letter-spacing: -0.01em">Professor of Mathematics<br>San Diego State University</p>
+<p style="margin: 0 0 24px; font-family: 'Newsreader', Georgia, serif; font-style: italic; font-size: 21px; line-height: 28px; color: {{ soft }}">The mathematics of stopping epidemics.</p>
+</div>
+</sc-if>
+<sc-if value="{{ showBottom }}" hint-placeholder-val="{{ true }}">
+<div>
+<div style="padding-top: 18px; border-top: 1px solid {{ rule }}; margin-bottom: 24px">
+<p style="margin: 0 0 4px; font-size: 17px; line-height: 24px; font-weight: 600">Director of the <a href="https://nvaidya.sdsu.edu/DiMoLab.html" style="color: {{ link }}; text-underline-offset: 3px">SDSU Disease Modeling Lab</a></p>
+<p style="margin: 0; font-size: 14px; line-height: 20px; font-style: italic; color: {{ soft }}">Home to PhD, master's and undergraduate researchers.</p>
+</div>
+<sc-if value="{{ showStats }}" hint-placeholder-val="{{ false }}"><div style="margin-bottom: 24px"><dc-import name="Stats" inverse="{{ inv }}" hint-size="100%,76px"></dc-import></div></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="{{ aboutHref }}" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 4px; background: {{ btnBg }}; color: {{ btnInk }}; text-decoration: none; font-size: 15px; font-weight: 600">About my work</a>
+<a href="https://nvaidya.sdsu.edu/join.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 4px; border: 1px solid {{ ink }}; color: {{ ink }}; text-decoration: none; font-size: 15px; font-weight: 500">Join DiMoLab</a>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"aboutHref":{"editor":"text","default":"#about"},"inverse":{"editor":"boolean","default":false},"showStats":{"editor":"boolean","default":false},"part":{"editor":"enum","options":["All","Top","Bottom"],"default":"All"},"accent":{"editor":"color","default":"#A6192E","options":["#A6192E","#16181D","#2F5D8A"]},"$preview":{"width":420,"height":330}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const inv = this.props.inverse ?? false, accent = this.props.accent ?? '#A6192E';
+    return { aboutHref: this.props.aboutHref ?? '#about', ink: inv ? '#FFFFFF' : '#16181D', soft: inv ? '#FBE9EC' : '#4A4F58', rule: inv ? 'rgba(255,255,255,0.3)' : '#DEDAD1', link: inv ? '#FFFFFF' : '#A6192E', btnBg: inv ? '#FFFFFF' : accent, btnInk: inv ? '#16181D' : '#FFFFFF', inv, showStats: this.props.showStats ?? false, showTop: (this.props.part ?? 'All') !== 'Bottom', showBottom: (this.props.part ?? 'All') !== 'Top' };
+  }
+}
+</script>
+</body>
+</html>

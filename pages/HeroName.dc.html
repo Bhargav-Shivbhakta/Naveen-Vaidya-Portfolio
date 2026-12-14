@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Name</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<h1 style="margin: 0; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: {{ sizePx }}; line-height: 0.9; letter-spacing: -0.03em; color: {{ ink }}; white-space: {{ wrap }}">Naveen K.<sc-if value="{{ twoLines }}" hint-placeholder-val="{{ true }}"><br></sc-if><sc-if value="{{ oneLine }}" hint-placeholder-val="{{ false }}"> </sc-if>Vaidya</h1>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"int","min":48,"max":160,"default":96,"unit":"px"},"oneLine":{"editor":"boolean","default":false},"inverse":{"editor":"boolean","default":false},"$preview":{"width":420,"height":180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const one = this.props.oneLine ?? false;
+    return { sizePx: (this.props.size ?? 96) + 'px', twoLines: !one, oneLine: one, wrap: one ? 'nowrap' : 'normal', ink: (this.props.inverse ?? false) ? '#FFFFFF' : '#16181D' };
+  }
+}
+</script>
+</body>
+</html>

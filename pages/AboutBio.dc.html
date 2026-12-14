@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>About text</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="display: {{ wrap }}; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: {{ ink }}">
+<div style="{{ headStyle }}">
+<h1 style="margin: 0 0 24px; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: {{ h1 }}px; line-height: 1; letter-spacing: -0.02em">About</h1>
+<p style="margin: 0; font-family: 'Newsreader', Georgia, serif; font-size: 28px; line-height: 38px; max-width: 640px">I&#39;m Naveen K. Vaidya, and I build mathematical models of how infections spread, inside the body and across communities, to inform treatment and public health decisions.</p>
+</div>
+<div style="{{ bodyStyle }}">
+<p style="margin: 0 0 28px; font-size: 17px; line-height: 28px; max-width: 620px; color: {{ soft }}">I am a Professor of Mathematics and Statistics at San Diego State University, where I direct the SDSU Disease Modeling Lab. My research turns questions from medicine and public health into mathematics: how HIV spreads in the brain, how drug use changes the course of an infection, how COVID-19 moved through San Diego, and how climate shapes dengue and malaria. Originally from Nepal, I trained at Tribhuvan University and York University and worked at Los Alamos National Laboratory before joining SDSU in 2017. I mentor PhD, master&#39;s and undergraduate researchers, and my students have won awards for their work.</p>
+<a href="https://nvaidya.sdsu.edu/DiMoLab.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 4px; border: 1px solid {{ ink }}; color: {{ ink }}; text-decoration: none; font-size: 16px; font-weight: 500">Visit DiMoLab</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"inverse":{"editor":"boolean","default":false},"layout":{"editor":"enum","options":["Stacked","Split"],"default":"Stacked"},"size":{"editor":"number","default":88},"$preview":{"width":640,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const inv = this.props.inverse ?? false; const split = (this.props.layout ?? 'Stacked') === 'Split';
+    return { ink: inv ? '#FFFFFF' : '#16181D', soft: inv ? '#FBE9EC' : '#4A4F58', h1: this.props.size ?? 88,
+      wrap: split ? 'grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 80px; align-items: start' : 'block',
+      headStyle: split ? '' : 'margin-bottom: 28px', bodyStyle: split ? 'padding-top: 12px' : '' };
+  }
+}
+</script>
+</body>
+</html>

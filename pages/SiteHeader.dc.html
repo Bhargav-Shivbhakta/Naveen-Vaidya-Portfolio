@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Site header</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 100%; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: {{ ink }}; background: {{ bg }}">
+<sc-if value="{{ full }}" hint-placeholder-val="{{ true }}">
+<header style="height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid {{ rule }}">
+<a href="{{ homeHref }}" aria-label="Naveen K. Vaidya, home" style="display: flex; align-items: center; text-decoration: none"><img src="{{ logo }}" alt="San Diego State University" style="display: block; height: 40px; width: auto"></a>
+<nav class="nav" aria-label="Main" style="display: flex; align-items: center; gap: 22px; font-size: 15px; font-weight: 500">
+<sc-for list="{{ all }}" as="l" hint-placeholder-count="7"><a href="{{ l.href }}" style="{{ l.style }}">{{ l.label }}</a></sc-for>
+<a href="https://nvaidya.sdsu.edu/cv.pdf" style="margin-left: 8px; padding: 9px 16px; border: 1px solid {{ ink }}; border-radius: 4px; color: {{ ink }}; text-decoration: none">Download CV</a>
+</nav>
+</header>
+</sc-if>
+<sc-if value="{{ centered }}" hint-placeholder-val="{{ false }}">
+<header style="height: 88px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; border-bottom: 1px solid {{ rule }}">
+<nav class="nav" aria-label="Main, left" style="display: flex; gap: 26px; font-size: 15px; font-weight: 500"><sc-for list="{{ left }}" as="l" hint-placeholder-count="4"><a href="{{ l.href }}" style="{{ l.style }}">{{ l.label }}</a></sc-for></nav>
+<a href="{{ homeHref }}" aria-label="Naveen K. Vaidya, home" style="display: flex; align-items: center; text-decoration: none"><img src="{{ logo }}" alt="San Diego State University" style="display: block; height: 44px; width: auto"></a>
+<nav class="nav" aria-label="Main, right" style="display: flex; justify-content: flex-end; gap: 26px; font-size: 15px; font-weight: 500"><sc-for list="{{ right }}" as="l" hint-placeholder-count="3"><a href="{{ l.href }}" style="{{ l.style }}">{{ l.label }}</a></sc-for><a href="https://nvaidya.sdsu.edu/DiMoLab.html" style="color: {{ hot }}; text-decoration: none; padding: 8px 0">DiMoLab</a></nav>
+</header>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"set":{"editor":"enum","options":["None","1","B","F","G","5","6"],"default":"None"},"headerStyle":{"editor":"enum","options":["Full name with CV","Centered name"],"default":"Full name with CV"},"theme":{"editor":"enum","options":["Light","On color"],"default":"Light"},"active":{"editor":"enum","options":["Home","About","Research","Publications","News","Teaching","Contact"],"default":"Home"},"$preview":{"width":1280,"height":88}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const hs = this.props.headerStyle ?? 'Full name with CV';
+    const on = this.props.active ?? 'Home';
+    const HOMES = {'1':'Main','B':'HomeB','F':'HomeF','G':'HomeG','5':'HomeG5','6':'HomeG6'};
+    const S = this.props.set ?? 'None'; const known = !!HOMES[S];
+    const homeHref = known ? HOMES[S] + '.dc.html' : '#home';
+    const link = (kind, hash) => known ? kind + S + '.dc.html' : hash;
+    const pages = [['Home', homeHref], ['About', link('About', '#about')], ['Research', link('Research', '#research')], ['News', link('News', '#news')], ['Teaching', link('Teaching', '#teaching')], ['Contact', '#contact']];
+    const dark = (this.props.theme ?? 'Light') === 'On color';
+    const ink = dark ? '#FFFFFF' : '#16181D';
+    const all = pages.map(([label, href]) => ({ label, href, style: 'color: ' + ink + '; text-decoration: none; padding: 8px 0; border-bottom: 2px solid ' + (label === on ? (dark ? '#FFFFFF' : '#A6192E') : 'transparent') }));
+    return { homeHref, full: hs !== 'Centered name', centered: hs === 'Centered name', all, left: all.slice(0, 3), right: all.slice(3), ink, bg: dark ? 'transparent' : '#FBFAF7', rule: dark ? 'rgba(255,255,255,0.28)' : '#DEDAD1', sub: dark ? '#FBE9EC' : '#5A5F69', hot: dark ? '#FFFFFF' : '#A6192E', logo: dark ? '/_blob/680e3c685745f727ab857a584818fd24' : '/_blob/d7a679a5d8d38a08b79f92406757f189' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home · Option F, right now</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; display: flex; flex-direction: column; overflow: hidden; background: #FBFAF7; color: #16181D; font-family: 'IBM Plex Sans', system-ui, sans-serif">
+<div style="padding: 0 80px"><dc-import name="SiteHeader" set="F" header-style="{{ headerStyle }}" theme="Light" active="Home" hint-size="100%,88px"></dc-import></div>
+<main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 24px 80px 20px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr auto; column-gap: 24px; row-gap: 24px">
+<img src="/_blob/a6dbe5877ae6bc0cc6ad44c64b641c95" alt="Portrait of Naveen K. Vaidya" style="grid-column: 1 / 4; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: center top; border-radius: 4px">
+<div style="grid-column: 4 / 13; display: flex; flex-direction: column; justify-content: center; gap: 16px; min-height: 0">
+<dc-import name="HeroName" size="{{ 88 }}" one-line="{{ true }}" hint-size="100%,80px"></dc-import>
+<div><dc-import name="HeroCopy" about-href="AboutF.dc.html" accent="{{ accent }}" show-stats="{{ true }}" hint-size="100%,400px"></dc-import></div>
+</div>
+<div style="grid-column: 1 / 13"><dc-import name="Glance" layout="Row" hint-size="100%,130px"></dc-import></div>
+</main>
+<dc-import name="SiteFooter" hint-size="100%,96px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"headerStyle":{"editor":"enum","options":["Full name with CV","Centered name"],"default":"Full name with CV","section":"Header"},"accent":{"editor":"color","default":"#A6192E","options":["#A6192E","#16181D","#2F5D8A"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { headerStyle: this.props.headerStyle ?? 'Full name with CV', accent: this.props.accent ?? '#A6192E' };
+  }
+}
+</script>
+</body>
+</html>

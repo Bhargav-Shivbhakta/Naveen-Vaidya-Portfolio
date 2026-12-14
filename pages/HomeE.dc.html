@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home intro E — the index</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#A6192E}
+.row{color:#16181D;text-decoration:none;transition:color .15s ease}.row:hover{color:#A6192E}
+.row:hover .arrow{transform:translateX(6px)}
+.arrow{transition:transform .15s ease}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; background: #FBFAF7; color: #16181D; font-family: 'IBM Plex Sans', system-ui, sans-serif; display: flex; gap: 80px; padding: 48px 80px; overflow: hidden">
+<aside style="flex: 0 0 380px; display: flex; flex-direction: column; justify-content: space-between">
+<div>
+<img src="/_blob/a6dbe5877ae6bc0cc6ad44c64b641c95" alt="Portrait of Naveen K. Vaidya" style="display: block; width: 380px; height: 470px; object-fit: cover; object-position: center top; border-radius: 8px; margin-bottom: 28px">
+<h1 style="margin: 0 0 10px; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 52px; line-height: 56px; letter-spacing: -0.02em">Naveen K. Vaidya</h1>
+<p style="margin: 0; font-size: 17px; line-height: 26px; color: #5A5F69">Professor of Mathematics, San Diego State University. Builds models of how disease spreads, and how to stop it.</p>
+</div>
+<div style="display: flex; gap: 20px; font-size: 14px; font-weight: 500">
+<a href="mailto:nvaidya@sdsu.edu">nvaidya@sdsu.edu</a><a href="https://nvaidya.sdsu.edu/DiMoLab.html">DiMoLab ↗</a><a href="https://nvaidya.sdsu.edu/cv.pdf">CV ↓</a>
+</div>
+</aside>
+<nav aria-label="Main" style="flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center">
+<a class="row" href="#about" style="display: flex; align-items: baseline; gap: 28px; padding: 20px 0; border-top: 1px solid #16181D"><span style="flex: 0 0 40px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #5A5F69">01</span><span style="flex: 1; font-family: 'Newsreader', Georgia, serif; font-size: 60px; line-height: 64px; letter-spacing: -0.02em">About</span><span style="font-size: 15px; color: #5A5F69">From Kathmandu to San Diego</span><span class="arrow" style="font-size: 22px">→</span></a>
+<a class="row" href="#research" style="display: flex; align-items: baseline; gap: 28px; padding: 20px 0; border-top: 1px solid #DEDAD1"><span style="flex: 0 0 40px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #5A5F69">02</span><span style="flex: 1; font-family: 'Newsreader', Georgia, serif; font-size: 60px; line-height: 64px; letter-spacing: -0.02em">Research</span><span style="font-size: 15px; color: #5A5F69">HIV, COVID-19, dengue, malaria</span><span class="arrow" style="font-size: 22px">→</span></a>
+<a class="row" href="#publications" style="display: flex; align-items: baseline; gap: 28px; padding: 20px 0; border-top: 1px solid #DEDAD1"><span style="flex: 0 0 40px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #5A5F69">03</span><span style="flex: 1; font-family: 'Newsreader', Georgia, serif; font-size: 60px; line-height: 64px; letter-spacing: -0.02em">Publications</span><span style="font-size: 15px; color: #5A5F69">75 refereed papers</span><span class="arrow" style="font-size: 22px">→</span></a>
+<a class="row" href="#news" style="display: flex; align-items: baseline; gap: 28px; padding: 20px 0; border-top: 1px solid #DEDAD1"><span style="flex: 0 0 40px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #5A5F69">04</span><span style="flex: 1; font-family: 'Newsreader', Georgia, serif; font-size: 60px; line-height: 64px; letter-spacing: -0.02em">News &amp; Talks</span><span style="font-size: 15px; color: #5A5F69">73 invited talks</span><span class="arrow" style="font-size: 22px">→</span></a>
+<a class="row" href="#teaching" style="display: flex; align-items: baseline; gap: 28px; padding: 20px 0; border-top: 1px solid #DEDAD1"><span style="flex: 0 0 40px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #5A5F69">05</span><span style="flex: 1; font-family: 'Newsreader', Georgia, serif; font-size: 60px; line-height: 64px; letter-spacing: -0.02em">Teaching</span><span style="font-size: 15px; color: #5A5F69">Mathematical biology, modeling</span><span class="arrow" style="font-size: 22px">→</span></a>
+<a class="row" href="#contact" style="display: flex; align-items: baseline; gap: 28px; padding: 20px 0; border-top: 1px solid #DEDAD1; border-bottom: 1px solid #16181D"><span style="flex: 0 0 40px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #5A5F69">06</span><span style="flex: 1; font-family: 'Newsreader', Georgia, serif; font-size: 60px; line-height: 64px; letter-spacing: -0.02em">Contact</span><span style="font-size: 15px; color: #5A5F69">GMCS-579, SDSU</span><span class="arrow" style="font-size: 22px">→</span></a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

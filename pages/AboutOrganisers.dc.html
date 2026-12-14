@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Get in touch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+<style>@media (prefers-reduced-motion: no-preference){.fade{animation:fadeIn 220ms ease-out}@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}}</style>
+</helmet>
+<sc-if value="{{ notCompact }}" hint-placeholder-val="{{ true }}">
+<section id="contact-form" aria-labelledby="organisers" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding: 56px; background: #16181D; color: #FFFFFF; border-radius: 4px; font-family: 'IBM Plex Sans', system-ui, sans-serif">
+<div style="grid-column: 1 / 6">
+<h2 id="organisers" style="margin: 0; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 44px; line-height: 1.1; margin-bottom: 12px">Get in touch</h2>
+<p style="margin: 0 0 28px; font-size: 17px; line-height: 26px; color: #D9DBDF">Invitations, interviews, collaborations, meetings or anything else. Tell me what you have in mind.</p>
+<h3 style="margin: 0 0 10px; font-size: 15px; line-height: 22px; font-weight: 600; color: #FFFFFF">Short bio</h3>
+<blockquote style="margin: 0 0 16px; padding: 0 0 0 20px; border-left: 2px solid #F08A99; font-size: 16px; line-height: 26px">Naveen K. Vaidya is a Professor of Mathematics and Statistics at San Diego State University and director of the SDSU Disease Modeling Lab. He builds mathematical models of infectious diseases, including HIV, COVID-19, dengue and malaria, to inform treatment and public health decisions. He holds a PhD from York University.</blockquote>
+<button type="button" onClick="{{ copy }}" style="min-height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.4); background: transparent; color: #FFFFFF; font: 500 14px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer">{{ copyLabel }}</button>
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 32px">
+<a href="#cv-pdf" style="display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; border-radius: 4px; text-decoration: none; font-size: 16px; font-weight: 600; background: #FFFFFF; color: #16181D"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Download CV (PDF)</a>
+<a href="#photo" style="display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; border-radius: 4px; text-decoration: none; font-size: 16px; font-weight: 600; border: 1px solid rgba(255,255,255,0.5); color: #FFFFFF"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Download high-resolution photo</a>
+</div>
+</div>
+<div style="grid-column: 7 / 13; display: flex"><div style="background: #FFFFFF; color: #16181D; border-radius: 4px; padding: 36px; min-height: 460px; flex: 1; box-sizing: border-box; display: flex; flex-direction: column">
+<sc-if value="{{ pickStep }}" hint-placeholder-val="{{ true }}">
+<div role="group" aria-labelledby="need">
+<h3 id="need" style="margin: 0 0 20px; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.2">What do you need?</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><sc-for list="{{ types }}" as="t" hint-placeholder-count="6"><button type="button" onClick="{{ t.pick }}" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #B9B4A8; background: #FFFFFF; color: #16181D; font: 500 16px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer">{{ t.label }}</button></sc-for></div>
+</div>
+</sc-if>
+<sc-if value="{{ isStudent }}" hint-placeholder-val="{{ false }}">
+<div>
+<h3 style="margin: 0 0 12px; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.2">Prospective students</h3>
+<p style="margin: 0 0 24px; font-size: 17px; line-height: 26px; color: #4A4F58">Students apply through the lab, which lists open positions and what to send.</p>
+<a href="https://nvaidya.sdsu.edu/join.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 4px; background: #A6192E; color: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 600">Apply to join DiMoLab</a>
+<div style="margin-top: 20px"><button type="button" onClick="{{ restart }}" style="padding: 0; border: 0; background: none; color: #16181D; font: 500 15px 'IBM Plex Sans', system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer">Choose something else</button></div>
+</div>
+</sc-if>
+<sc-if value="{{ askStep }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; flex: 1">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 10px; font-size: 14px; line-height: 20px; color: #5A5F69"><span>{{ typeLabel }}</span><span>Question {{ num }} of {{ total }}</span></div>
+<div aria-hidden="true" style="height: 4px; background: #ECE9E2; border-radius: 2px; margin-bottom: 32px"><div style="{{ barStyle }}"></div></div>
+<label for="q" style="display: block; margin-bottom: 14px; font-family: 'Newsreader', Georgia, serif; font-size: 28px; line-height: 1.25">{{ q.label }}<sc-if value="{{ q.optional }}" hint-placeholder-val="{{ false }}"><span style="font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 15px; color: #5A5F69"> (optional)</span></sc-if></label>
+<sc-if value="{{ q.isText }}" hint-placeholder-val="{{ true }}"><input id="q" type="{{ q.kind }}" value="{{ q.value }}" onInput="{{ onVal }}" style="width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 16px; border: 1px solid #B9B4A8; border-radius: 4px; background: #FFFFFF; color: #16181D; font: 400 18px 'IBM Plex Sans', system-ui, sans-serif"></sc-if>
+<sc-if value="{{ q.isArea }}" hint-placeholder-val="{{ false }}"><textarea id="q" rows="5" onInput="{{ onVal }}" value="{{ q.value }}" style="width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 16px; border: 1px solid #B9B4A8; border-radius: 4px; background: #FFFFFF; color: #16181D; font: 400 18px 'IBM Plex Sans', system-ui, sans-serif; padding: 14px 16px; min-height: 140px; resize: vertical; line-height: 26px"></textarea></sc-if>
+<sc-if value="{{ q.isChoice }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 10px"><sc-for list="{{ q.choices }}" as="c" hint-placeholder-count="4"><button type="button" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</button></sc-for></div></sc-if>
+<sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 14px 0 0; font-size: 15px; line-height: 22px; color: #A6192E; font-weight: 500">{{ error }}</p></sc-if>
+<div style="margin-top: auto; padding-top: 32px; display: flex; align-items: center; gap: 12px">
+<button type="button" onClick="{{ back }}" style="min-height: 48px; padding: 0 20px; border: 1px solid #B9B4A8; border-radius: 4px; background: #FFFFFF; color: #16181D; font: 500 16px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer">Back</button>
+<button type="button" onClick="{{ next }}" style="min-height: 48px; padding: 0 24px; border: 0; border-radius: 4px; background: #A6192E; color: #FFFFFF; font: 600 16px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer">{{ nextLabel }}</button>
+<span style="margin-left: auto; font-size: 13px; line-height: 18px; color: #5A5F69; max-width: 180px; text-align: right">Your details are used only to reply to you.</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+<div role="status">
+<h3 style="margin: 0 0 12px; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.2">Request sent</h3>
+<p style="margin: 0 0 24px; font-size: 17px; line-height: 26px; color: #4A4F58">I will reply to {{ sentTo }}.</p>
+<button type="button" onClick="{{ restart }}" style="min-height: 44px; padding: 0 18px; border: 1px solid #16181D; border-radius: 4px; background: transparent; color: #16181D; font: 500 15px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer">Send another request</button>
+</div>
+</sc-if>
+</div></div>
+</section>
+</sc-if>
+<sc-if value="{{ compact }}" hint-placeholder-val="{{ false }}">
+<section id="contact-form" aria-labelledby="gt" style="padding: 32px 40px; background: #16181D; color: #FFFFFF; border-radius: 4px; font-family: 'IBM Plex Sans', system-ui, sans-serif">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 32px">
+<div><h2 id="gt" style="margin: 0 0 4px; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 32px; line-height: 1.15">Get in touch</h2>
+<p style="margin: 0; font-size: 16px; line-height: 24px; color: #D9DBDF">Invitations, interviews, collaborations, meetings or anything else.</p></div>
+<div style="display: flex; align-items: center; gap: 10px; flex: none">
+<button type="button" aria-expanded="{{ formOpenStr }}" aria-controls="gt-form" onClick="{{ toggleForm }}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 4px; text-decoration: none; font: 600 15px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer; border: 0; background: #FFFFFF; color: #16181D">{{ openLabel }}</button>
+<button type="button" onClick="{{ copy }}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 4px; text-decoration: none; font: 600 15px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer; border: 1px solid rgba(255,255,255,0.45); background: transparent; color: #FFFFFF">{{ copyLabel }}</button>
+<a href="#cv-pdf" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 4px; text-decoration: none; font: 600 15px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer; border: 1px solid rgba(255,255,255,0.45); color: #FFFFFF"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>CV</a>
+</div>
+</div>
+<sc-if value="{{ formOpen }}" hint-placeholder-val="{{ false }}"><div id="gt-form" class="fade" style="margin-top: 28px; max-width: 760px; margin-left: auto"><div style="background: #FFFFFF; color: #16181D; border-radius: 4px; padding: 32px; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column">
+<sc-if value="{{ pickStep }}" hint-placeholder-val="{{ true }}">
+<div role="group" aria-labelledby="need">
+<h3 id="need" style="margin: 0 0 20px; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.2">What do you need?</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><sc-for list="{{ types }}" as="t" hint-placeholder-count="6"><button type="button" onClick="{{ t.pick }}" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #B9B4A8; background: #FFFFFF; color: #16181D; font: 500 16px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer">{{ t.label }}</button></sc-for></div>
+</div>
+</sc-if>
+<sc-if value="{{ isStudent }}" hint-placeholder-val="{{ false }}">
+<div>
+<h3 style="margin: 0 0 12px; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.2">Prospective students</h3>
+<p style="margin: 0 0 24px; font-size: 17px; line-height: 26px; color: #4A4F58">Students apply through the lab, which lists open positions and what to send.</p>
+<a href="https://nvaidya.sdsu.edu/join.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 4px; background: #A6192E; color: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 600">Apply to join DiMoLab</a>
+<div style="margin-top: 20px"><button type="button" onClick="{{ restart }}" style="padding: 0; border: 0; background: none; color: #16181D; font: 500 15px 'IBM Plex Sans', system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer">Choose something else</button></div>
+</div>
+</sc-if>
+<sc-if value="{{ askStep }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; flex: 1">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 10px; font-size: 14px; line-height: 20px; color: #5A5F69"><span>{{ typeLabel }}</span><span>Question {{ num }} of {{ total }}</span></div>
+<div aria-hidden="true" style="height: 4px; background: #ECE9E2; border-radius: 2px; margin-bottom: 32px"><div style="{{ barStyle }}"></div></div>
+<label for="q" style="display: block; margin-bottom: 14px; font-family: 'Newsreader', Georgia, serif; font-size: 28px; line-height: 1.25">{{ q.label }}<sc-if value="{{ q.optional }}" hint-placeholder-val="{{ false }}"><span style="font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 15px; color: #5A5F69"> (optional)</span></sc-if></label>
+<sc-if value="{{ q.isText }}" hint-placeholder-val="{{ true }}"><input id="q" type="{{ q.kind }}" value="{{ q.value }}" onInput="{{ onVal }}" style="width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 16px; border: 1px solid #B9B4A8; border-radius: 4px; background: #FFFFFF; color: #16181D; font: 400 18px 'IBM Plex Sans', system-ui, sans-serif"></sc-if>
+<sc-if value="{{ q.isArea }}" hint-placeholder-val="{{ false }}"><textarea id="q" rows="5" onInput="{{ onVal }}" value="{{ q.value }}" style="width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 16px; border: 1px solid #B9B4A8; border-radius: 4px; background: #FFFFFF; color: #16181D; font: 400 18px 'IBM Plex Sans', system-ui, sans-serif; padding: 14px 16px; min-height: 140px; resize: vertical; line-height: 26px"></textarea></sc-if>
+<sc-if value="{{ q.isChoice }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 10px"><sc-for list="{{ q.choices }}" as="c" hint-placeholder-count="4"><button type="button" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</button></sc-for></div></sc-if>
+<sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 14px 0 0; font-size: 15px; line-height: 22px; color: #A6192E; font-weight: 500">{{ error }}</p></sc-if>
+<div style="margin-top: auto; padding-top: 32px; display: flex; align-items: center; gap: 12px">
+<button type="button" onClick="{{ back }}" style="min-height: 48px; padding: 0 20px; border: 1px solid #B9B4A8; border-radius: 4px; background: #FFFFFF; color: #16181D; font: 500 16px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer">Back</button>
+<button type="button" onClick="{{ next }}" style="min-height: 48px; padding: 0 24px; border: 0; border-radius: 4px; background: #A6192E; color: #FFFFFF; font: 600 16px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer">{{ nextLabel }}</button>
+<span style="margin-left: auto; font-size: 13px; line-height: 18px; color: #5A5F69; max-width: 180px; text-align: right">Your details are used only to reply to you.</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+<div role="status">
+<h3 style="margin: 0 0 12px; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.2">Request sent</h3>
+<p style="margin: 0 0 24px; font-size: 17px; line-height: 26px; color: #4A4F58">I will reply to {{ sentTo }}.</p>
+<button type="button" onClick="{{ restart }}" style="min-height: 44px; padding: 0 18px; border: 1px solid #16181D; border-radius: 4px; background: transparent; color: #16181D; font: 500 15px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer">Send another request</button>
+</div>
+</sc-if>
+</div></div></sc-if>
+</section>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"compact":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const vals = s.vals || {};
+    const TYPES = { invite: 'Invitation', press: 'Media or interview', collab: 'Collaboration', meet: 'Meeting', other: 'Something else', student: 'Prospective student' };
+    const C = (key, label, choices) => ({ key, label, choices });
+    const Q = (key, label, req, kind) => ({ key, label, req: !!req, kind: kind || 'text' });
+    const ask = {
+      invite: [Q('event', 'What is the event or occasion?', 1), C('role', 'What would you like me to do?', ['Give a talk', 'Join a panel', 'Judge or review', 'Lead a workshop', 'Something else']), Q('date', 'When is it?', 0, 'date'), C('mode', 'In person or online?', ['In person', 'Online']), Q('where', 'Where is it?'), C('audience', 'Who is the audience?', ['Researchers', 'Students', 'General public', 'Mixed']), Q('topic', 'What topic or theme do you have in mind?'), C('travel', 'Are travel and accommodation covered?', ['Yes', 'No', 'To discuss', 'Not needed'])],
+      press: [Q('outlet', 'Which outlet are you with?', 1), Q('ptopic', 'What is the story about?'), Q('deadline', 'What is your deadline?', 0, 'date'), C('pformat', 'How would you like to talk?', ['Phone', 'Video call', 'Email', 'In person'])],
+      collab: [Q('area', 'What research area is this in?', 1), Q('idea', 'Describe the idea in a few lines.', 0, 'area')],
+      meet: [Q('purpose', 'What would you like to meet about?', 1), Q('mdate', 'Which dates work for you?'), C('mmode', 'How would you like to meet?', ['Online', 'In person at SDSU', 'Phone'])],
+      other: [Q('subject', 'What is it about?', 1)],
+    };
+    const tail = [Q('name', 'What is your name?', 1), Q('email', 'Which email should I reply to?', 1, 'email'), Q('org', 'Which organisation are you with?'), Q('message', 'Anything else I should know?', 0, 'area')];
+    const type = s.type || null;
+    const steps = type && ask[type] ? ask[type].concat(tail) : [];
+    const i = Math.min(s.step || 0, Math.max(steps.length - 1, 0));
+    const cur = steps[i] || Q('x', '');
+    const val = vals[cur.key] || '';
+    const set = (k, v) => this.setState({ vals: { ...vals, [k]: v }, error: '' });
+    const choiceStyle = (on) => 'min-height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer; font: 500 16px IBM Plex Sans, system-ui, sans-serif; ' + (on ? 'background: #16181D; color: #FFFFFF; border: 1px solid #16181D' : 'background: #FFFFFF; color: #16181D; border: 1px solid #B9B4A8');
+    const q = { label: cur.label, optional: !cur.req, value: val, kind: cur.kind === 'area' ? 'text' : cur.kind,
+      isText: !cur.choices && cur.kind !== 'area', isArea: cur.kind === 'area', isChoice: !!cur.choices,
+      choices: (cur.choices || []).map((c) => ({ label: c, on: String(val === c), style: choiceStyle(val === c), pick: () => set(cur.key, c) })) };
+    const valid = () => {
+      if (cur.req && !String(val).trim()) return 'Please answer this to continue.';
+      if (cur.kind === 'email' && val && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val.trim())) return 'Please enter a valid email.';
+      if (cur.kind === 'email' && !val) return 'Please answer this to continue.';
+      return '';
+    };
+    const last = i === steps.length - 1;
+    const next = () => { const e = valid(); if (e) { this.setState({ error: e }); return; }
+      if (last) this.setState({ sent: true, sentTo: (vals.email || '').trim(), error: '' }); else this.setState({ step: i + 1, error: '' }); };
+    const back = () => { if (i === 0) this.setState({ type: null, step: 0, error: '' }); else this.setState({ step: i - 1, error: '' }); };
+    const copied = (s && s.copied) || false;
+    return {
+      types: Object.keys(TYPES).map((k) => ({ label: TYPES[k], pick: () => this.setState({ type: k, step: 0, error: '' }) })),
+      pickStep: !type && !s.sent, isStudent: type === 'student' && !s.sent, askStep: !!type && type !== 'student' && !s.sent, sent: !!s.sent,
+      typeLabel: type ? TYPES[type] : '', num: i + 1, total: steps.length, barStyle: 'height: 4px; border-radius: 2px; background: #A6192E; width: ' + Math.round(((i + 1) / Math.max(steps.length, 1)) * 100) + '%',
+      q, onVal: (e) => set(cur.key, e.target.value), next, back, nextLabel: last ? 'Send request' : (cur.req || val ? 'Next' : 'Skip'),
+      hasError: !!s.error, error: s.error || '', sentTo: s.sentTo || '',
+      restart: () => this.setState({ type: null, step: 0, vals: {}, sent: false, sentTo: '', error: '' }),
+      copyLabel: copied ? 'Copied' : (this.props.compact ? 'Copy short bio' : 'Copy bio'),
+      compact: !!this.props.compact, notCompact: !this.props.compact, formOpen: !!s.formOpen, formOpenStr: s.formOpen ? 'true' : 'false', openLabel: s.formOpen ? 'Close' : 'Start a request',
+      toggleForm: () => this.setState({ formOpen: !s.formOpen }),
+      copy: () => { try { navigator.clipboard.writeText('Naveen K. Vaidya is a Professor of Mathematics and Statistics at San Diego State University and director of the SDSU Disease Modeling Lab. He builds mathematical models of infectious diseases, including HIV, COVID-19, dengue and malaria, to inform treatment and public health decisions. He holds a PhD from York University.'); } catch (e) {} this.setState({ copied: true }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ copied: false }), 1800); } };
+  }
+}
+</script>
+</body>
+</html>

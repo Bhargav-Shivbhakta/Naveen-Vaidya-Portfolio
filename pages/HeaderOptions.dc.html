@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Header options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.nav a{color:#16181D;text-decoration:none;padding:8px 0;border-bottom:2px solid transparent}.nav a:hover{border-color:#DEDAD1}
+.nav a.on{border-color:#A6192E}
+</style>
+</helmet>
+<div style="width: 1440px; height: 520px; box-sizing: border-box; background: #EEECE6; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #16181D; display: flex; flex-direction: column; gap: 40px; padding: 40px 0">
+
+<div>
+<p style="margin: 0 80px 10px; font-size: 14px; font-weight: 600; color: #5A5F69">Option 1 · Full name with university, CV button</p>
+<header style="background: #FBFAF7; height: 88px; padding: 0 80px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #DEDAD1">
+<a href="#home" style="display: flex; align-items: baseline; gap: 14px; color: #16181D; text-decoration: none"><span style="font-family: 'Newsreader', Georgia, serif; font-size: 24px">Naveen K. Vaidya</span><span style="font-size: 14px; color: #5A5F69">San Diego State University</span></a>
+<nav class="nav" aria-label="Option 1" style="display: flex; align-items: center; gap: 30px; font-size: 15px; font-weight: 500">
+<a class="on" href="#home">Home</a><a href="#about">About</a><a href="#research">Research</a><a href="#publications">Publications</a><a href="#news">News</a><a href="#teaching">Teaching</a><a href="#contact">Contact</a>
+<a href="https://nvaidya.sdsu.edu/cv.pdf" style="margin-left: 8px; padding: 9px 16px; border: 1px solid #16181D; border-radius: 4px">Download CV</a>
+</nav>
+</header>
+</div>
+
+<div>
+<p style="margin: 0 80px 10px; font-size: 14px; font-weight: 600; color: #5A5F69">Option 2 · Name centered, menu split on both sides</p>
+<header style="background: #FBFAF7; height: 88px; padding: 0 80px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; border-bottom: 1px solid #DEDAD1">
+<nav class="nav" aria-label="Option 2 left" style="display: flex; gap: 30px; font-size: 15px; font-weight: 500"><a class="on" href="#about">About</a><a href="#research">Research</a><a href="#publications">Publications</a></nav>
+<a href="#home" style="font-family: 'Newsreader', Georgia, serif; font-size: 28px; color: #16181D; text-decoration: none">Naveen K. Vaidya</a>
+<nav class="nav" aria-label="Option 2 right" style="display: flex; justify-content: flex-end; gap: 30px; font-size: 15px; font-weight: 500"><a href="#news">News</a><a href="#teaching">Teaching</a><a href="#contact">Contact</a><a href="https://nvaidya.sdsu.edu/DiMoLab.html" style="color: #A6192E">DiMoLab</a></nav>
+</header>
+</div>
+
+<div>
+<p style="margin: 0 80px 10px; font-size: 14px; font-weight: 600; color: #5A5F69">Option 3 · Lab link and a Join the lab button</p>
+<header style="background: #FBFAF7; height: 88px; padding: 0 80px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #DEDAD1">
+<a href="#home" style="font-family: 'Newsreader', Georgia, serif; font-size: 24px; color: #16181D; text-decoration: none">Naveen K. Vaidya</a>
+<nav class="nav" aria-label="Option 3" style="display: flex; align-items: center; gap: 30px; font-size: 15px; font-weight: 500">
+<a class="on" href="#about">About</a><a href="#research">Research</a><a href="#publications">Publications</a><a href="#news">News</a><a href="#teaching">Teaching</a><a href="#contact">Contact</a>
+<span aria-hidden="true" style="width: 1px; height: 24px; background: #DEDAD1"></span>
+<a href="https://nvaidya.sdsu.edu/DiMoLab.html">DiMoLab</a>
+<a href="https://nvaidya.sdsu.edu/join.html" style="padding: 10px 18px; border-radius: 4px; background: #A6192E; color: #FFFFFF; border-bottom: 0">Join the lab</a>
+</nav>
+</header>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

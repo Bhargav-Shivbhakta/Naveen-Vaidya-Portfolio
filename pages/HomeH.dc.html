@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home intro H — the outbreak</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#141B34}
+.nav a{color:#141B34;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}.nav a:hover{border-color:#E2382F}
+.l{display:inline-block;transition:color .35s ease,transform .35s ease;cursor:default}
+.S{color:#141B34}.I{color:#E2382F;transform:translateY(-0.035em)}.R{color:#2F4BD8}
+.btn:focus-visible,.nav a:focus-visible{outline:3px solid #2F4BD8;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.l{transition:none}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; background: #FFFFFF; color: #141B34; font-family: 'Schibsted Grotesk', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<header style="padding: 32px 80px; display: flex; align-items: center; justify-content: space-between">
+<a href="HomeH.dc.html" aria-label="Naveen K. Vaidya, home" style="font-size: 22px; font-weight: 900; letter-spacing: -0.03em; text-decoration: none">NKV</a>
+<nav class="nav" aria-label="Main" style="display: flex; gap: 36px; font-size: 16px; font-weight: 500">
+<a href="#about">About</a><a href="#research">Research</a><a href="#publications">Publications</a><a href="#news">News and talks</a><a href="#teaching">Teaching</a><a href="#contact">Contact</a>
+</nav>
+</header>
+<main style="flex: 1; padding: 0 80px 56px; display: flex; gap: 72px; align-items: center; min-height: 0">
+<div style="flex: 1; min-width: 0">
+<h1 aria-label="Naveen K. Vaidya" style="margin: 0 0 40px; font-size: 150px; line-height: 0.9; font-weight: 800; letter-spacing: -0.045em">
+<span aria-hidden="true" style="display: block; white-space: nowrap"><sc-for list="{{ line1 }}" as="l" hint-placeholder-count="9"><span class="{{ l.cls }}" onMouseEnter="{{ l.hover }}">{{ l.ch }}</span></sc-for></span>
+<span aria-hidden="true" style="display: block; white-space: nowrap"><sc-for list="{{ line2 }}" as="l" hint-placeholder-count="6"><span class="{{ l.cls }}" onMouseEnter="{{ l.hover }}">{{ l.ch }}</span></sc-for></span>
+</h1>
+<p style="margin: 0 0 40px; max-width: 600px; font-size: 26px; line-height: 36px; font-weight: 400">He writes the equations behind how infections spread — HIV, COVID-19, dengue, malaria — and uses them to find where treatment and prevention work best.</p>
+<div style="display: flex; gap: 28px; align-items: center; margin-bottom: 56px">
+<a class="btn" href="#about" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: #141B34; color: #FFFFFF; text-decoration: none; font-size: 17px; font-weight: 700">Read about his work</a>
+<a class="btn" href="https://nvaidya.sdsu.edu/DiMoLab.html" style="font-size: 17px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px">Visit his lab, DiMoLab</a>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px; font-size: 15px; color: #4A5168">
+<span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 50%; background: #141B34"></span>Susceptible</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 50%; background: #E2382F"></span>Infected</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 50%; background: #2F4BD8"></span>Recovered</span>
+<span>Hover a letter to start a new outbreak.</span>
+</div>
+</div>
+<figure style="flex: 0 0 400px; margin: 0; position: relative; height: 540px">
+<div aria-hidden="true" style="position: absolute; left: -28px; top: 28px; width: 400px; height: 540px; background: #F2B233; border-radius: 4px"></div>
+<img src="/_blob/a6dbe5877ae6bc0cc6ad44c64b641c95" alt="Portrait of Naveen K. Vaidya" style="position: relative; display: block; width: 400px; height: 540px; object-fit: cover; object-position: center top; border-radius: 4px">
+<figcaption style="position: relative; margin-top: 44px; font-size: 15px; line-height: 22px; color: #4A5168">Professor of Mathematics, San Diego State University</figcaption>
+</figure>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.chars = 'Naveen K.Vaidya'.split('');
+    this.split = 9;
+    const n = this.chars.length;
+    const calm = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.setState({ st: Array(n).fill(calm ? 'R' : 'S'), age: Array(n).fill(0) });
+    if (!calm) this.startT = setTimeout(() => this.seed(0), 700);
+  }
+  componentWillUnmount() {
+    clearTimeout(this.startT);
+    clearInterval(this.timer);
+  }
+  seed(i) {
+    const s = this.state || {};
+    if (!s.st) return;
+    let st = s.st.slice(), age = s.age.slice();
+    if (st.indexOf('I') !== -1) return;
+    if (st.indexOf('S') === -1) { st = st.map(() => 'S'); age = age.map(() => 0); }
+    st[i] = 'I'; age[i] = 0;
+    this.setState({ st, age });
+    clearInterval(this.timer);
+    this.timer = setInterval(() => this.step(), 120);
+  }
+  step() {
+    const st = this.state.st, age = this.state.age.slice(), next = st.slice();
+    let active = false;
+    for (let i = 0; i < st.length; i++) {
+      if (st[i] !== 'I') continue;
+      active = true;
+      age[i] += 1;
+      if (age[i] >= 1) {
+        [i - 1, i + 1].forEach((j) => { if (j >= 0 && j < st.length && st[j] === 'S') { next[j] = 'I'; age[j] = 0; } });
+      }
+      if (age[i] >= 5) next[i] = 'R';
+    }
+    this.setState({ st: next, age });
+    if (!active) { clearInterval(this.timer); this.timer = null; }
+  }
+  renderVals() {
+    const chars = this.chars || 'Naveen K.Vaidya'.split('');
+    const split = 9;
+    const st = (this.state && this.state.st) || chars.map(() => 'S');
+    const item = (ch, i) => ({ ch: ch === ' ' ? ' ' : ch, cls: 'l ' + st[i], hover: () => this.seed(i) });
+    return {
+      line1: chars.slice(0, split).map((ch, i) => item(ch, i)),
+      line2: chars.slice(split).map((ch, i) => item(ch, i + split))
+    };
+  }
+}
+</script>
+</body>
+</html>

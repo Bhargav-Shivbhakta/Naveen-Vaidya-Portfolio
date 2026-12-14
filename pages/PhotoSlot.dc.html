@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Photo slot</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 100%; height: {{ h }}px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; border-radius: {{ radius }}; background: {{ bg }}; border: 1.5px dashed {{ line }}; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: {{ ink }}">
+<svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
+<div style="font-size: 16px; font-weight: 600">Photo of him lecturing</div>
+<div style="font-size: 14px; line-height: 20px; max-width: 280px; opacity: 0.8">Suggested: NCTS summer school, Taiwan, 2019, or a newer talk or lab photo</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"inverse":{"editor":"boolean","default":false},"radius":{"editor":"number","default":4},"height":{"editor":"number","default":600},"$preview":{"width":480,"height":600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const inv = this.props.inverse ?? false;
+    return { bg: inv ? 'rgba(255,255,255,0.08)' : '#F2F0EA', line: inv ? 'rgba(255,255,255,0.5)' : '#B9B4A8', ink: inv ? '#FFFFFF' : '#5A5F69', radius: (this.props.radius ?? 4) + 'px', h: this.props.height ?? 600 };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home · Option G, SDSU red poster</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; display: flex; flex-direction: column; overflow: hidden; background: {{ accent }}; color: #16181D; font-family: 'IBM Plex Sans', system-ui, sans-serif">
+<div style="padding: 0 80px"><dc-import name="SiteHeader" set="G" header-style="{{ headerStyle }}" theme="On color" active="Home" hint-size="100%,88px"></dc-import></div>
+<main style="flex: 1; min-height: 0; display: flex; gap: 64px; padding-left: 80px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 32px; padding: 32px 0">
+<dc-import name="HeroName" size="{{ 132 }}" one-line="{{ false }}" inverse="{{ true }}" hint-size="100%,238px"></dc-import>
+<div style="max-width: 560px; display: flex; flex-direction: column; gap: 28px"><dc-import name="HeroCopy" about-href="AboutG.dc.html" inverse="{{ true }}" hint-size="100%,330px"></dc-import>
+<dc-import name="Stats" inverse="{{ true }}" hint-size="100%,76px"></dc-import></div>
+</div>
+<img src="/_blob/a6dbe5877ae6bc0cc6ad44c64b641c95" alt="Portrait of Naveen K. Vaidya" style="flex: 0 0 520px; width: 520px; height: 100%; object-fit: cover; object-position: center 10%; filter: grayscale(1) contrast(1.05)">
+</main>
+<dc-import name="SiteFooter" hint-size="100%,96px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"headerStyle":{"editor":"enum","options":["Full name with CV","Centered name"],"default":"Full name with CV","section":"Header"},"accent":{"editor":"color","default":"#A6192E","options":["#A6192E","#16181D","#2F5D8A"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { headerStyle: this.props.headerStyle ?? 'Full name with CV', accent: this.props.accent ?? '#A6192E' };
+  }
+}
+</script>
+</body>
+</html>

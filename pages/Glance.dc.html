@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>At a glance</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{ root }}; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #16181D">
+<div style="{{ first }}">
+<div style="font-size: 14px; font-weight: 600; color: #A6192E; margin-bottom: 8px">Research</div>
+<div style="font-family: 'Newsreader', Georgia, serif; font-size: 21px; line-height: 30px"><a href="#hiv" style="color: #16181D; text-decoration: none">HIV</a>, <a href="#covid" style="color: #16181D; text-decoration: none">COVID-19</a>, <a href="#vector" style="color: #16181D; text-decoration: none">dengue and malaria</a>, with <a href="#climate" style="color: #16181D; text-decoration: none">climate data</a> and <a href="#ml" style="color: #16181D; text-decoration: none">machine learning</a></div>
+</div>
+<div style="{{ mid }}">
+<div style="font-size: 14px; font-weight: 600; color: #A6192E; margin-bottom: 8px">Selected work</div>
+<a href="https://doi.org/10.1007/s00285-026-02382-6" style="display: block; font-family: 'Newsreader', Georgia, serif; font-size: 21px; line-height: 28px; margin-bottom: 6px; color: #16181D; text-decoration: none">Spatiotemporal Dynamics of HIV in the Brain</a>
+<div style="font-size: 14px; line-height: 20px; color: #5A5F69"><em>Journal of Mathematical Biology</em>, 2026. <a href="#publications" style="color: #A6192E; text-underline-offset: 3px">All papers</a></div>
+</div>
+<div style="{{ last }}">
+<div style="font-size: 14px; font-weight: 600; color: #A6192E; margin-bottom: 8px">Latest</div>
+<a href="#news" style="display: block; font-size: 16px; line-height: 24px; color: #16181D; text-decoration: none">Laura Hu and Jayna Snyder win SDSU outstanding student awards, 2026</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"layout":{"editor":"enum","options":["Column","Row"],"default":"Column"},"$preview":{"width":411,"height":400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const row = (this.props.layout ?? 'Column') === 'Row';
+    const cell = 'padding: 20px 0 0; border-top: 2px solid #16181D';
+    return row
+      ? { root: 'display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px', first: cell, mid: cell, last: cell }
+      : { root: 'display: flex; flex-direction: column; padding-left: 24px; border-left: 1px solid #DEDAD1', first: 'padding: 0 0 30px', mid: 'padding: 30px 0; border-top: 1px solid #DEDAD1', last: 'padding: 30px 0 0; border-top: 1px solid #DEDAD1' };
+  }
+}
+</script>
+</body>
+</html>
