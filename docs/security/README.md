@@ -7,12 +7,13 @@
 
 ## Status
 
-- Version: draft 3. Passed the independent review on 2026-12-14.
+- Version: draft 5. Passed the independent review on 2026-12-14 (five rounds: review, recheck, final check, v4 check, v5 check).
 - The Firestore and Storage rules are drafts. They must be tested against the Firebase emulator before launch.
-- 26 decisions are open. They are listed at the end of [guardrails.md](guardrails.md#open-decisions).
+- Decisions were made on 2026-12-14: all proposals accepted, and two-step sign-in is required for every account. Items that need SDSU (domain, privacy notice, records schedule, FERPA review), the mail provider and the two project owners are still open.
 
 ## Known low findings to fix during development
 
-1. The limit that the CV processing function only writes `cvStatus` must be enforced in code, because IAM cannot limit writes to one field. Also name the function that sends the notification email.
-2. Remove a stale `directory` comment in the rules.
-3. Staged-file metadata must be set by the server, never taken from the uploader.
+1. Name the function that keeps `accountLabs` (the labs each user belongs to) in sync, since two-step sign-in resets depend on it.
+2. Use a rolling 24-hour window for the shared export limit instead of a midnight reset.
+3. After a two-step sign-in reset, re-enrolment must restore every lab the user belongs to, not just one.
+4. The export limit and alert levels are starting values to tune in staging.
