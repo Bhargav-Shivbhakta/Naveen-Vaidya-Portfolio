@@ -17,6 +17,8 @@ const pages = {
 
 export default defineConfig({
   base,
+  // Multi page site: unknown paths are 404s, as on GitHub Pages, instead of falling back to index.html.
+  appType: 'mpa',
   build: {
     outDir: 'dist',
     rollupOptions: {
