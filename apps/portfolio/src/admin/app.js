@@ -1,6 +1,7 @@
 // Admin state: the draft being edited, autosave, publish with undo.
 import * as store from '../lib/store.js';
 import { toast } from './ui.js';
+import { syncAuto } from './auto.js';
 
 export const app = {
   draft: null,
@@ -43,6 +44,7 @@ let flushing = Promise.resolve();
 export function edit(mutator, note = 'Edited the draft', { immediate = false } = {}) {
   if (pendingNote && pendingNote !== note) flush();
   mutator(app.draft);
+  syncAuto(app.draft);
   pendingNote = note;
   app.saving = true;
   clearTimeout(timer);
@@ -89,7 +91,7 @@ async function trackPublish(run, okText) {
     onAction: async () => {
       for (const id of touched) await store.undo(id);
       [app.draft, app.live] = await Promise.all([store.loadDraft(), store.loadPublished()]);
-      notify('publish');
+      notify('undo');
       toast('Undone. The site is back to how it was.');
     },
   });
@@ -115,7 +117,7 @@ export async function undoEntry(id) {
     return;
   }
   [app.draft, app.live] = await Promise.all([store.loadDraft(), store.loadPublished()]);
-  notify('publish');
+  notify('undo');
 }
 
 /** Save the draft so the public site can show it with ?preview=1, then open the page. */
