@@ -53,6 +53,15 @@ export function linkAttrs(h) {
   return isExternal(h) ? ` href="${esc(h)}" target="_blank" rel="noopener"` : ` href="${esc(url(h))}"`;
 }
 
+/** Inline style for a photo: the focus point and zoom chosen in the editor's Photos screen. */
+export function photoStyle(o, fallback = '50% 50%') {
+  const pos = String(o?.focus || fallback);
+  const z = Number(o?.zoom) || 100;
+  const fix = o?.fix || {};
+  const filter = [fix.brightness ? 'brightness(1.06) contrast(1.04)' : '', fix.richer ? 'saturate(1.08)' : ''].filter(Boolean).join(' ');
+  return `object-position:${esc(pos)}` + (z > 100 ? `;transform:scale(${z / 100});transform-origin:${esc(pos)}` : '') + (filter ? `;--fix:${filter}` : '');
+}
+
 export function money(n) {
   return '$' + Number(n || 0).toLocaleString('en-US');
 }

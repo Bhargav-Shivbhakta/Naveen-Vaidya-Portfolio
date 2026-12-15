@@ -1,7 +1,7 @@
 /* Home page. One DOM, four layouts chosen by <html data-layout>. */
 .home { display: flex; flex-direction: column; }
 .home-grid { flex: 1; display: flex; flex-direction: column; }
-.h-photo { margin: 0; min-height: 0; }
+.h-photo { margin: 0; min-height: 0; overflow: hidden; border-radius: 4px; }
 .h-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
 .h-copy { display: flex; flex-direction: column; min-width: 0; }
 
@@ -20,7 +20,7 @@
 
 /* Glance */
 .h-glance { display: flex; flex-direction: column; padding-left: 24px; border-left: 1px solid var(--rule); }
-.g-cell { padding: 30px 0; border-top: 1px solid var(--rule); }
+.g-cell { padding: 24px 0; border-top: 1px solid var(--rule); }
 .g-cell:first-child { padding-top: 0; border-top: 0; }
 .g-cell:last-child { padding-bottom: 0; }
 .g-label { margin: 0 0 8px; font-family: var(--font-body); font-size: 1rem; line-height: 1.5; font-weight: 600; color: var(--accent); }
@@ -81,7 +81,7 @@ html[data-layout="G"] .home .btn-primary, html[data-layout="5"] .home .btn-prima
 html[data-layout="G"] .home .btn-primary:hover, html[data-layout="5"] .home .btn-primary:hover { background: #F2F0EA; color: #16181D; }
 html[data-layout="G"] .home .btn-outline:hover, html[data-layout="5"] .home .btn-outline:hover { background: rgba(255, 255, 255, .12); color: #FFFFFF; }
 html[data-layout="G"] .h-dimo .d1 a, html[data-layout="5"] .h-dimo .d1 a { color: #FFFFFF; }
-html[data-layout="G"] .h-photo img, html[data-layout="5"] .h-photo img { filter: grayscale(1) contrast(1.05); }
+html[data-layout="G"] .h-photo img, html[data-layout="5"] .h-photo img { filter: grayscale(1) contrast(1.05) var(--fix,); }
 
 @media (min-width: 1100px) {
   html[data-layout="G"] .home-grid { flex-direction: row; gap: 64px; padding-right: 0; min-height: 640px; }
@@ -90,15 +90,15 @@ html[data-layout="G"] .h-photo img, html[data-layout="5"] .h-photo img { filter:
   html[data-layout="G"] .h-title, html[data-layout="G"] .h-tag, html[data-layout="G"] .h-dimo, html[data-layout="G"] .h-buttons, html[data-layout="G"] .h-stats { max-width: 560px; }
   html[data-layout="G"] .h-buttons { order: 1; }
   html[data-layout="G"] .h-stats { order: 2; margin-top: 28px; }
-  html[data-layout="G"] .h-photo { flex: 0 0 min(520px, 36%); position: relative; order: 3; }
-  html[data-layout="G"] .h-photo img { position: absolute; inset: 0; border-radius: 0; object-position: center 10% !important; }
+  html[data-layout="G"] .h-photo { flex: 0 0 min(520px, 36%); position: relative; order: 3; border-radius: 0; }
+  html[data-layout="G"] .h-photo img { position: absolute; inset: 0; border-radius: 0; }
 
   html[data-layout="5"] .home-grid, html[data-layout="6"] .home-grid { flex-direction: row; padding-block: 28px; min-height: 640px; }
   html[data-layout="5"] .home-grid { gap: 64px; }
   html[data-layout="6"] .home-grid { gap: 80px; }
   html[data-layout="5"] .h-photo { flex: 0 0 min(500px, 36%); position: relative; }
   html[data-layout="6"] .h-photo { flex: 0 0 min(540px, 38%); position: relative; }
-  html[data-layout="5"] .h-photo img, html[data-layout="6"] .h-photo img { position: absolute; inset: 0; object-position: center 10% !important; }
+  html[data-layout="5"] .h-photo img, html[data-layout="6"] .h-photo img { position: absolute; inset: 0; }
   html[data-layout="5"] .h-copy, html[data-layout="6"] .h-copy { flex: 1; justify-content: center; }
   html[data-layout="5"] .h-copy { align-items: flex-end; }
   html[data-layout="5"] .h-copy > * { width: 600px; max-width: 100%; }
@@ -119,7 +119,6 @@ html[data-layout="G"] .h-photo img, html[data-layout="5"] .h-photo img { filter:
   .h-copy, .h-glance { display: contents; }
   .home-grid > *, .h-copy > *, .h-glance > * { order: var(--order, 0); }
   .h-photo { aspect-ratio: 4 / 5; max-height: 72vh; margin-bottom: 28px; }
-  html[data-layout="G"] .h-photo img, html[data-layout="5"] .h-photo img, html[data-layout="6"] .h-photo img { object-position: center 10% !important; }
   .h-name { font-size: clamp(3.25rem, 15vw, 4.5rem); }
   .h-title { margin-top: 20px; font-size: 1.375rem; line-height: 1.875rem; }
   .h-tag { font-size: 1.25rem; }

@@ -3,6 +3,18 @@
 import seed from '../data/content.json';
 
 const DEMO_KEY = 'nv-published';
+const PREVIEW_KEY = 'nv-preview';
+
+/** The editor's "Preview on my site" opens a page with ?preview=1 and the draft in localStorage. */
+function readPreview() {
+  try {
+    if (!new URLSearchParams(location.search).has('preview')) return null;
+    const raw = localStorage.getItem(PREVIEW_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
 
 export function supabaseConfig() {
   const url = import.meta.env.VITE_SUPABASE_URL;
@@ -35,6 +47,8 @@ async function readSupabase(cfg) {
 let cache;
 export async function getContent() {
   if (cache) return cache;
+  const preview = readPreview();
+  if (preview) return (cache = preview);
   const cfg = supabaseConfig();
   const remote = cfg ? await readSupabase(cfg) : null;
   cache = remote ?? readDemo() ?? seed;

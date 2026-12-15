@@ -1,6 +1,6 @@
 // About: bio, expertise, positions and education, recognition, outside work. Sticky rail with scroll spy.
 import '../../styles/about.css';
-import { boot, esc, url, linkAttrs, lists, pinnedFirst, wireTabs, wireExpander, scrollSpy, shown } from '../common.js';
+import { boot, esc, url, linkAttrs, lists, pinnedFirst, wireTabs, wireExpander, scrollSpy, shown, photoStyle } from '../common.js';
 
 const rowsTable = (rows, cls) => `<table class="kv-table ${cls}"><tbody>${rows.join('')}</tbody></table>`;
 
@@ -31,7 +31,7 @@ function render(c) {
 
   return `<div class="wrap about-grid">
 <nav class="rail" aria-label="On this page"><div class="rail-h">On this page</div><div class="rail-track"><span class="rail-fill" aria-hidden="true"></span><ul>${rail}</ul></div></nav>
-<aside class="about-photo"><div class="ph"><img src="${esc(url(a.photo?.src))}" alt="${esc(a.photo?.alt)}" style="object-position:${esc(a.photo?.focus || '50% 50%')}" width="600" height="760"></div>
+<aside class="about-photo"><div class="ph"><img src="${esc(url(a.photo?.src))}" alt="${esc(a.photo?.alt)}" style="${photoStyle(a.photo)}" width="600" height="760"></div>
 <p>${esc(p.name)}<br>${esc(p.fullTitle || p.titleLine1)}</p></aside>
 <div class="about-main">
 <section id="s-about" aria-labelledby="h-about" class="a-sec first">

@@ -280,3 +280,6 @@ html[data-reduce-motion="true"] *, html[data-reduce-motion="true"] *::before, ht
 .tablist .tab-bar { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: calc(100% / var(--n, 2)); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform 260ms var(--ease); }
 .tabpanel { padding-top: 24px; }
 .tabpanel:focus-visible { outline-offset: 6px; }
+
+/* Photo fixes chosen in the editor (brightness, richer colors) */
+img[style*="--fix"] { filter: var(--fix); }

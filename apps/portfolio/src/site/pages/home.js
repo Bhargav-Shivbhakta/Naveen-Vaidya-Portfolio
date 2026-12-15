@@ -1,6 +1,6 @@
 // Home: four layouts (data-layout 1, G, 5, 6) from one set of content.
 import '../../styles/home.css';
-import { boot, esc, escLines, url, linkAttrs, isPinned, lists, shown } from '../common.js';
+import { boot, esc, escLines, url, linkAttrs, isPinned, lists, shown, photoStyle } from '../common.js';
 
 function statsHtml(c) {
   const grants = (c.grants || []).filter((g) => g.featured).length;
@@ -37,7 +37,7 @@ function render(c) {
   const portrait = p.portrait || {};
 
   return `<div class="home-grid wrap">
-${show('photo') ? `<figure class="h-photo" ${ord('photo')}><img src="${esc(url(portrait.src))}" alt="${esc(portrait.alt)}" style="object-position:${esc(portrait.focus || '50% 12%')}" width="600" height="800" fetchpriority="high"></figure>` : ''}
+${show('photo') ? `<figure class="h-photo" ${ord('photo')}><img src="${esc(url(portrait.src))}" alt="${esc(portrait.alt)}" style="${photoStyle(portrait, '50% 12%')}" width="600" height="800" fetchpriority="high"></figure>` : ''}
 <div class="h-copy">
 ${show('name') ? `<div class="h-top" ${ord('name')}><h1 class="h-name">${names}</h1>
 <p class="h-title">${esc(p.titleLine1)}<br>${esc(p.titleLine2)}</p>

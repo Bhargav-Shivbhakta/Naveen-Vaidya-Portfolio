@@ -1,6 +1,6 @@
 // News and talks: lead story, highlights, press cards, talks.
 import '../../styles/news.css';
-import { boot, esc, escLines, url, linkAttrs, lists, pinnedFirst, isPinned, wireExpander, shown } from '../common.js';
+import { boot, esc, escLines, url, linkAttrs, lists, pinnedFirst, isPinned, wireExpander, shown, photoStyle } from '../common.js';
 
 function render(c) {
   const n = c.news || {}, L = lists(c);
@@ -14,7 +14,7 @@ function render(c) {
   const range = years.length ? `${Math.min(...years)} to ${Math.max(...years)}` : '';
 
   const hl = highlights.map((h, i) => `<article class="hl"${i >= L.highlights ? ' data-extra hidden' : ''}>
-${h.img ? `<div class="hl-vis"><img src="${esc(url(h.img))}" alt="${esc(h.alt)}" style="object-position:${esc(h.focus || '50% 50%')}" loading="lazy" width="640" height="480"></div>`
+${h.img ? `<div class="hl-vis"><img src="${esc(url(h.img))}" alt="${esc(h.alt)}" style="${photoStyle(h)}" loading="lazy" width="640" height="480"></div>`
     : `<div class="hl-vis hl-tile" aria-hidden="true"><div class="tb">${escLines(h.tile || h.title)}</div>${h.tileSub ? `<div class="ts">${esc(h.tileSub)}</div>` : ''}</div>`}
 <div class="meta">${esc([h.kind, h.date].filter(Boolean).join(', '))}</div>
 <h3>${h.href ? `<a${linkAttrs(h.href)}>${esc(h.title)}</a>` : esc(h.title)}</h3>
@@ -30,7 +30,7 @@ ${shown(p.href) ? `<a class="text-link press-link" href="${esc(p.href)}" target=
 
   return `<div class="wrap news">
 <div class="n-head"><h1 class="page-title">${esc(n.title)}</h1>${n.intro ? `<p class="n-intro">${esc(n.intro)}</p>` : ''}</div>
-${lead.title ? `<article class="lead-story">${lead.img ? `<div class="lead-img"><img src="${esc(url(lead.img))}" alt="${esc(lead.alt)}" style="object-position:${esc(lead.focus || '50% 50%')}" width="900" height="560" fetchpriority="high"></div>` : ''}
+${lead.title ? `<article class="lead-story">${lead.img ? `<div class="lead-img"><img src="${esc(url(lead.img))}" alt="${esc(lead.alt)}" style="${photoStyle(lead)}" width="900" height="560" fetchpriority="high"></div>` : ''}
 <div class="lead-body"><div class="meta">${esc([lead.source, lead.date].filter(Boolean).join(', '))}</div><h2>${esc(lead.title)}</h2><p>${esc(lead.text)}</p>
 ${lead.href ? `<a class="text-link"${linkAttrs(lead.href)}>${esc(n.lead?.linkLabel || 'Read the story')}<span class="sr-only"> (opens in a new tab)</span></a>` : ''}</div></article>` : ''}
 
