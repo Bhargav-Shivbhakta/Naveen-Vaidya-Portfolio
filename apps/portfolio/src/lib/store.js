@@ -438,6 +438,53 @@ export async function publish(content, note = 'Published changes') {
   return draft;
 }
 
+function getAtPath(obj, path) {
+  let cur = obj;
+  for (const k of path) {
+    if (cur == null || typeof cur !== 'object' || !(k in cur)) return ABSENT;
+    cur = cur[k];
+  }
+  return cur;
+}
+
+/**
+ * Publish only some parts of the draft (JSON pointers such as '/settings' or '/news/highlights').
+ * The rest of the draft stays a draft. Used by Themes, News and the dashboard.
+ */
+export async function publishPaths(pointers, note = 'Published changes') {
+  const ptrs = pointers.map((p) => (p.startsWith('/') ? p : toPointer(String(p).split('.').filter(Boolean))));
+  const draft = await loadDraft();
+  const before = await published();
+  let live = clone(before);
+  for (const p of ptrs) live = setAt(live, fromPointer(p), getAtPath(draft, fromPointer(p)));
+  const changes = diff(before, live);
+  await backend.setContent('published', live);
+  const inScope = (ptr) => ptrs.some((p) => ptr === p || ptr.startsWith(p + '/'));
+  const list = await backend.listHistory();
+  const coveredPaths = new Set();
+  for (const e of list.filter((x) => x.state === 'Draft')) {
+    const keys = Object.keys(e.after || {});
+    if (keys.length && keys.every(inScope)) {
+      await backend.updateHistory(e.id, { state: 'Live' });
+      keys.forEach((k) => coveredPaths.add(k));
+    }
+  }
+  const rest = changes.filter((c) => !covered(toPointer(c.path), coveredPaths));
+  if (rest.length) {
+    const p = changesToPatches(rest);
+    await backend.insertHistory({ id: uid(), at: new Date().toISOString(), what: note, before: p.before, after: p.after, state: 'Live' });
+  }
+  lastDraftEntry = null;
+  emit('publish');
+  return live;
+}
+
+/** Put a deleted message back. */
+export async function restoreMessage(msg) {
+  await backend.insertMessage(mode === 'supabase' ? { ...msg, read: false } : msg);
+  emit('messages');
+}
+
 /** Throw away draft changes and go back to the live copy. */
 export async function discardDraft() {
   const live = await published();

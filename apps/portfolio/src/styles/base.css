@@ -231,3 +231,51 @@ html[data-reduce-motion="true"] *, html[data-reduce-motion="true"] *::before, ht
 @media print {
   .site-header-bar, .menu-panel, .site-footer, .rail { display: none !important; }
 }
+
+/* ---------- "On this page" rail (About, DiMoLab research) ---------- */
+.rail { --progress: 0; }
+.rail-h { font-size: 1rem; line-height: 1.4375rem; color: var(--muted); margin-bottom: 14px; }
+.rail-track { position: relative; padding-left: 18px; }
+.rail-track::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--rule); border-radius: 1px; }
+.rail-fill { position: absolute; left: 0; top: 0; width: 2px; border-radius: 1px; background: var(--accent); height: calc(var(--progress) * 100%); transition: height 120ms linear; }
+.rail ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rail a { display: flex; align-items: center; min-height: 37px; padding: 6px 0; font-size: 1.0625rem; line-height: 1.5625rem; text-decoration: none; color: var(--soft); transition: color 200ms ease; }
+.rail a:hover { color: var(--accent); }
+.rail a[aria-current="true"] { color: var(--accent); font-weight: 600; }
+
+/* Horizontal rail: scrollable tabs pinned under the header */
+@media (max-width: 1179px) {
+.rail {
+  position: sticky; top: var(--header-h); z-index: 40; background: var(--bg);
+  margin-inline: calc(var(--pad) * -1); padding: 0 var(--pad); border-bottom: 1px solid var(--rule);
+}
+.rail .rail-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.rail .rail-track { padding: 0; }
+.rail .rail-track::before, .rail .rail-fill { display: none; }
+.rail ul { flex-direction: row; gap: 24px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.rail ul::-webkit-scrollbar { display: none; }
+.rail li { flex: none; }
+.rail a { min-height: 52px; white-space: nowrap; border-bottom: 2px solid transparent; font-size: 1rem; }
+.rail a[aria-current="true"] { border-bottom-color: var(--accent); }
+
+}
+
+/* Key/value tables (years and entries) that stack on phones */
+.kv-table { width: 100%; border-collapse: collapse; border-bottom: 1px solid var(--rule); }
+.kv-table th { padding: 14px 16px 14px 0; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; font-weight: 500; font-size: 1.0625rem; line-height: 1.5625rem; color: var(--muted); white-space: nowrap; }
+.kv-table td { padding: 14px 0; border-top: 1px solid var(--rule); font-size: 1.125rem; line-height: 1.625rem; vertical-align: top; }
+.kv-table .b { font-weight: 600; }
+@media (max-width: 600px) {
+  .kv-table, .kv-table tbody, .kv-table tr, .kv-table th, .kv-table td { display: block; width: auto !important; }
+  .kv-table tr { border-top: 1px solid var(--rule); padding: 14px 0; }
+  .kv-table th, .kv-table td { border-top: 0; padding: 0; white-space: normal; }
+  .kv-table th { margin-bottom: 4px; }
+}
+
+/* Tab indicator that slides between equal width tabs */
+.tablist.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tablist.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tablist .tab { border-bottom: 0; margin-bottom: 0; }
+.tablist .tab-bar { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: calc(100% / var(--n, 2)); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform 260ms var(--ease); }
+.tabpanel { padding-top: 24px; }
+.tabpanel:focus-visible { outline-offset: 6px; }

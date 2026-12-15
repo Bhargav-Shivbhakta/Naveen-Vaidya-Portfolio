@@ -1,0 +1,139 @@
+// Admin state: the draft being edited, autosave, publish with undo.
+import * as store from '../lib/store.js';
+import { toast } from './ui.js';
+
+export const app = {
+  draft: null,
+  live: null,
+  user: null,
+  messages: [],
+  saving: false,
+  lastSaved: null,
+};
+
+const subs = new Set();
+export function subscribe(fn) { subs.add(fn); return () => subs.delete(fn); }
+function notify(kind) { for (const fn of subs) { try { fn(kind); } catch (e) { console.warn(e); } } }
+
+const clone = (v) => JSON.parse(JSON.stringify(v));
+
+export async function loadContent() {
+  [app.draft, app.live] = await Promise.all([store.loadDraft(), store.loadPublished()]);
+  notify('content');
+}
+
+export async function loadMessages() {
+  try { app.messages = await store.listMessages(); } catch (e) { app.messages = []; console.warn(e); }
+  notify('messages');
+}
+
+export const unreadCount = () => app.messages.filter((m) => !m.read).length;
+
+/** Number of separate changes in the draft that are not live yet. */
+export function pendingChanges() {
+  if (!app.draft || !app.live) return 0;
+  return store.diff(app.live, app.draft).length;
+}
+
+let timer = null;
+let pendingNote = null;
+let flushing = Promise.resolve();
+
+/** Change the draft. mutator(draft) edits it in place. Saved automatically shortly after. */
+export function edit(mutator, note = 'Edited the draft', { immediate = false } = {}) {
+  if (pendingNote && pendingNote !== note) flush();
+  mutator(app.draft);
+  pendingNote = note;
+  app.saving = true;
+  clearTimeout(timer);
+  timer = setTimeout(flush, immediate ? 0 : 700);
+  notify('draft');
+}
+
+/** Save any waiting change now. */
+export function flush() {
+  clearTimeout(timer);
+  if (!pendingNote) return flushing;
+  const note = pendingNote;
+  pendingNote = null;
+  const snapshot = clone(app.draft);
+  flushing = flushing.then(async () => {
+    try {
+      await store.saveDraft(snapshot, note);
+      app.lastSaved = new Date();
+    } catch (e) {
+      toast(e.message || 'Could not save the draft.', { kind: 'err' });
+    } finally {
+      app.saving = !!pendingNote;
+      notify('saved');
+    }
+  });
+  return flushing;
+}
+
+async function trackPublish(run, okText) {
+  await flush();
+  const beforeIds = new Map((await store.listHistory()).map((e) => [e.id, e.state]));
+  try {
+    await run();
+  } catch (e) {
+    toast(e.message || 'Could not publish.', { kind: 'err' });
+    return false;
+  }
+  const after = await store.listHistory();
+  const touched = after.filter((e) => e.state === 'Live' && beforeIds.get(e.id) !== 'Live').map((e) => e.id);
+  [app.draft, app.live] = await Promise.all([store.loadDraft(), store.loadPublished()]);
+  notify('publish');
+  toast(okText, {
+    action: touched.length ? 'Undo' : null,
+    onAction: async () => {
+      for (const id of touched) await store.undo(id);
+      [app.draft, app.live] = await Promise.all([store.loadDraft(), store.loadPublished()]);
+      notify('publish');
+      toast('Undone. The site is back to how it was.');
+    },
+  });
+  return true;
+}
+
+/** Publish the whole draft. */
+export function publishAll(note = 'Published changes', okText = 'Published. Your changes are live, and you can undo them from History.') {
+  return trackPublish(() => store.publish(clone(app.draft), note), okText);
+}
+
+/** Publish only some parts of the draft (JSON pointers). */
+export function publishParts(pointers, note, okText = 'Published. It is now live, and you can undo it from History.') {
+  return trackPublish(() => store.publishPaths(pointers, note), okText);
+}
+
+export async function undoEntry(id) {
+  await flush();
+  try {
+    await store.undo(id);
+  } catch (e) {
+    toast(e.message, { kind: 'err' });
+    return;
+  }
+  [app.draft, app.live] = await Promise.all([store.loadDraft(), store.loadPublished()]);
+  notify('publish');
+}
+
+/** Save the draft so the public site can show it with ?preview=1, then open the page. */
+export function openPreview(page = 'index.html', content = app.draft) {
+  const ok = store.setPreview(content);
+  if (!ok) toast('This browser has no room for a preview. Publish, or remove some photos.', { kind: 'err' });
+  const url = new URL('../' + page, location.href);
+  url.searchParams.set('preview', '1');
+  window.open(url.toString(), '_blank', 'noopener');
+}
+
+store.onChange((kind) => {
+  if (kind === 'messages') loadMessages();
+});
+
+window.addEventListener('beforeunload', (e) => {
+  if (pendingNote) {
+    flush();
+    e.preventDefault();
+  }
+});
