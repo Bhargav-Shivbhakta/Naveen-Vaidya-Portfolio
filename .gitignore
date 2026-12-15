@@ -34,3 +34,7 @@ yarn-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Playwright output
+test-results/
+playwright-report/
