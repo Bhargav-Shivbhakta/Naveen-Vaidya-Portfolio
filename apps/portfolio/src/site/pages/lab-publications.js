@@ -112,7 +112,7 @@ document.getElementById('main').innerHTML = `<div class="pb-top"><h1 class="lab-
 <button type="button" class="pb-btn" id="pb-sort" aria-live="polite"></button><button type="button" class="pb-bib" id="pb-bib">${DL_ICON}${esc(L.bibtexLabel)}</button></div>
 <div class="chips" role="group" aria-label="Research area">${chips}</div>
 <div class="pb-meta"><div><span id="pb-count" aria-live="polite"></span><span class="also" id="pb-also"></span></div>
-<div class="pb-key"><span><strong style="color:var(--ink)">${esc(c.lab?.people?.director?.name || 'Naveen K. Vaidya')}</strong> ${esc(L.boldNote)}</span><span><span class="st-u">${esc(L.studentWord)}</span> ${esc(L.studentNote)}</span>${L.researchLinkLabel ? `<a class="tlink"${href(L.researchLinkHref)}>${esc(L.researchLinkLabel)}</a>` : ''}</div></div></div></div>
+<div class="pb-key"><span><strong style="color:var(--ink)">${esc(c.lab?.publications?.boldName || 'N. K. Vaidya')}</strong> ${esc(L.boldNote)}</span><span><span class="st-u">${esc(L.studentWord)}</span> ${esc(L.studentNote)}</span>${L.researchLinkLabel ? `<a class="tlink"${href(L.researchLinkHref)}>${esc(L.researchLinkLabel)}</a>` : ''}</div></div></div></div>
 <div class="lab-wrap lab-cols"><div id="pb-out"></div><aside class="lab-rail" id="pb-rail"><nav aria-label="${esc(L.jumpLabel)}"><div class="rt">${esc(L.jumpLabel)}</div><div class="years" id="pb-years"></div></nav></aside></div>`;
 
 const out = document.getElementById('pb-out'), yearsBox = document.getElementById('pb-years');

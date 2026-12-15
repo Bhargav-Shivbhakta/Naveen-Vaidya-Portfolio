@@ -18,10 +18,10 @@
     }
   },
   "person": {
-    "name": "Naveen K. Vaidya",
+    "name": "Dr. Naveen K. Vaidya",
     "nameLines": [
-      "Naveen K.",
-      "Vaidya"
+      "Dr. Naveen",
+      "K. Vaidya"
     ],
     "titleLine1": "Professor of Mathematics",
     "titleLine2": "San Diego State University",
@@ -35,7 +35,7 @@
     "logoReversed": "images/sdsu-logo-reversed.png",
     "portrait": {
       "src": "images/portrait.jpg",
-      "alt": "Portrait of Naveen K. Vaidya",
+      "alt": "Portrait of Dr. Naveen K. Vaidya",
       "focus": "50% 12%"
     }
   },
@@ -236,7 +236,7 @@
   },
   "about": {
     "heading": "About",
-    "lead": "I’m Naveen Vaidya. I build mathematical models of how infections spread inside the body and through communities, and I use them to guide treatment and public health decisions.",
+    "lead": "I’m Dr. Naveen K. Vaidya. I build mathematical models of how infections spread inside the body and through communities, and I use them to guide treatment and public health decisions.",
     "paragraphs": [
       "I am a Professor of Mathematics and Statistics at San Diego State University, where I direct the SDSU Disease Modeling Lab. Originally from Nepal, I trained at Tribhuvan University and York University and worked at Los Alamos National Laboratory before joining SDSU in 2017.",
       "My research turns questions from medicine and public health into mathematics. I study how HIV spreads in the brain and how drug use changes the course of an infection. I also study how COVID-19 moved through San Diego and how climate shapes dengue and malaria.",
@@ -248,7 +248,7 @@
     },
     "photo": {
       "src": "images/ncts-lecture-taiwan.jpg",
-      "alt": "Naveen Vaidya lecturing at the NCTS Summer School in Taiwan",
+      "alt": "Dr. Naveen K. Vaidya lecturing at the NCTS Summer School in Taiwan",
       "focus": "62% 50%"
     },
     "rail": [
@@ -1025,7 +1025,7 @@
       "title": "The Nepali scientist using mathematics to understand how diseases spread",
       "text": "Onlinekhabar wrote a profile of my work and how I use mathematics to understand and control disease.",
       "img": "images/onlinekhabar-office.jpg",
-      "alt": "Naveen Vaidya at his desk in his SDSU office, photographed for Onlinekhabar",
+      "alt": "Dr. Naveen K. Vaidya at his desk in his SDSU office, photographed for Onlinekhabar",
       "focus": "58% 50%",
       "href": "https://english.onlinekhabar.com/naveen-vaidya-scientist-math-disease.html",
       "linkLabel": "Read the story"
@@ -1039,7 +1039,7 @@
         "title": "Symomath 2023, Indonesia",
         "text": "I gave a keynote at the 10th International Symposium on Biomathematics on modeling why HIV infection is more severe in people who use drugs.",
         "img": "images/symomath-2023-keynote.jpg",
-        "alt": "Naveen Vaidya giving his keynote online to the Symomath 2023 audience",
+        "alt": "Dr. Naveen K. Vaidya giving his keynote online to the Symomath 2023 audience",
         "focus": "50% 30%",
         "tile": "",
         "pinned": false
@@ -1051,7 +1051,7 @@
         "title": "National Taiwan University",
         "text": "I gave a talk at the National Center for Theoretical Sciences and met with researchers at Chang Gung Memorial Hospital and Taipei City Hospital.",
         "img": "images/ncts-lecture-taiwan.jpg",
-        "alt": "Naveen Vaidya lecturing at the National Center for Theoretical Sciences, Taiwan",
+        "alt": "Dr. Naveen K. Vaidya lecturing at the National Center for Theoretical Sciences, Taiwan",
         "focus": "50% 40%",
         "tile": "",
         "pinned": false
@@ -1861,7 +1861,7 @@
           "href": "dimolab/news.html"
         }
       ],
-      "personLabel": "Naveen Vaidya",
+      "personLabel": "Dr. Naveen K. Vaidya",
       "personHref": "index.html",
       "joinLabel": "Join the lab",
       "joinHref": "dimolab/join.html",
@@ -1871,7 +1871,7 @@
       "name": "SDSU Disease Modeling Lab",
       "links": [
         {
-          "label": "Naveen Vaidya",
+          "label": "Dr. Naveen K. Vaidya",
           "href": "index.html"
         },
         {
@@ -1975,10 +1975,10 @@
         "heading": "Who guides us",
         "photo": {
           "src": "images/lab/director.jpg",
-          "alt": "Portrait of Naveen K. Vaidya",
+          "alt": "Portrait of Dr. Naveen K. Vaidya",
           "focus": "50% 50%"
         },
-        "name": "Naveen K. Vaidya",
+        "name": "Dr. Naveen K. Vaidya",
         "role": "Lab director\nProfessor of Mathematics and Statistics\nSan Diego State University",
         "linkLabel": "About him",
         "linkHref": "about.html",
@@ -1990,7 +1990,7 @@
           "You don’t need to arrive as an expert. You need to care about the question and refuse to give up on it. We will teach you the mathematics, the data and the machine learning."
         ],
         "closing": "Join us in the mission to stop diseases with mathematics and machine learning.",
-        "signature": "Naveen K. Vaidya"
+        "signature": "Dr. Naveen K. Vaidya"
       },
       "reach": {
         "heading": "Who we work with",
@@ -2043,7 +2043,7 @@
           },
           {
             "name": "Association of Nepalese Mathematicians in America",
-            "text": "Naveen Vaidya was its president from 2017 to 2019"
+            "text": "Dr. Naveen K. Vaidya was its president from 2017 to 2019"
           }
         ]
       },
@@ -2559,7 +2559,8 @@
         "coral": [
           "black band"
         ]
-      }
+      },
+      "boldName": "N. K. Vaidya"
     },
     "people": {
       "sectionOrder": [
@@ -2642,11 +2643,11 @@
         }
       ],
       "director": {
-        "name": "Naveen K. Vaidya",
+        "name": "Dr. Naveen K. Vaidya",
         "role": "Lab director, Professor of Mathematics and Statistics",
         "photo": {
           "src": "images/lab/director.jpg",
-          "alt": "Portrait of Naveen K. Vaidya",
+          "alt": "Portrait of Dr. Naveen K. Vaidya",
           "focus": "50% 50%"
         },
         "linkLabel": "About him",
@@ -3925,7 +3926,7 @@
           "text": "Laura Hu received the College of Sciences Outstanding Graduate Award, and Jayna Snyder received the Departmental Outstanding Undergraduate Award.",
           "photo": {
             "src": "images/lab-awards-2026-hu-snyder.jpg",
-            "alt": "Jayna Snyder, Naveen Vaidya and Laura Hu holding their award certificates",
+            "alt": "Jayna Snyder, Dr. Naveen K. Vaidya and Laura Hu holding their award certificates",
             "focus": "50% 40%"
           },
           "people": [
