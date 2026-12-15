@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Uses the Chromium already on this machine (downloads are blocked here). Override with CHROME_PATH.
-const executablePath = process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome';
+const executablePath = process.env.CI ? undefined : process.env.CHROME_PATH || '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome';
 const base = 'http://localhost:4173/Naveen-Vaidya-Portfolio/';
 
 export default defineConfig({
