@@ -12,7 +12,7 @@ export const AVOID_WORDS = [
 export const MAX_SENTENCE_WORDS = 25;
 
 // Hyphenated words that belong to names or facts and may stay.
-const HYPHEN_OK = new Set(['covid-19', 'sars-cov-2', 'sars-cov', 'mers-cov', 'hiv-1', 'hiv-2', 'h1n1', 'e-mail']);
+const HYPHEN_OK = new Set(['covid-19', 'sars-cov-2', 'sars-cov', 'mers-cov', 'hiv-1', 'hiv-2', 'h1n1', 'e-mail', 'editor-in-chief']);
 
 function stripNonProse(text) {
   return String(text)
