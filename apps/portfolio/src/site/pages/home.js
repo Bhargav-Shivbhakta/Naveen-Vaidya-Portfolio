@@ -28,8 +28,11 @@ function render(c) {
   const order = h.sectionOrder || [];
   const ord = (k) => `style="--order:${Math.max(0, order.indexOf(k))}"`;
   const show = (k) => !hidden.has(k);
-  const latest = (h.latest || []).filter((x) => shown(x.text));
-  const latestSorted = latest.filter((x) => isPinned(x, 'homeLatest')).concat(latest.filter((x) => !isPinned(x, 'homeLatest'))).slice(0, L.homeLatest);
+  // News items pinned to Home in the editor come first, then Home's own latest list.
+  const fromNews = [...(c.news?.highlights || []).filter((x) => isPinned(x, 'home', 'highlights')), ...(c.news?.press || []).filter((x) => isPinned(x, 'home', null))]
+    .map((x) => ({ text: [x.title || x.text, x.date || x.year].filter(Boolean).join(', '), href: x.href, pinned: true }));
+  const latest = [...fromNews, ...(h.latest || [])].filter((x) => shown(x.text));
+  const latestSorted = latest.filter((x) => isPinned(x, 'home')).concat(latest.filter((x) => !isPinned(x, 'home'))).slice(0, L.homeLatest);
   const w = h.selectedWork || {};
   const names = (p.nameLines && p.nameLines.length ? p.nameLines : [p.name]).map(esc).join('<br>');
   const dimoLine = esc(h.dimoLine || '').replace(esc(h.dimoLinkText || '\u0000'), `<a href="${esc(url(h.dimoHref))}">${esc(h.dimoLinkText)}</a>`);

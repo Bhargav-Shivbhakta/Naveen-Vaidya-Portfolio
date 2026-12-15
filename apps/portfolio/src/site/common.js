@@ -80,19 +80,24 @@ export function prefersReducedMotion() {
   return document.documentElement.dataset.reduceMotion === 'true' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Is an item pinned to a place? Accepts pinned: true, ['place'] or [{ place, until }]. */
-export function isPinned(item, place) {
+/**
+ * Is an item pinned to a place? Matches the editor's pins (src/admin/pins.js):
+ * pinned: ['place'] or [{ place, until }], or pinned: true with pinnedOn: ['place'].
+ * pinned: true without pinnedOn means the item's own list (natural). pinnedUntil ends a pin.
+ */
+export function isPinned(item, place, natural = place) {
   const p = item?.pinned;
-  if (p === true) return true;
-  if (!Array.isArray(p)) return false;
   const today = new Date().toISOString().slice(0, 10);
+  if (item?.pinnedUntil && item.pinnedUntil < today) return false;
+  if (p === true) return Array.isArray(item.pinnedOn) ? item.pinnedOn.includes(place) : natural === place;
+  if (!Array.isArray(p)) return false;
   return p.some((x) => (typeof x === 'string' ? x === place : x && x.place === place && (!x.until || x.until >= today)));
 }
 
 /** Pinned items first, keeping the original order otherwise. */
-export function pinnedFirst(list, place) {
+export function pinnedFirst(list, place, natural = place) {
   const arr = (list || []).slice();
-  return arr.filter((x) => isPinned(x, place)).concat(arr.filter((x) => !isPinned(x, place)));
+  return arr.filter((x) => isPinned(x, place, natural)).concat(arr.filter((x) => !isPinned(x, place, natural)));
 }
 
 /** Apply look settings to <html>. */
@@ -184,7 +189,7 @@ export function renderFooter(c) {
     [l.dimolabPage, 'DiMoLab', 'SDSU Disease Modeling Lab', icon.rings(ink)],
     [l.linkedin, 'LinkedIn', 'LinkedIn profile', icon.card(ink)],
     [l.dept, l.deptLabel || 'Department', 'SDSU Department of Mathematics and Statistics', icon.building(ink)],
-  ].filter((x) => x[0]).map(([h, label, aria, ic]) => isExternal(h)
+  ].filter((x) => x[0]).map(([h, label, more, ic]) => [h, label, more.includes(label) ? more : `${label}, ${more}`, ic]).map(([h, label, aria, ic]) => isExternal(h)
     ? `<a href="${esc(h)}" target="_blank" rel="noopener" aria-label="${esc(aria)} (opens in a new tab)">${ic}${esc(label)}</a>`
     : `<a href="${esc(url(h))}" aria-label="${esc(aria)}">${ic}${esc(label)}</a>`).join('');
   return `<footer class="site-footer"><div class="wrap footer-in">

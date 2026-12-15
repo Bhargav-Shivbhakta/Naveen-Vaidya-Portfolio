@@ -5,10 +5,10 @@ import { boot, esc, escLines, url, linkAttrs, lists, pinnedFirst, isPinned, wire
 function render(c) {
   const n = c.news || {}, L = lists(c);
   // A highlight pinned as the lead story replaces the default lead.
-  const pinnedLead = (n.highlights || []).find((h) => isPinned(h, 'lead'));
+  const pinnedLead = (n.highlights || []).find((h) => isPinned(h, 'lead', 'highlights'));
   const lead = pinnedLead ? { source: pinnedLead.kind, date: pinnedLead.date, title: pinnedLead.title, text: pinnedLead.text, img: pinnedLead.img, alt: pinnedLead.alt, focus: pinnedLead.focus, href: pinnedLead.href } : (n.lead || {});
   const highlights = pinnedFirst((n.highlights || []).filter((h) => h !== pinnedLead && shown(h.title)), 'highlights');
-  const press = pinnedFirst((n.press || []).filter((p) => shown(p.outlet)), 'press');
+  const press = pinnedFirst((n.press || []).filter((p) => shown(p.outlet)), 'press', null);
   const talks = (n.talks || []).filter((t) => shown(t.venue));
   const years = press.map((p) => parseInt(p.year, 10)).filter(Boolean);
   const range = years.length ? `${Math.min(...years)} to ${Math.max(...years)}` : '';
