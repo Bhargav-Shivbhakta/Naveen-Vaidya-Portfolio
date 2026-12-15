@@ -9,7 +9,8 @@ export default {
     const draw = async (focusId) => {
       const all = await store.listHistory();
       const rows = all.filter((e) => filter === 'all' || (filter === 'live' && e.state !== 'Draft') || (filter === 'draft' && e.state === 'Draft'));
-      const list = h('ul', { class: 'rows a-card', id: 'hist-list', role: 'tabpanel', 'aria-labelledby': 'ht-' + filter });
+      const list = h('ul', { class: 'rows a-card' });
+      const panel = h('div', { id: 'hist-list', role: 'tabpanel', 'aria-labelledby': 'ht-' + filter }, list);
       for (const e of rows) {
         const d = store.describeEntry(e);
         const undone = e.state === 'Undone';
@@ -34,7 +35,7 @@ export default {
           h('h1', { class: 'a-h1' }, 'History'),
           h('p', { class: 'a-lede', style: { maxWidth: '640px', marginBottom: '28px' } }, 'Every change you publish is kept. Undo puts back exactly what was there before, even months later.'),
           tabs({ label: 'Show', value: filter, items: [['all', 'All'], ['live', 'Published'], ['draft', 'Drafts']].map(([value, label]) => ({ value, label, id: 'ht-' + value, controls: 'hist-list' })), onchange: (v) => { filter = v; draw().then(() => document.getElementById('ht-' + v)?.focus()); } }),
-          list));
+          panel));
       if (focusId) view.querySelector('[data-id="' + focusId + '"]')?.focus();
     };
     view.refresh = () => draw();

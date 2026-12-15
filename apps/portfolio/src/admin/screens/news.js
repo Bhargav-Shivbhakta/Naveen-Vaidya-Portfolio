@@ -74,7 +74,7 @@ export default {
           h('button', { type: 'button', class: 'btn btn-primary btn-sm', onclick: () => { editing = { list: null }; form = blankForm(); previewing = false; note = ''; drawForm(true); } }, '+ Add a news item'),
           h('a', { class: 'btn btn-sm', href: '#/page/news' }, 'Edit headings and order')),
         tabs({ label: 'Filter news', value: tab, items: ['All', 'Talks', 'Press', 'Drafts'].map((l) => ({ value: l, label: l, id: 'nt-' + l, controls: 'news-items' })), onchange: (v) => { tab = v; drawList(); document.getElementById('nt-' + v)?.focus(); } }),
-        h('ul', { class: 'rows a-card', id: 'news-items', role: 'tabpanel', 'aria-labelledby': 'nt-' + tab },
+        h('div', { id: 'news-items', role: 'tabpanel', 'aria-labelledby': 'nt-' + tab }, h('ul', { class: 'rows a-card' },
           items.length ? items.map((i) => h('li', null, h('button', {
             type: 'button', class: 'row-btn', style: { padding: 0 },
             'aria-current': editing && editing.list === i.list && editing.index === i.index ? 'true' : null,
@@ -83,7 +83,7 @@ export default {
             h('span', { class: 'd' }, i.date),
             h('span', null, h('span', { class: 't' }, i.title || '(no title)'), h('span', { class: 'k' }, i.kind)),
             h('span', { class: 'pill ' + (i.state === 'Live' ? 'pill-live' : 'pill-draft') }, i.state)))))
-            : h('li', { class: 'empty' }, tab === 'Drafts' ? 'No drafts. Everything is live.' : 'Nothing here yet.')));
+            : h('li', { class: 'empty' }, tab === 'Drafts' ? 'No drafts. Everything is live.' : 'Nothing here yet.'))));
     };
 
     const save = () => {
