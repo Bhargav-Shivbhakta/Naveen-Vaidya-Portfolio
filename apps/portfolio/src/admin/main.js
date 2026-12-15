@@ -14,11 +14,12 @@ import cv from './screens/cv.js';
 import historyScreen from './screens/history.js';
 import themes from './screens/themes.js';
 import lists from './screens/lists.js';
+import joinRequests from './screens/join-requests.js';
 
 const NAV = [
   ['', [['Dashboard', '#/dashboard'], ['Messages', '#/messages', 'badge']]],
   ['Your pages', [['Home', '#/page/home'], ['About', '#/page/about'], ['Teaching', '#/page/teaching'], ['News', '#/news'], ['Contact page', '#/page/contact']]],
-  ['DiMoLab', [['Lab research', '#/page/lab-research']]],
+  ['DiMoLab', [['Lab', '#/page/lab-home'], ['Research', '#/page/lab-research'], ['Publications page', '#/page/lab-publications'], ['People', '#/page/lab-people'], ['Lab news', '#/page/lab-news'], ['Join the lab', '#/page/lab-join'], ['Join requests', '#/join-requests'], ['Header and footer', '#/page/lab-site']]],
   ['Library', [['Publications', '#/publications'], ['Photos', '#/photos'], ['CV', '#/cv'], ['History', '#/history']]],
   ['Look and feel', [['Themes', '#/themes'], ['Lists and pins', '#/lists']]],
 ];
@@ -35,6 +36,7 @@ const ROUTES = {
   history: { screen: historyScreen, nav: '#/history', title: 'History' },
   themes: { screen: themes, nav: '#/themes', title: 'Themes' },
   lists: { screen: lists, nav: '#/lists', title: 'Lists and pins' },
+  'join-requests': { screen: joinRequests, nav: '#/join-requests', title: 'Join requests' },
 };
 
 const root = document.getElementById('app');

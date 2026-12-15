@@ -44,7 +44,62 @@ const LABELS = {
   outsideHeading: 'Heading', communityHeading: 'Heading', pipeline: 'Students', pipelineTitle: 'Title', pipelineSub: 'Small line',
   went: 'Graduates', wentTitle: 'Title', wentSub: 'Small line', steps: 'Steps', columns: 'Column names', rows: 'Rows', status: 'Status',
   topic: 'Topic', names: 'Names', award: 'Award', value: 'Number', authors: 'Authors', theme: 'Theme', doi: 'DOI',
+  // DiMoLab
+  group: 'Group', program: 'Program or degree', project: 'Research project', area: 'Research area', start: 'Start date', end: 'End date',
+  now: 'Where they are now', members: 'Names in this group', tag: 'Kind of story', pdf: 'PDF file of the paper', wordmark: 'Lab name in the header',
+  universityLogo: 'University logo', joinLabel: 'Join button', joinHref: 'Join button goes to', personHref: 'Name link goes to', onThisPage: 'Side menu title',
+  copyright: 'Copyright line ({year} becomes this year)', mission: 'Mission line', lineStart: 'Line, first part', lineHighlight: 'Line, underlined part',
+  what: 'What we study', guide: 'Director’s note', reach: 'Our reach', life: 'Lab life', places: 'Places', partners: 'Partners',
+  bigTile: 'Big photo tile', newsTiles: 'News tiles', moreLabel: 'More link text', moreHref: 'More link goes to', opening: 'Opening line', closing: 'Closing line',
+  signature: 'Signature', noteHeading: 'Note heading', mapLabel: 'Map description for screen readers', lat: 'Latitude', lon: 'Longitude',
+  areas: 'Research areas', projects: 'Current projects', how: 'How we work', models: 'How we model', work: 'Work with us', example: 'Example',
+  exampleLabel: 'Example label', stepLabel: 'Step counter ({n} of {total})', again: 'Small line in the middle of the circle', secondsPerStep: 'Seconds on each step',
+  short: 'Short name in the circle', chartTitle: 'Chart title ({years} becomes the span)', chartNote: 'Small note on the chart', totalLabel: 'Line beside the total',
+  roles: 'Role names', titles: 'Grant titles shown', sortLabels: 'Sort button words', synonyms: 'Search synonyms', noneText: 'When nothing matches ({q} is the search)',
+  groups: 'Group names', director: 'Lab director', collab: 'Who we work with', match: 'Name to count papers by (fills {papers})', paths: 'Ways to join',
+  list: 'People', perSection: 'Stories before Show more', showMore: 'Show more button ({n} is the count)', autoPapers: 'Make a story for new papers by itself',
+  autoGraduations: 'Make a story for graduates by itself', autoYears: 'Years of automatic stories', paperTitle: 'Title of paper stories', gradTitle: 'Title of graduate stories',
+  one: 'For one', many: 'For more than one', honorRoll: 'Honor roll', stay: 'Stay in touch', stayRail: 'Side menu name for Stay in touch', stories: 'Stories',
+  tags: 'Kinds of story', section: 'Section on the News page', color: 'Color', tint: 'Light color', alsoNew: 'Also new heading', meet: 'Meet line ({names})',
+  form: 'Form', minChars: 'Fewest characters in the answer', maxChars: 'Most characters in the answer', cvMaxMB: 'Largest CV in MB',
+  cvRequiredFor: 'CV required for', undergradEmailDomain: 'Email ending required for undergraduates', daysBetween: 'Days before the same email can send again',
+  consent: 'Agreement line', levels: 'Choices', levelLabel: 'Question', thanks: 'Words in the thank you line', starts: 'Start choices', hours: 'Hour choices',
+  skills: 'Skills', msPrograms: 'Master’s programs', only: 'Picks alone',
 };
+
+// Fields that pick from a list. Each returns [[value, label], ...] or null.
+const CHOICES = [
+  [/^lab\.people\.list\.\d+$/, 'group', (c) => [...(c.lab?.people?.groups || []).map((g) => [g.id, g.one]), ['alum', 'Alumni (finished with the lab)']]],
+  [/^lab\.people\.list\.\d+$/, 'area', (c) => [['', 'None'], ...(c.lab?.areas || []).map((a) => [a.id, a.name])]],
+  [/^(publications|lab\.research\.projects\.items)\.\d+$/, 'theme', (c) => (c.lab?.areas || []).map((a) => [a.id, a.name])],
+  [/^lab\.research\.projects\.items\.\d+$/, 'area', (c) => [['', 'None'], ...(c.lab?.areas || []).map((a) => [a.id, a.name])]],
+  [/^lab\.news\.stories\.\d+$/, 'tag', (c) => (c.lab?.news?.tags || []).map((t) => [t.name, t.name])],
+  [/^lab\.news\.tags\.\d+$/, 'section', (c) => (c.lab?.news?.sections || []).map((t) => [t.id, t.heading])],
+  [/^lab\.research\.how\.steps\.\d+$/, 'icon', () => ['globe', 'search', 'data', 'fx', 'trend', 'bars'].map((x) => [x, x])],
+  [/^lab\.research\.models\.items\.\d+$/, 'icon', () => [['eq', 'Equations'], ['space', 'Space'], ['ctrl', 'Control'], ['fit', 'Fitting'], ['ml', 'Machine learning'], ['steps', 'Steps']]],
+];
+export function choicesFor(path, key, content) {
+  const parent = path.split('.').slice(0, -1).join('.');
+  for (const [re, k, fn] of CHOICES) if (k === key && re.test(parent)) return fn(content || {});
+  return null;
+}
+
+const HINTS = {
+  start: 'A year, or year and month, like 2024 or 2024-08.',
+  end: 'The day they finish, like 2026-05. Leave it empty while they are in the lab. Once the date passes they move to All alumni by themselves.',
+  now: 'For alumni. Their job or school now, like Faculty, Drury University.',
+  featured: null,
+  members: 'Only for a group record, such as a summer research group. Names separated by commas.',
+  date: 'A year, or year and month, like 2026-03. Stories are sorted by this.',
+  pdf: 'Optional. Upload or link a PDF, and the paper shows a Download PDF link.',
+};
+const PATH_LABELS = [
+  [/^lab\.people\.list\.\d+\.featured$/, 'Show in Where our alumni went'],
+  [/^lab\.news\.stories\.\d+\.featured$/, 'Feature at the top of the News page'],
+  [/^lab\.news\.stories\.\d+\.pinned$/, 'Keep first in its section'],
+  [/^lab\.news\.stories\.\d+\.people$/, 'People in this story (linked to the People page)'],
+  [/^lab\.people$/, 'People page'],
+];
 
 const SINGULAR = {
   honors: 'honor', positions: 'position', education: 'degree', mentoring: 'student', service: 'role', talks: 'talk', press: 'press story',
@@ -56,6 +111,7 @@ const SINGULAR = {
 
 export const labelFor = (key, path = '') => {
   if (/^\d+$/.test(String(key))) return null;
+  for (const [re, l] of PATH_LABELS) if (re.test(path)) return l;
   return LABELS[key] || humanize(key);
 };
 
@@ -63,7 +119,7 @@ const SKIP = new Set(['sectionOrder', 'hidden', 'focus', 'zoom', 'fix', 'pinned'
 const PHOTO_KEYS = new Set(['src', 'img', 'cover', 'logo', 'logoReversed', 'image']);
 const NO_CHECK = new Set(['name', 'names', 'emails', 'phone', 'phoneHref', 'code', 'doi', 'icon', 'id', 'tone', 'theme', 'link', 'where', 'authors', 'venue', 'funder', 'shortFunder', 'outlet', 'source', 'place', 'degree', 'year', 'years', 'date', 'when', 'chip', 'chips', 'nameLines', 'personLabel', 'office', 'address', 'value', 'defaultNumber']);
 const LONG = new Set(['text', 'lead', 'intro', 'detail', 'lede', 'note', 'credits', 'visiting', 'community', 'paragraphs', 'fundingText', 'publicationsIntro', 'grantsNote', 'coursesNote', 'talksNote', 'research', 'headline', 'chartLabel', 'notes']);
-const LINK_KEYS = new Set(['href', 'url', 'mapUrl', 'inviteHref', 'dimoHref', 'scholar', 'linkedin', 'conversation', 'expertsDirectory', 'cv', 'dept', 'dimolab', 'dimolabPage', 'join', 'people']);
+const LINK_KEYS = new Set(['pdf', 'personHref', 'joinHref', 'moreHref', 'linkHref', 'buttonHref', 'researchLinkHref', 'href', 'url', 'mapUrl', 'inviteHref', 'dimoHref', 'scholar', 'linkedin', 'conversation', 'expertsDirectory', 'cv', 'dept', 'dimolab', 'dimolabPage', 'join', 'people']);
 
 export const isUrlish = (v) => typeof v === 'string' && /^(https?:\/\/|mailto:|tel:|#)|\.html(#.*)?$|\.pdf$/i.test(v.trim());
 const isPhotoString = (key, v) => typeof v === 'string' && (PHOTO_KEYS.has(key) || /\.(jpe?g|png|webp|gif|svg)$/i.test(v) || v.startsWith('data:image'));
@@ -109,6 +165,8 @@ export function renderNode(path, key, ctx, opts = {}) {
   const label = opts.label || labelFor(key, path) || 'Item';
 
   if (isPhotoObject(value)) return photoField(path, 'src', label, ctx);
+  const choices = typeof value === 'string' ? choicesFor(path, key, app.draft) : null;
+  if (choices) return selectField(path, label, value, choices, ctx);
   if (typeof value === 'string') {
     if (isPhotoString(key, value) && !opts.plainText) {
       const parent = path.split('.').slice(0, -1).join('.');
@@ -120,7 +178,7 @@ export function renderNode(path, key, ctx, opts = {}) {
       label, value, check: shouldCheck(path, key, value),
       multiline: LONG.has(key) || value.length > 70 || value.includes('\n'),
       oninput: (v) => put(path, v, ctx),
-      hint: key === 'seeAll' || /\{\w+\}/.test(value) ? 'Words in curly brackets, like {n}, are filled in for you.' : null,
+      hint: HINTS[key] || (key === 'seeAll' || /\{\w+\}/.test(value) ? 'Words in curly brackets, like {n}, are filled in for you.' : null),
     });
   }
   if (typeof value === 'number') {
@@ -162,6 +220,21 @@ export function renderObjectInto(container, path, ctx, { keys } = {}) {
     if (el) container.append(el);
   }
   return container;
+}
+
+/* -------------------------------------------------------------- choices */
+
+function selectField(path, label, value, choices, ctx) {
+  const id = nextId('se');
+  const sel = h('select', { id, class: 'input' });
+  const list = choices.some(([v]) => v === value) ? choices : [[value, value || 'None'], ...choices];
+  for (const [v, l] of list) sel.append(h('option', { value: v }, l));
+  sel.value = value;
+  sel.addEventListener('change', () => put(path, sel.value, ctx));
+  const wrap = h('div', { class: 'f' }, h('label', { class: 'f-label', for: id }, label), sel);
+  const key = path.split('.').at(-1);
+  if (HINTS[key]) wrap.append(h('span', { class: 'f-hint' }, HINTS[key]));
+  return wrap;
 }
 
 /* ---------------------------------------------------------------- links */

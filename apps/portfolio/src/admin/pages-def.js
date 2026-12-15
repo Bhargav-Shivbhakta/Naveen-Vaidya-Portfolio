@@ -63,16 +63,78 @@ export const PAGES = {
       { id: 'university', name: 'University and logo', sub: 'Used on every page', paths: ['person.university', 'person.department', 'person.college', 'person.footerTitle', 'person.fullTitle', 'person.logo', 'person.logoReversed'] },
     ],
   },
-  'lab-research': {
-    name: 'Lab research', file: 'dimolab/research.html', orderPath: 'lab.sectionOrder', hiddenPath: 'lab.hidden', roots: ['lab'],
+  'lab-site': {
+    name: 'Lab header and footer', file: 'dimolab/index.html', orderPath: 'lab.site.sectionOrder', hiddenPath: 'lab.site.hidden', roots: ['lab.header', 'lab.footer'], fixedAll: true,
     sections: [
-      { id: 'header', name: 'Lab header', sub: 'Lab name and menu', paths: ['lab.header'] },
-      { id: 'hero', name: 'Top of the page', sub: 'Headline and numbers', paths: ['lab.hero'] },
-      { id: 'scale', name: 'From one cell to a whole country', sub: 'Four cards', paths: ['lab.scaleHeading', 'lab.scale'] },
-      { id: 'themes', name: 'Research themes', sub: 'Themes and key papers', paths: ['lab.themesHeading', 'lab.keyPapersLabel', 'lab.themes'] },
-      { id: 'funding', name: 'Funding', sub: 'Grants table', paths: ['lab.fundingHeading', 'lab.fundingText', 'grants', 'grantsNote'] },
-      { id: 'publications', name: 'Publications', sub: 'Headings for the paper list', paths: ['lab.publicationsHeading', 'lab.publicationsIntro', 'lab.searchPlaceholder', 'lab.bibtexLabel'], help: 'The papers themselves are under Library, Publications.' },
-      { id: 'rail', name: 'Side menu', sub: 'Links down the side of the page', paths: ['lab.rail'] },
+      { id: 'header', name: 'Header', sub: 'Logos, menu and Join button', paths: ['lab.header'], help: 'The header at the top of every DiMoLab page.' },
+      { id: 'footer', name: 'Footer', sub: 'Links, email, phone and address', paths: ['lab.footer'] },
+      { id: 'areas', name: 'Research areas', sub: 'Names and colors used on every lab page', paths: ['lab.areas'], help: 'Papers, people and projects pick one of these areas. Changing a name or color here changes it everywhere.' },
+    ],
+  },
+  'lab-home': {
+    name: 'Lab', file: 'dimolab/index.html', orderPath: 'lab.home.sectionOrder', hiddenPath: 'lab.home.hidden', roots: ['lab.home'],
+    sections: [
+      { id: 'hero', name: 'Top of the page', sub: 'Title, mission and group photo', paths: ['lab.home.hero'], fixed: true },
+      { id: 'what', name: 'What we study', sub: 'Three cards', paths: ['lab.home.what'] },
+      { id: 'guide', name: 'Director’s note', sub: 'Photo and note', paths: ['lab.home.guide'] },
+      { id: 'reach', name: 'Our reach', sub: 'Map, places and partners', paths: ['lab.home.reach'], help: 'Each place needs a latitude and longitude for its dot on the map.' },
+      { id: 'life', name: 'Lab life', sub: 'Photo tiles and points', paths: ['lab.home.life'], help: 'The smaller tiles fill themselves with the newest News stories that have photos.' },
+      { id: 'join', name: 'Join the lab', sub: 'Closing cards', paths: ['lab.home.join'] },
+      { id: 'rail', name: 'Side menu', sub: 'Links down the side of the page', paths: ['lab.home.rail'], fixed: true },
+    ],
+  },
+  'lab-research': {
+    name: 'Research', file: 'dimolab/research.html', orderPath: 'lab.research.sectionOrder', hiddenPath: 'lab.research.hidden', roots: ['lab.research'],
+    sections: [
+      { id: 'hero', name: 'Top of the page', sub: 'Headline, chart and numbers', paths: ['lab.research.hero'], fixed: true, help: 'The chart and the paper and grant numbers count by themselves from Publications and Grants.' },
+      { id: 'areas', name: 'Research areas', sub: 'Text and key papers for each area', paths: ['lab.research.areas'] },
+      { id: 'projects', name: 'Current projects', sub: 'Shown once you add one', paths: ['lab.research.projects'], help: 'This section stays hidden on the website until it has at least one project.' },
+      { id: 'how', name: 'How we work', sub: 'The research cycle', paths: ['lab.research.how'] },
+      { id: 'models', name: 'How we model', sub: 'Methods cards', paths: ['lab.research.models'] },
+      { id: 'funding', name: 'Funding', sub: 'Grants, shared with Teaching', paths: ['lab.research.funding', 'grants', 'grantsNote'] },
+      { id: 'work', name: 'Work with us', sub: 'Closing panel', paths: ['lab.research.work'] },
+      { id: 'rail', name: 'Side menu', sub: 'Links down the side of the page', paths: ['lab.research.rail'], fixed: true },
+    ],
+  },
+  'lab-publications': {
+    name: 'Publications page', file: 'dimolab/publications.html', orderPath: 'lab.publications.sectionOrder', hiddenPath: 'lab.publications.hidden', roots: ['lab.publications'], fixedAll: true,
+    sections: [
+      { id: 'top', name: 'Title and buttons', sub: 'Title, search, labels', paths: ['lab.publications.title', 'lab.publications.lead', 'lab.publications.searchLabel', 'lab.publications.searchPlaceholder', 'lab.publications.bibtexLabel', 'lab.publications.bibtexFile', 'lab.publications.allLabel', 'lab.publications.sortLabels', 'lab.publications.jumpLabel'], help: 'The papers themselves are under Library, Publications.' },
+      { id: 'paper', name: 'Each paper', sub: 'Link and button words', paths: ['lab.publications.readLabel', 'lab.publications.scholarLabel', 'lab.publications.pdfLabel', 'lab.publications.copyLabel', 'lab.publications.copiedLabel', 'lab.publications.boldNote', 'lab.publications.studentWord', 'lab.publications.studentNote', 'lab.publications.researchLinkLabel', 'lab.publications.researchLinkHref'] },
+      { id: 'search', name: 'Smart search', sub: 'Words that find each other', paths: ['lab.publications.synonyms', 'lab.publications.noneText', 'lab.publications.showAllLabel'], help: 'Each word lists other words to search too. For example covid also finds SARS-CoV-2.' },
+    ],
+  },
+  'lab-people': {
+    name: 'People', file: 'dimolab/people.html', orderPath: 'lab.people.sectionOrder', hiddenPath: 'lab.people.hidden', roots: ['lab.people'],
+    sections: [
+      { id: 'hero', name: 'Top of the page', sub: 'Title, count and face wall', paths: ['lab.people.hero', 'lab.people.groups'], fixed: true, help: 'The count and faces update by themselves from the people list.' },
+      { id: 'list', name: 'Everyone', sub: 'Members and alumni, with dates', paths: ['lab.people.list'], fixed: true, help: 'Add each person once. Give an end date and they move from Current members to All alumni on that day. Switch on Show in Where our alumni went and fill Where they are now to feature them.' },
+      { id: 'members', name: 'Current members', sub: 'Heading and the director card', paths: ['lab.people.members', 'lab.people.director'] },
+      { id: 'went', name: 'Where our alumni went', sub: 'Heading and link', paths: ['lab.people.went'] },
+      { id: 'alumni', name: 'All alumni', sub: 'Heading', paths: ['lab.people.alumni'] },
+      { id: 'collab', name: 'Who we work with', sub: 'Mentors and coauthors', paths: ['lab.people.collab'] },
+      { id: 'join', name: 'Join the lab', sub: 'Ways to join', paths: ['lab.people.join'] },
+      { id: 'rail', name: 'Side menu', sub: 'Links down the side of the page', paths: ['lab.people.rail'], fixed: true },
+    ],
+  },
+  'lab-news': {
+    name: 'Lab news', file: 'dimolab/news.html', orderPath: 'lab.news.sectionOrder', hiddenPath: 'lab.news.hidden', roots: ['lab.news'],
+    sections: [
+      { id: 'top', name: 'Top of the page', sub: 'Title and opening', paths: ['lab.news.title', 'lab.news.lead', 'lab.news.alsoNew', 'lab.news.meet'], fixed: true },
+      { id: 'stories', name: 'Stories', sub: 'Add a story with a photo', paths: ['lab.news.stories'], fixed: true, help: 'Pick the kind of story and it goes to the right section. Switch on Feature to put it at the top. New papers and graduates get stories by themselves.' },
+      { id: 'auto', name: 'Automatic stories', sub: 'New papers and graduates', paths: ['lab.news.autoPapers', 'lab.news.autoGraduations', 'lab.news.autoYears', 'lab.news.paperTitle', 'lab.news.gradTitle', 'lab.news.seeAllPapers', 'lab.news.seeAllAlumni'], fixed: true },
+      { id: 'sections', name: 'Sections and kinds', sub: 'Headings, kinds of story, Show more', paths: ['lab.news.sections', 'lab.news.tags', 'lab.news.perSection', 'lab.news.showMore', 'lab.news.honorRoll'], fixed: true, help: 'The honor roll fills itself from the awards table on Teaching.' },
+      { id: 'stay', name: 'Stay in touch', sub: 'Closing panel', paths: ['lab.news.stay', 'lab.news.stayRail'] },
+    ],
+  },
+  'lab-join': {
+    name: 'Join the lab', file: 'dimolab/join.html', orderPath: 'lab.join.sectionOrder', hiddenPath: 'lab.join.hidden', roots: ['lab.join', 'lab.join.form'], fixedAll: true,
+    sections: [
+      { id: 'intro', name: 'Introduction', sub: 'Title, steps and email', paths: ['lab.join.title', 'lab.join.text', 'lab.join.nextHeading', 'lab.join.steps', 'lab.join.emailNote', 'lab.join.email', 'lab.join.peopleLink'] },
+      { id: 'paths', name: 'Who can join', sub: 'Undergraduate, master’s, PhD', paths: ['lab.join.form.pathLabel', 'lab.join.form.paths'] },
+      { id: 'questions', name: 'Questions', sub: 'Every label, hint and choice', paths: ['lab.join.form.aboutHeading', 'lab.join.form.nameLabel', 'lab.join.form.emailLabel', 'lab.join.form.emailHint', 'lab.join.form.emailHintUg', 'lab.join.form.majorLabel', 'lab.join.form.majorHint', 'lab.join.form.msProgramLabel', 'lab.join.form.msPrograms', 'lab.join.form.interestsHeading', 'lab.join.form.hoursLabel', 'lab.join.form.hours', 'lab.join.form.startLabel', 'lab.join.form.starts', 'lab.join.form.areasLabel', 'lab.join.form.areasHint', 'lab.join.form.areas', 'lab.join.form.skillsLabel', 'lab.join.form.skillsHint', 'lab.join.form.skills', 'lab.join.form.yourselfHeading', 'lab.join.form.whyLabel', 'lab.join.form.whyHint', 'lab.join.form.cvLabel', 'lab.join.form.cvHint', 'lab.join.form.cvHintRequired', 'lab.join.form.cvHintOptional', 'lab.join.form.cvChoose', 'lab.join.form.cvChooseRest', 'lab.join.form.cvRemove', 'lab.join.form.linkLabel', 'lab.join.form.linkHint', 'lab.join.form.consent', 'lab.join.form.requiredNote', 'lab.join.form.submitLabel', 'lab.join.form.sendingLabel', 'lab.join.form.errorsOne', 'lab.join.form.errorsMany'] },
+      { id: 'rules', name: 'Rules', sub: 'Lengths, CV, email and repeat requests', paths: ['lab.join.form.minChars', 'lab.join.form.maxChars', 'lab.join.form.cvMaxMB', 'lab.join.form.cvRequiredFor', 'lab.join.form.undergradEmailDomain', 'lab.join.form.daysBetween'], help: 'CV required for lists path ids: ug, ms or phd. With Supabase the one request every 30 days rule is also enforced by the database.' },
+      { id: 'thanks', name: 'Thank you screen', sub: 'After someone sends the form', paths: ['lab.join.form.thanksTitle', 'lab.join.form.thanksText', 'lab.join.form.thanksPhd', 'lab.join.form.thanksButtons', 'lab.join.form.againLabel'] },
     ],
   },
 };
@@ -91,6 +153,7 @@ export function sectionsFor(pageId, content) {
     for (const k of Object.keys(obj)) {
       const p = root + '.' + k;
       if (SKIP_LEFTOVER.has(k) && root !== 'links') continue;
+      if (def.roots.includes(p)) continue;
       if (listed.has(p) || [...listed].some((l) => p.startsWith(l + '.') || l === root)) continue;
       extra.push(p);
     }
@@ -103,11 +166,19 @@ export function sectionsFor(pageId, content) {
 }
 
 /** Sections in the order the professor chose. */
+/** Sections the professor cannot move or hide (the top of a page, lists, side menu). */
+export function isFixed(pageId, s) {
+  const def = PAGES[pageId];
+  return !!(def?.fixedAll || s.fixed || s.id === 'more');
+}
+
 export function orderedSections(pageId, content) {
   const def = PAGES[pageId];
   const secs = sectionsFor(pageId, content);
   const order = getPath(content, def.orderPath);
   if (!Array.isArray(order)) return secs;
+  if (def.fixedAll) return secs;
   const pos = (id) => { const i = order.indexOf(id); return i < 0 ? 999 + secs.findIndex((s) => s.id === id) : i; };
-  return [...secs].sort((a, b) => pos(a.id) - pos(b.id));
+  const fixed = (s) => def.fixedAll || s.fixed || s.id === 'more';
+  return [...secs.filter((s) => fixed(s) && s.id !== 'more' && s.id !== 'rail'), ...secs.filter((s) => !fixed(s)).sort((a, b) => pos(a.id) - pos(b.id)), ...secs.filter((s) => fixed(s) && (s.id === 'more' || s.id === 'rail'))];
 }

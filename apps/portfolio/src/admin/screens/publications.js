@@ -1,6 +1,9 @@
 // Publications: list, Paste a DOI (Crossref), edit fields and theme.
 import { h, textField, selectField, toast, nextId } from '../ui.js';
 import { app, edit, publishParts } from '../app.js';
+import { uploadDocument } from '../../lib/store.js';
+
+export const ORCID = '0000-0003-3502-2464';
 
 const PLACEHOLDER = /\b(to add|to confirm)\b/i;
 
@@ -31,7 +34,11 @@ export async function fetchDoi(doi) {
   }
   if (res.status === 404) throw new Error('Crossref does not know this DOI. Check it, or type the details below yourself.');
   if (!res.ok) throw new Error('Crossref did not answer (error ' + res.status + '). Try again later, or type the details below yourself.');
-  const m = (await res.json()).message || {};
+  return toPaper((await res.json()).message || {});
+}
+
+/** A Crossref work as a paper on the site. */
+export function toPaper(m) {
   const parts = m.issued?.['date-parts']?.[0] || m['published-print']?.['date-parts']?.[0] || m['published-online']?.['date-parts']?.[0] || [];
   const journal = strip(m['container-title']?.[0] || m.publisher || '');
   const where = [m.volume, m['article-number'] || m.page].filter(Boolean);
@@ -40,12 +47,38 @@ export async function fetchDoi(doi) {
     authors: (m.author || []).map((a) => (a.given ? initials(a.given) + ' ' : '') + (a.family || a.name || '')).filter(Boolean).join(', '),
     title: strip(m.title?.[0] || ''),
     venue: journal + (where.length ? ' ' + where.join(', ') : ''),
-    doi: clean,
+    doi: normalizeDoi(m.DOI || ''),
   };
 }
 
+const titleKey = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '');
+
+/** Papers Crossref lists for the ORCID that are not on the site yet (matched by DOI or title). */
+export async function findNewPapers(existing, orcid = ORCID) {
+  let res;
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 15000);
+    res = await fetch('https://api.crossref.org/works?filter=orcid:' + encodeURIComponent(orcid) + ',type:journal-article&rows=300&sort=published&order=desc', { signal: ctl.signal, headers: { Accept: 'application/json' } });
+    clearTimeout(t);
+  } catch {
+    throw new Error('Could not reach Crossref. Check your connection and try again.');
+  }
+  if (!res.ok) throw new Error('Crossref did not answer (error ' + res.status + '). Try again later.');
+  const items = (await res.json()).message?.items || [];
+  const dois = new Set(existing.map((p) => normalizeDoi(p.doi).toLowerCase()).filter(Boolean));
+  const titles = new Set(existing.map((p) => titleKey(p.title)));
+  const seen = new Set();
+  return items.map(toPaper).filter((p) => {
+    const k = titleKey(p.title);
+    if (!p.title || dois.has(p.doi.toLowerCase()) || titles.has(k) || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
 function themeOptions(c) {
-  const opts = (c.lab?.themes || []).map((t) => ({ value: t.id, label: t.name || t.id }));
+  const opts = (c.lab?.areas || []).map((t) => ({ value: t.id, label: t.name || t.id }));
   const used = new Set((c.publications || []).map((p) => p.theme).filter(Boolean));
   for (const u of used) if (!opts.some((o) => o.value === u)) opts.push({ value: u, label: u === 'more' ? 'More topics' : u });
   if (!opts.some((o) => o.value === 'more')) opts.push({ value: 'more', label: 'More topics' });
@@ -90,7 +123,62 @@ export default {
         h('div', { class: 'f-row' },
           textField({ label: 'Year', value: String(paper.year ?? ''), type: 'number', inputmode: 'numeric', oninput: (v) => onField('year', v ? Number(v) : '') }),
           selectField({ label: 'Theme', value: paper.theme, options: opts, onchange: (v) => onField('theme', v) })),
-        textField({ label: 'DOI', value: paper.doi || '', hint: 'For example 10.1007/s00285-026-02382-6. It links the paper to its journal page.', spellcheck: 'false', oninput: (v) => onField('doi', normalizeDoi(v)) }));
+        textField({ label: 'DOI', value: paper.doi || '', hint: 'For example 10.1007/s00285-026-02382-6. It links the paper to its journal page.', spellcheck: 'false', oninput: (v) => onField('doi', normalizeDoi(v)) }),
+        pdfField(paper, onField));
+    };
+
+    const pdfField = (paper, onField) => {
+      const wrap = h('div', { class: 'f' });
+      const draw = () => {
+        const link = textField({ label: 'PDF of the paper', value: paper.pdf || '', spellcheck: 'false', inputmode: 'url', hint: 'Optional. Upload a PDF, or paste a link to one. When set, the paper shows Download PDF.', oninput: (v) => { onField('pdf', v.trim()); paper.pdf = v.trim(); } });
+        const input = h('input', { type: 'file', accept: 'application/pdf,.pdf', class: 'sr-only', id: nextId('pdf') });
+        input.addEventListener('change', async () => {
+          const f = input.files[0]; if (!f) return;
+          const tt = toast('Uploading the PDF…', { timeout: 60000 });
+          try { const url = await uploadDocument(f); paper.pdf = url; onField('pdf', url); tt.remove(); toast('PDF attached. Publish papers to make it live.'); draw(); }
+          catch (err) { tt.remove(); toast(err.message || 'Could not upload that PDF.', { kind: 'err' }); }
+        });
+        wrap.replaceChildren(link, h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '8px' } },
+          h('label', { class: 'btn btn-sm', for: input.id, style: { cursor: 'pointer' } }, paper.pdf ? 'Replace the PDF' : 'Upload a PDF'), input,
+          paper.pdf ? h('button', { type: 'button', class: 'btn btn-sm', onclick: () => { paper.pdf = ''; onField('pdf', ''); draw(); } }, 'Remove the PDF') : null));
+      };
+      draw();
+      return wrap;
+    };
+
+    /* Check Crossref for papers listed under the ORCID that are not here yet. */
+    const checkBox = h('section', { class: 'a-card a-pad', 'aria-labelledby': 'pub-new-h', hidden: true, style: { marginBottom: '20px' } });
+    const checkNew = async (btn) => {
+      btn.disabled = true;
+      checkBox.hidden = false;
+      checkBox.replaceChildren(h('h2', { id: 'pub-new-h', class: 'a-h2-serif', tabindex: '-1' }, 'New papers from Crossref'), h('p', { role: 'status', class: 'a-muted' }, 'Asking Crossref for papers under ORCID ' + ORCID + '…'));
+      try {
+        const found = await findNewPapers(pubs());
+        const opts = themeOptions(app.draft);
+        const status = h('p', { role: 'status', class: 'a-help' }, found.length ? (found.length === 1 ? 'One paper is' : found.length + ' papers are') + ' on Crossref but not on your site. Check each one, pick its area and add it, or skip it.' : 'Every paper Crossref lists under your ORCID is already here.');
+        const list = h('ul', { class: 'rows' });
+        found.forEach((p) => {
+          p.theme = 'more';
+          const li = h('li', { style: { padding: '14px 0' } },
+            h('div', { style: { fontWeight: 600 } }, p.title),
+            h('div', { class: 'a-small a-muted' }, [p.authors, p.venue, p.year].filter(Boolean).join('. ')),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'end', marginTop: '10px' } },
+              selectField({ label: 'Area', value: 'more', options: opts, onchange: (v) => { p.theme = v; } }),
+              h('button', { type: 'button', class: 'btn btn-sm btn-primary', onclick: () => {
+                edit((d) => { d.publications ??= []; let i = d.publications.findIndex((x) => Number(x.year) <= p.year); if (i < 0) i = d.publications.length; d.publications.splice(i, 0, { ...p, pdf: '' }); }, 'Publications: added “' + p.title.slice(0, 50) + '” from Crossref', { immediate: true });
+                li.replaceChildren(h('p', { class: 'a-small', style: { margin: 0, color: 'var(--a-ok)' } }, 'Added: ' + p.title));
+                drawList();
+              } }, 'Add this paper'),
+              p.doi ? h('a', { class: 'btn btn-sm', href: 'https://doi.org/' + p.doi, target: '_blank', rel: 'noopener' }, 'Open it') : null,
+              h('button', { type: 'button', class: 'btn btn-sm', onclick: () => li.remove() }, 'Skip')));
+          list.append(li);
+        });
+        checkBox.replaceChildren(checkBox.firstChild, status, list);
+      } catch (err) {
+        checkBox.replaceChildren(checkBox.firstChild, h('p', { class: 'note note-warn', role: 'alert' }, err.message));
+      }
+      btn.disabled = false;
+      checkBox.querySelector('h2')?.focus();
     };
 
     const doiBox = (onFilled) => {
@@ -134,7 +222,7 @@ export default {
           h('div', { class: 'form-actions', style: { marginTop: '20px' } },
             h('button', { type: 'button', id: 'pub-add', class: 'btn btn-primary', onclick: () => {
               if (!String(p.title || '').trim()) { toast('Add the title first.', { kind: 'err' }); side.querySelector('textarea')?.focus(); return; }
-              const paper = { year: Number(p.year) || new Date().getFullYear(), authors: p.authors || '', title: p.title, venue: p.venue || '', theme: p.theme || 'more', doi: p.doi || '' };
+              const paper = { year: Number(p.year) || new Date().getFullYear(), authors: p.authors || '', title: p.title, venue: p.venue || '', theme: p.theme || 'more', doi: p.doi || '', pdf: p.pdf || '' };
               let idx = 0;
               edit((d) => {
                 d.publications ??= [];
@@ -189,10 +277,12 @@ export default {
     view.replaceChildren(
       h('div', { class: 'a-head' },
         h('div', null, h('div', { class: 'a-eyebrow' }, 'Library'), h('h1', { class: 'a-h1' }, 'Publications'),
-          h('p', { class: 'a-lede' }, 'Your refereed papers, as they show on the DiMoLab research page. Paste a DOI to add one.')),
+          h('p', { class: 'a-lede' }, 'Your refereed papers, as they show on the DiMoLab Publications page. Paste a DOI to add one, or check Crossref for new ones.')),
         h('div', { class: 'a-head-actions' },
+          h('button', { type: 'button', class: 'btn', id: 'pub-check', onclick: (e) => checkNew(e.currentTarget) }, 'Check for new papers'),
           h('button', { type: 'button', class: 'btn', onclick: () => { current = 'new'; draftPaper = { theme: 'more' }; drawSide(true); } }, 'Paste a DOI'),
-          h('button', { type: 'button', class: 'btn btn-primary', onclick: () => publishParts(['/publications', '/home/stats', '/lab/hero/stats'], 'Publications: published papers') }, 'Publish papers'))),
+          h('button', { type: 'button', class: 'btn btn-primary', onclick: () => publishParts(['/publications', '/home/stats'], 'Publications: published papers') }, 'Publish papers'))),
+      checkBox,
       h('div', { class: 'msg-layout' },
         h('div', null,
           h('div', { class: 'pub-tools' }, h('label', { class: 'f', for: searchId }, h('span', { class: 'f-label' }, 'Search'), search), filt),

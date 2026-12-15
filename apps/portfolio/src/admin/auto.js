@@ -21,7 +21,7 @@ export function autoValue(stat, content) {
   return r ? r.run(content) : null;
 }
 
-const STAT_LISTS = ['home.stats', 'lab.hero.stats', 'teaching.numbers'];
+const STAT_LISTS = ['home.stats', 'lab.research.hero.numbers', 'teaching.numbers'];
 
 /** Keep every number that counts by itself up to date. Changes content in place. */
 export function syncAuto(content) {
@@ -41,8 +41,7 @@ export function syncAuto(content) {
 /** Numbers for the dashboard. */
 export function siteNumbers(c) {
   const grantsTotal = (c.grants || []).reduce((a, g) => a + (Number(g.amount) || 0), 0);
-  const students = (c.teaching?.numbers || []).find((n) => n.id === 'all')?.value
-    || (c.lab?.hero?.stats || []).find((n) => n.id === 'students')?.value;
+  const students = (c.teaching?.numbers || []).find((n) => n.id === 'all')?.value;
   const out = [
     { v: String((c.publications || []).length), l: 'refereed papers' },
     { v: c.news?.talksTotal || String((c.news?.talks || []).length), l: 'invited talks' },
