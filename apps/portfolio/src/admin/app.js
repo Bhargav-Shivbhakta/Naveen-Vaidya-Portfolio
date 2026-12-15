@@ -126,7 +126,10 @@ export function openPreview(page = 'index.html', content = app.draft) {
   if (!ok) toast('This browser has no room for a preview. Publish, or remove some photos.', { kind: 'err' });
   const url = new URL('../' + page, location.href);
   url.searchParams.set('preview', '1');
-  window.open(url.toString(), '_blank', 'noopener');
+  // Open the preview in a new tab. Where new tabs are blocked, open it here instead.
+  const w = window.open(url.toString(), '_blank');
+  if (w) w.opener = null;
+  else location.assign(url.toString());
 }
 
 store.onChange((kind) => {

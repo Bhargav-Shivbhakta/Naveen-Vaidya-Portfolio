@@ -99,7 +99,7 @@ export default {
       }
     };
 
-    view.replaceChildren(
+    view.replaceChildren(...[
       h('div', { class: 'a-head' },
         h('div', null, h('div', { class: 'a-eyebrow' }, pageId.startsWith('lab-') ? 'DiMoLab' : 'Your pages'),
           h('h1', { class: 'a-h1' }, def.name),
@@ -110,7 +110,7 @@ export default {
       pageId === 'news' ? h('p', { class: 'a-help' }, 'To add a news item with a photo, use ', h('a', { href: '#/news?new=1' }, 'Add a news item'), '.') : null,
       pageId === 'lab-publications' ? h('p', { class: 'a-help' }, 'To add papers, attach PDFs or check Crossref for new ones, go to ', h('a', { href: '#/publications' }, 'Publications'), '.') : null,
       pageId === 'lab-join' ? h('p', { class: 'a-help' }, 'Requests people send arrive in ', h('a', { href: '#/join-requests' }, 'Join requests'), '.') : null,
-      h('div', { class: 'pe' }, listBox, panel));
+      h('div', { class: 'pe' }, listBox, panel)].filter(Boolean));
     drawList();
     drawPanel();
     view.refresh = () => { drawList(); drawPanel(); };
