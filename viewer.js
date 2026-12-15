@@ -62,7 +62,8 @@
   const camel = (s) => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 
   // Build DOM for a template node list; returns array of nodes. Imports are queued.
-  function build(nodes, scope, out, imports) {
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function build(nodes, scope, out, imports, inSvg) {
     for (const n of nodes) {
       if (n.nodeType === 3) {
         out.push(document.createTextNode(n.nodeValue.includes('{{') ? fill(n.nodeValue, scope) : n.nodeValue));
@@ -73,13 +74,13 @@
       const k = tag === 'template' && n.getAttribute('data-k');
       if (k === 'if') {
         const e = single(n.getAttribute('value') || '');
-        if (e && ev(e, scope)) build(n.content.childNodes, scope, out, imports);
+        if (e && ev(e, scope)) build(n.content.childNodes, scope, out, imports, inSvg);
         continue;
       }
       if (k === 'for') {
         const list = ev(single(n.getAttribute('list') || '') || '[]', scope) || [];
         const as = n.getAttribute('as') || 'item';
-        list.forEach((item, i) => build(n.content.childNodes, Object.assign(Object.create(scope), { [as]: item, index: i }), out, imports));
+        list.forEach((item, i) => build(n.content.childNodes, Object.assign(Object.create(scope), { [as]: item, index: i }), out, imports, inSvg));
         continue;
       }
       if (tag === 'dc-import') {
@@ -95,7 +96,8 @@
         out.push(slot);
         continue;
       }
-      const el = document.createElement(tag);
+      const svgMode = inSvg || tag === 'svg';
+      const el = svgMode ? document.createElementNS(SVGNS, n.tagName === n.tagName.toUpperCase() ? tag : n.localName) : document.createElement(tag);
       for (const a of n.attributes) {
         const e = single(a.value);
         let v = e ? ev(e, scope) : (a.value.includes('{{') ? fill(a.value, scope) : a.value);
@@ -113,7 +115,7 @@
         if (val != null) el.value = single(val) ? (ev(single(val), scope) ?? '') : val;
       }
       const kids = [];
-      build((n.content || n).childNodes, scope, kids, imports);
+      build((n.content || n).childNodes, scope, kids, imports, svgMode);
       kids.forEach((k) => el.appendChild(k));
       out.push(el);
     }
