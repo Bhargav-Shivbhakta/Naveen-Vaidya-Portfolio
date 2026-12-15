@@ -28,7 +28,7 @@ function panelHtml(id, t, L) {
   }
   if (id === 'ug') {
     const d = P.ug || {};
-    return `<ul class="rule-list ug">${(d.rows || []).map((r) => `<li><span class="uy">${esc(r.year)}</span><span class="un">${esc(r.names)}</span></li>`).join('')}</ul>${shown(d.note) ? `<p class="fine">${esc(d.note)}</p>` : ''}`;
+    return `<ul class="rule-list ug">${(d.rows || []).map((r) => `<li><span class="uy">${esc(r.year)}</span><span class="un" data-verbatim>${esc(r.names)}</span></li>`).join('')}</ul>${shown(d.note) ? `<p class="fine">${esc(d.note)}</p>` : ''}`;
   }
   if (id === 'aw') {
     const d = P.aw || {};

@@ -238,8 +238,9 @@
     "heading": "About",
     "lead": "I’m Naveen Vaidya. I build mathematical models of how infections spread inside the body and through communities, and I use them to guide treatment and public health decisions.",
     "paragraphs": [
-      "I am a Professor of Mathematics and Statistics at San Diego State University, where I direct the SDSU Disease Modeling Lab. My research turns questions from medicine and public health into mathematics: how HIV spreads in the brain, how drug use changes the course of an infection, how COVID-19 moved through San Diego, and how climate shapes dengue and malaria. Originally from Nepal, I trained at Tribhuvan University and York University and worked at Los Alamos National Laboratory before joining SDSU in 2017.",
-      "I love teaching. Since 2006 I have taught over 1,000 students in courses ranging from Calculus I to graduate modeling, and several of my PhD students started working with me as undergraduates. Seeing a student publish a first paper or defend a thesis still means a great deal to me."
+      "I am a Professor of Mathematics and Statistics at San Diego State University, where I direct the SDSU Disease Modeling Lab. Originally from Nepal, I trained at Tribhuvan University and York University and worked at Los Alamos National Laboratory before joining SDSU in 2017.",
+      "My research turns questions from medicine and public health into mathematics. I study how HIV spreads in the brain and how drug use changes the course of an infection. I also study how COVID-19 moved through San Diego and how climate shapes dengue and malaria.",
+      "I love teaching, and since 2006 I have taught over 1,000 students from Calculus I to graduate modeling. Several of my PhD students started working with me as undergraduates. Seeing a student publish a first paper or defend a thesis still means a great deal to me."
     ],
     "button": {
       "label": "Visit DiMoLab",
@@ -453,7 +454,7 @@
   },
   "teaching": {
     "title": "Teaching and mentoring",
-    "intro": "I teach everything from Calculus I to graduate courses in mathematical modeling. I like to get students into research early, and many of them have gone on to publish papers, finish theses and win awards for work that started in my classes.",
+    "intro": "I teach everything from Calculus I to graduate courses in mathematical modeling. I like to get students into research early. Many of them have gone on to publish papers, finish theses and win awards for work that started in my classes.",
     "numbersLabel": "Teaching in numbers",
     "defaultNumber": "co",
     "numbers": [
@@ -694,7 +695,7 @@
             "where": "SDSU Computational Science",
             "years": "Current",
             "status": "PhD student",
-            "topic": "Data-driven reproduction numbers; HIV in the brain"
+            "topic": "Reproduction numbers from data; HIV in the brain"
           },
           {
             "name": "Angelica Bloomquist",
@@ -707,21 +708,21 @@
             "name": "Anjana Pokharel",
             "where": "Tribhuvan University, Nepal",
             "years": "Since 2020",
-            "status": "Co-advised",
+            "status": "Coadvised",
             "topic": "Measles in Nepal"
           },
           {
             "name": "Khagendra Adhikari",
             "where": "Tribhuvan University, Nepal",
             "years": "Since 2020",
-            "status": "Co-advised",
+            "status": "Coadvised",
             "topic": "COVID-19 in Nepal"
           },
           {
             "name": "Ramesh Gautam",
             "where": "Tribhuvan University, Nepal",
             "years": "Since 2020",
-            "status": "Co-advised",
+            "status": "Coadvised",
             "topic": "Malaria in Nepal"
           }
         ],
@@ -757,19 +758,19 @@
             "name": "Aileen Nguyen",
             "where": "SDSU",
             "year": "2018",
-            "topic": "Lyme disease, co-supervised"
+            "topic": "Lyme disease, cosupervised"
           },
           {
             "name": "Anup Tuladhar",
             "where": "Kathmandu University",
             "year": "2018",
-            "topic": "HIV and labor migration in Nepal, co-advised"
+            "topic": "HIV and labor migration in Nepal, coadvised"
           },
           {
             "name": "Peter Uhl",
             "where": "UMKC",
             "year": "2017",
-            "topic": "Drugs of abuse and two-strain HIV"
+            "topic": "Drugs of abuse and HIV with two strains"
           },
           {
             "name": "Audrey Oliver",
@@ -824,7 +825,7 @@
           },
           {
             "year": "2018",
-            "names": "Angelica Bloomquist, Shrewan Zada, Ashley Schwartz, Timmy Liang, and the REU team of Aidan Backus, Carlos Villanueva-Chavez, J. Montgomery Maxwell, Elyssa Sliheet and Yuanming Tang"
+            "names": "Angelica Bloomquist, Shrewan Zada, Ashley Schwartz, Timmy Liang and the REU team of Aidan Backus, Carlos Villanueva-Chavez, J. Montgomery Maxwell, Elyssa Sliheet and Yuanming Tang"
           },
           {
             "year": "2015–2016",
