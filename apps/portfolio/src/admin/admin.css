@@ -114,7 +114,8 @@ a { color: inherit; }
 .input[readonly] { background: var(--a-bg); }
 .input::placeholder, .textarea::placeholder { color: #6C717A; }
 .input-num { font-family: var(--a-serif); font-size: 24px; color: var(--a-red); }
-.fields { display: grid; gap: 18px; }
+.fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.fields > * { min-width: 0; }
 fieldset.group { margin: 0; padding: 18px 20px 20px; border: 1px solid var(--a-rule); border-radius: 8px; min-width: 0; }
 fieldset.group > legend { padding: 0 6px; font-size: 17px; font-weight: 600; }
 .f-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
@@ -228,7 +229,9 @@ fieldset.group > legend { padding: 0 6px; font-size: 17px; font-weight: 600; }
 .numrow .sub-field { grid-column: 2 / 3; }
 
 /* List editor */
-.items { display: grid; gap: 12px; }
+.items { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.items > * { min-width: 0; }
+.item-toggle .ttl { overflow-wrap: anywhere; }
 .item { border: 1px solid var(--a-line); border-radius: 8px; background: #FFFFFF; }
 .item-head { display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 0; }
 .item-toggle { flex: 1; min-width: 0; min-height: 52px; padding: 6px 12px 6px 16px; border: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit; display: flex; align-items: center; gap: 10px; }
@@ -431,7 +434,7 @@ dl.meta-list dd { margin: 0; color: var(--a-muted); overflow-wrap: anywhere; }
   .a-lede { font-size: 16px; line-height: 24px; }
   .a-head { margin-bottom: 20px; }
   .a-head-actions, .a-head-actions .btn { width: 100%; }
-  .a-head-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+  .a-head-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
   .a-grid-2, .three, .fonts-grid, .lay-grid { grid-template-columns: minmax(0, 1fr); }
   .quick { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 28px; }
   .quick a { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; padding: 14px 16px; }

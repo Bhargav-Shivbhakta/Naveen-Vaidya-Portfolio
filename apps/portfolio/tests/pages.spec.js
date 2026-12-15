@@ -26,6 +26,16 @@ for (const p of PAGES) {
       await noSidewaysScroll(page);
       await page.keyboard.press('Escape');
     }
+    const labMenu = page.locator('.lh .lh-menu-btn');
+    if (await labMenu.isVisible()) {
+      await labMenu.click();
+      await expect(page.locator('#lab-menu')).toBeVisible();
+      await expect(page.locator('#lab-menu .lh-close')).toBeFocused();
+      await noSidewaysScroll(page);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#lab-menu')).toBeHidden();
+      await expect(labMenu).toBeFocused();
+    }
     expect(errors, 'console errors').toEqual([]);
   });
 }

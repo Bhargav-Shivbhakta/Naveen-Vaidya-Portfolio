@@ -75,7 +75,7 @@ test.describe('website editor', () => {
   test('every page editor lists its sections and their fields', async ({ page }) => {
     test.skip(desktopOnly({ viewport: page.viewportSize() }), 'Runs once, on desktop');
     await signIn(page);
-    for (const p of ['home', 'about', 'teaching', 'contact', 'lab-research']) {
+    for (const p of ['home', 'about', 'teaching', 'contact', 'lab-site', 'lab-home', 'lab-research', 'lab-publications', 'lab-people', 'lab-news', 'lab-join']) {
       await page.goto('admin/#/page/' + p);
       const secs = page.locator('.pe-pick');
       const n = await secs.count();

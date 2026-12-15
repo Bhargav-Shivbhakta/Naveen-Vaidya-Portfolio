@@ -10,7 +10,12 @@ const pages = {
   teaching: 'teaching.html',
   news: 'news.html',
   contact: 'contact.html',
+  labHome: 'dimolab/index.html',
   labResearch: 'dimolab/research.html',
+  labPublications: 'dimolab/publications.html',
+  labPeople: 'dimolab/people.html',
+  labNews: 'dimolab/news.html',
+  labJoin: 'dimolab/join.html',
   admin: 'admin/index.html',
   notFound: '404.html',
 };

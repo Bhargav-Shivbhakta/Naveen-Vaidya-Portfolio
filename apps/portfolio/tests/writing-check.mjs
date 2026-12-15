@@ -11,7 +11,7 @@ import { checkText } from '../src/lib/writing-check.js';
 
 const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PAGES = ['index.html', 'about.html', 'teaching.html', 'news.html', 'contact.html', '404.html'];
-const REPORT_ONLY = ['dimolab/research.html'];
+const REPORT_ONLY = ['dimolab/index.html', 'dimolab/research.html', 'dimolab/publications.html', 'dimolab/people.html', 'dimolab/news.html', 'dimolab/join.html'];
 
 // Published titles and quoted names keep their own spelling and punctuation.
 const VERBATIM = '[data-verbatim], cite, .pub-title, .paper-title, .v-t, .v-c, .f-profiles';

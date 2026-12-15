@@ -37,13 +37,25 @@ test.describe('links', () => {
 
   test('header and menu links open the right pages', async ({ page }) => {
     await watch(page);
-    for (const [label, title] of [['About', /About/], ['Teaching', /Teaching/], ['News', /News/], ['DiMoLab', /DiMoLab|Research/], ['Contact', /Contact|Get in touch/], ['Home', /Naveen/]]) {
+    for (const [label, title] of [['About', /About/], ['Teaching', /Teaching/], ['News', /News/], ['DiMoLab', /DiMoLab|Disease Modeling Lab/], ['Contact', /Contact|Get in touch/], ['Home', /Naveen/]]) {
       await page.goto('about.html');
       await ready(page);
       await page.getByRole('navigation', { name: 'Main' }).first().getByRole('link', { name: label, exact: true }).click();
       await ready(page);
       await expect(page.locator('h1').first()).toBeVisible();
       await expect(page).toHaveTitle(title);
+    }
+  });
+
+  test('the DiMoLab menu opens every lab page', async ({ page }) => {
+    await watch(page);
+    for (const [label, re] of [['Research', /Research/], ['Publications', /Publications/], ['People', /People/], ['News', /News/], ['Join the lab', /Join/], ['Lab', /Disease Modeling Lab/]]) {
+      await page.goto('dimolab/index.html');
+      await ready(page);
+      await page.getByRole('navigation', { name: 'DiMoLab' }).first().getByRole('link', { name: label, exact: true }).click();
+      await ready(page);
+      await expect(page).toHaveTitle(re);
+      await expect(page.locator('h1').first()).toBeVisible();
     }
   });
 

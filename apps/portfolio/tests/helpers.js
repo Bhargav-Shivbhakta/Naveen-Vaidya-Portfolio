@@ -8,12 +8,17 @@ export const PAGES = [
   { path: 'teaching.html', name: 'Teaching' },
   { path: 'news.html', name: 'News' },
   { path: 'contact.html', name: 'Contact' },
+  { path: 'dimolab/index.html', name: 'DiMoLab lab' },
   { path: 'dimolab/research.html', name: 'DiMoLab research' },
+  { path: 'dimolab/publications.html', name: 'DiMoLab publications' },
+  { path: 'dimolab/people.html', name: 'DiMoLab people' },
+  { path: 'dimolab/news.html', name: 'DiMoLab news' },
+  { path: 'dimolab/join.html', name: 'DiMoLab join' },
   { path: '404.html', name: 'Page not found' },
 ];
 
 /** Admin screens (hash routes) that need a signed in owner. */
-export const ADMIN_SCREENS = ['dashboard', 'messages', 'page/home', 'page/about', 'page/teaching', 'news', 'page/contact', 'page/lab-research', 'publications', 'photos', 'cv', 'history', 'themes', 'lists'];
+export const ADMIN_SCREENS = ['dashboard', 'messages', 'page/home', 'page/about', 'page/teaching', 'news', 'page/contact', 'page/lab-home', 'page/lab-research', 'page/lab-publications', 'page/lab-people', 'page/lab-news', 'page/lab-join', 'page/lab-site', 'join-requests', 'publications', 'photos', 'cv', 'history', 'themes', 'lists'];
 
 /**
  * Serve Google Fonts as empty files (they are blocked on this machine), and record console errors.

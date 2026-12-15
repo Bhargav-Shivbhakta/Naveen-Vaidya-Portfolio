@@ -101,8 +101,16 @@ export async function undo(id)
 export async function uploadPhoto(file)          // returns a URL; demo mode returns a data: URL, resized to 1600px max
 export async function listMessages()             // contact form messages
 export async function sendMessage(msg)           // used by the Contact page
+export async function uploadDocument(file)       // a paper PDF; returns a URL (demo: data: URL up to 3 MB)
+export async function sendJoinRequest(req, cv, rules) // used by dimolab/join.html; cv is a PDF File or null
+export async function listJoinRequests()         // owner only, newest first
+export async function updateJoinRequest(id, patch) // { read, status, notes }
+export async function deleteJoinRequest(id)      // also removes the CV
+export async function getCvUrl(req)              // short lived link to the CV
 export const mode                                // 'demo' | 'supabase'
 ```
+
+DiMoLab pages read everything from `content.lab` (header, footer, areas, home, research, publications, people, news, join). People move from current members to alumni when their `end` date passes, and paper and graduate stories are made from `publications` and `lab.people.list`, so nothing is counted by hand.
 
 In demo mode the published copy lives in `localStorage['nv-published']`, so changes made in the admin show on the public pages in the same browser.
 
