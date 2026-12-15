@@ -1,0 +1,61 @@
+// Home: four layouts (data-layout 1, G, 5, 6) from one set of content.
+import '../../styles/home.css';
+import { boot, esc, escLines, url, linkAttrs, isPinned, lists, shown } from '../common.js';
+
+function statsHtml(c) {
+  const grants = (c.grants || []).filter((g) => g.featured).length;
+  const items = (c.home?.stats || []).map((s) => {
+    let v = s.value;
+    if (s.auto && s.id === 'nsf' && grants) v = String(grants);
+    return `<div class="stat"><div class="stat-v">${esc(v)}</div><div class="stat-l">${esc(s.label)}</div></div>`;
+  });
+  return items.join('');
+}
+
+function researchHtml(h) {
+  let txt = esc(h.research || '');
+  const target = url('dimolab/research.html#s-themes');
+  (h.researchLinks || []).forEach((w) => {
+    const e = esc(w);
+    txt = txt.replace(e, `<a href="${esc(target)}">${e}</a>`);
+  });
+  return txt;
+}
+
+function render(c) {
+  const p = c.person || {}, h = c.home || {}, L = lists(c);
+  const hidden = new Set(h.hidden || []);
+  const order = h.sectionOrder || [];
+  const ord = (k) => `style="--order:${Math.max(0, order.indexOf(k))}"`;
+  const show = (k) => !hidden.has(k);
+  const latest = (h.latest || []).filter((x) => shown(x.text));
+  const latestSorted = latest.filter((x) => isPinned(x, 'homeLatest')).concat(latest.filter((x) => !isPinned(x, 'homeLatest'))).slice(0, L.homeLatest);
+  const w = h.selectedWork || {};
+  const names = (p.nameLines && p.nameLines.length ? p.nameLines : [p.name]).map(esc).join('<br>');
+  const dimoLine = esc(h.dimoLine || '').replace(esc(h.dimoLinkText || '\u0000'), `<a href="${esc(url(h.dimoHref))}">${esc(h.dimoLinkText)}</a>`);
+  const buttons = (h.buttons || []).filter((b) => b.label && b.href).map((b) => `<a class="btn ${b.primary ? 'btn-primary' : 'btn-outline'}"${linkAttrs(b.href)}>${esc(b.label)}</a>`).join('');
+  const portrait = p.portrait || {};
+
+  return `<div class="home-grid wrap">
+${show('photo') ? `<figure class="h-photo" ${ord('photo')}><img src="${esc(url(portrait.src))}" alt="${esc(portrait.alt)}" style="object-position:${esc(portrait.focus || '50% 12%')}" width="600" height="800" fetchpriority="high"></figure>` : ''}
+<div class="h-copy">
+${show('name') ? `<div class="h-top" ${ord('name')}><h1 class="h-name">${names}</h1>
+<p class="h-title">${esc(p.titleLine1)}<br>${esc(p.titleLine2)}</p>
+${p.tagline ? `<p class="h-tag">${esc(p.tagline)}</p>` : ''}</div>` : ''}
+${show('dimo') && h.dimoLine ? `<div class="h-dimo" ${ord('dimo')}><p class="d1">${dimoLine}</p>${h.dimoSub ? `<p class="d2">${esc(h.dimoSub)}</p>` : ''}</div>` : ''}
+${show('numbers') ? `<div class="h-stats stats" ${ord('numbers')}>${statsHtml(c)}</div>` : ''}
+${show('buttons') && buttons ? `<div class="h-buttons" ${ord('buttons')}>${buttons}</div>` : ''}
+</div>
+<div class="h-glance">
+${show('research') && h.research ? `<div class="g-cell g-research" ${ord('research')}><h2 class="g-label">${esc(h.researchLabel || 'Research')}</h2><p class="g-big">${researchHtml(h)}</p></div>` : ''}
+${show('work') && w.title ? `<div class="g-cell g-work" ${ord('work')}><h2 class="g-label">${esc(h.workLabel || 'Selected work')}</h2><a class="g-big g-work-title"${linkAttrs(w.href)}>${esc(w.title)}</a><p class="g-small"><em>${esc(w.venue)}</em>, ${esc(w.year)}. <a class="g-all" href="${esc(url('dimolab/research.html#s-publications'))}">${esc(h.allPapersLabel || 'All papers')}</a></p></div>` : ''}
+${show('latest') && latestSorted.length ? `<div class="g-cell g-latest" ${ord('latest')}><h2 class="g-label">${esc(h.latestLabel || 'Latest')}</h2>${latestSorted.map((x) => x.href ? `<a class="g-news"${linkAttrs(x.href)}>${escLines(x.text)}</a>` : `<p class="g-news">${escLines(x.text)}</p>`).join('')}</div>` : ''}
+</div>
+</div>`;
+}
+
+boot({ active: 'Home' }).then((c) => {
+  const main = document.getElementById('main');
+  main.innerHTML = render(c);
+  main.classList.add('home');
+});
