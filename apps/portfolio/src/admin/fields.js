@@ -107,7 +107,10 @@ const SINGULAR = {
   topics: 'topic', scale: 'card', themes: 'theme', keyPapers: 'paper', nav: 'link', rail: 'link', pipeline: 'student', went: 'graduate',
   steps: 'step', paragraphs: 'paragraph', emails: 'email address', diseases: 'disease', fields: 'field', methods: 'method', chips: 'name',
   researchLinks: 'topic', notes: 'note', columns: 'column', nameLines: 'line', stats: 'number', numbers: 'number',
+  stories: 'story', collab: 'person', areas: 'area', skills: 'skill', hours: 'choice', starts: 'start date', msPrograms: 'program', paths: 'path', levels: 'level', thanksButtons: 'button',
 };
+// A list called list holds people on the People page and papers elsewhere.
+const singularFor = (path, key) => (key === 'list' && /lab\.people\.list$/.test(path) ? 'person' : key === 'items' && /lab\.people\.collab\.items$/.test(path) ? 'person' : key === 'groups' && /lab\.people/.test(path) ? 'group' : SINGULAR[key] || 'item');
 
 export const labelFor = (key, path = '') => {
   if (/^\d+$/.test(String(key))) return null;
@@ -189,6 +192,7 @@ export function renderNode(path, key, ctx, opts = {}) {
     return h('div', { class: 'switch-row' }, switchBtn({ checked: value, labelledby: id, onchange: (on) => put(path, on, ctx) }), h('span', { id }, label));
   }
   if (Array.isArray(value)) {
+    if (key === 'cvRequiredFor') return pathChecklist(path, label, ctx);
     if (isStatsList(value)) return numbersEditor(path, label, ctx);
     if (value.every((x) => typeof x === 'string') && !value.some((x) => isPhotoString('', x))) return stringList(path, key, label, ctx);
     return itemList(path, key, label, ctx);
@@ -359,13 +363,33 @@ function numbersEditor(path, label, ctx) {
   return wrap;
 }
 
+/* ------------------------------------------------- who must attach a CV */
+
+/** Tick boxes for each way of joining, instead of typing their ids. */
+function pathChecklist(path, label, ctx) {
+  const paths = getPath(app.draft, 'lab.join.form.paths') || [];
+  const fs = h('fieldset', { class: 'group' }, h('legend', null, label));
+  paths.forEach((pt) => {
+    const id = nextId('cv');
+    const box = h('input', { type: 'checkbox', id, style: { width: '20px', height: '20px', accentColor: '#A6192E' } });
+    box.checked = (at(path) || []).includes(pt.id);
+    box.addEventListener('change', () => {
+      const cur = new Set(at(path) || []);
+      if (box.checked) cur.add(pt.id); else cur.delete(pt.id);
+      put(path, paths.map((x) => x.id).filter((x) => cur.has(x)), ctx);
+    });
+    fs.append(h('label', { for: id, style: { display: 'flex', gap: '10px', alignItems: 'center', minHeight: '44px', fontSize: '18px' } }, box, pt.label));
+  });
+  return fs;
+}
+
 /* ---------------------------------------------------------- string lists */
 
 function stringList(path, key, label, ctx) {
   const wrap = h('div', { class: 'f', role: 'group' });
   const lblId = nextId('sl');
   wrap.setAttribute('aria-labelledby', lblId);
-  const one = SINGULAR[key] || 'item';
+  const one = singularFor(path, key);
   const draw = (focusIndex) => {
     wrap.replaceChildren(h('div', { class: 'f-label', id: lblId }, label));
     const arr = at(path) || [];
@@ -412,7 +436,7 @@ export function itemList(path, key, label, ctx, { addAtTop } = {}) {
   const wrap = h('div', { class: 'f item-list', role: 'group' });
   const lblId = nextId('il');
   wrap.setAttribute('aria-labelledby', lblId);
-  const one = SINGULAR[key] || 'item';
+  const one = singularFor(path, key);
   const pinnable = isPinList(path);
   const topFirst = addAtTop ?? ['honors', 'positions', 'education', 'talks', 'press', 'highlights', 'latest', 'grants', 'courses', 'mentoring', 'rows', 'service'].includes(key);
   if (!expandedState.has(path)) expandedState.set(path, new Set());
