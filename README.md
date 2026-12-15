@@ -10,6 +10,8 @@ This repository holds three connected products for Prof. Naveen K. Vaidya, Depar
 
 The platform is built to be reused by other SDSU labs. Each lab’s data is kept separate.
 
+New here? Read [START-HERE.md](START-HERE.md) first. It takes you from a fresh copy to a live site, step by step.
+
 ## Status
 
 The portfolio and the website editor are built in `apps/portfolio` and run in demo mode until Supabase is connected. The DiMoLab research page is in the same app. The lab app is out of scope for now. See [docs/README.md](docs/README.md).
