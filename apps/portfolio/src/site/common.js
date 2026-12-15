@@ -131,7 +131,7 @@ export const icon = {
 };
 
 /* ---------- Header ---------- */
-const NAV = [['Home', 'index.html'], ['About', 'about.html'], ['Teaching', 'teaching.html'], ['News', 'news.html'], ['DiMoLab', 'dimolab/research.html'], ['Contact', 'contact.html']];
+const NAV = [['Home', 'index.html'], ['About', 'about.html'], ['Teaching', 'teaching.html'], ['News', 'news.html'], ['DiMoLab', 'dimolab/index.html'], ['Contact', 'contact.html']];
 
 export function renderHeader(c, active) {
   const p = c.person || {};

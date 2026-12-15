@@ -11,7 +11,7 @@ boot({ active: '' }).then((c) => {
 <p style="margin:0 0 32px;max-width:560px;font-family:var(--font-head);font-size:1.5rem;line-height:2.125rem;color:var(--soft)">This page does not exist or has moved.</p>
 <div style="display:flex;flex-wrap:wrap;gap:12px">
 <a class="btn btn-primary" href="${esc(url('index.html'))}">Go to the home page</a>
-<a class="btn btn-outline" href="${esc(url('dimolab/research.html'))}">${esc(c.lab?.header?.nav?.find((n) => n.current)?.label || 'Research')} at DiMoLab</a>
+<a class="btn btn-outline" href="${esc(url('dimolab/index.html'))}">Visit DiMoLab</a>
 <a class="btn btn-outline" href="${esc(url('contact.html'))}">Contact</a>
 </div></div>`;
   document.title = `Page not found · ${c.person?.name || ''}`;

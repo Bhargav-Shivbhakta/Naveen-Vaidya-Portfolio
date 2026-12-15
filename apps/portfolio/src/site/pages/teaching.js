@@ -61,7 +61,7 @@ ${(t.notes || []).filter(shown).map((n) => `<p class="fine t-note">${esc(n)}</p>
 <div class="hit-grid">${cards}</div></section>
 ${featured.length ? `<section class="fund-sec split" aria-labelledby="h-fund"><div><h2 id="h-fund" class="section-title">${esc(f.heading)}</h2>${shown(f.note) ? `<p class="fund-note">${esc(f.note)}</p>` : ''}</div>
 <div><p class="fund-lede">${esc(lede)}</p><ul class="rule-list fund-list">${grantRows}</ul>
-<p class="fund-link"><a class="text-link" href="${esc(url(f.href || 'dimolab/research.html#funding'))}">${esc(f.linkLabel)}</a></p></div></section>` : ''}
+<p class="fund-link"><a class="text-link" href="${esc(url(f.href || 'dimolab/research.html#s-funding'))}">${esc(f.linkLabel)}</a></p></div></section>` : ''}
 </div>`;
 }
 

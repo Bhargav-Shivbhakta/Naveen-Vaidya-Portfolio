@@ -14,7 +14,7 @@ function statsHtml(c) {
 
 function researchHtml(h) {
   let txt = esc(h.research || '');
-  const target = url('dimolab/research.html#s-themes');
+  const target = url('dimolab/research.html#s-areas');
   (h.researchLinks || []).forEach((w) => {
     const e = esc(w);
     txt = txt.replace(e, `<a href="${esc(target)}">${e}</a>`);
@@ -51,7 +51,7 @@ ${show('buttons') && buttons ? `<div class="h-buttons" ${ord('buttons')}>${butto
 </div>
 <div class="h-glance">
 ${show('research') && h.research ? `<div class="g-cell g-research" ${ord('research')}><h2 class="g-label">${esc(h.researchLabel || 'Research')}</h2><p class="g-big">${researchHtml(h)}</p></div>` : ''}
-${show('work') && w.title ? `<div class="g-cell g-work" ${ord('work')}><h2 class="g-label">${esc(h.workLabel || 'Selected work')}</h2><a class="g-big g-work-title"${linkAttrs(w.href)}>${esc(w.title)}</a><p class="g-small"><em>${esc(w.venue)}</em>, ${esc(w.year)}. <a class="g-all" href="${esc(url('dimolab/research.html#s-publications'))}">${esc(h.allPapersLabel || 'All papers')}</a></p></div>` : ''}
+${show('work') && w.title ? `<div class="g-cell g-work" ${ord('work')}><h2 class="g-label">${esc(h.workLabel || 'Selected work')}</h2><a class="g-big g-work-title"${linkAttrs(w.href)}>${esc(w.title)}</a><p class="g-small"><em>${esc(w.venue)}</em>, ${esc(w.year)}. <a class="g-all" href="${esc(url('dimolab/publications.html'))}">${esc(h.allPapersLabel || 'All papers')}</a></p></div>` : ''}
 ${show('latest') && latestSorted.length ? `<div class="g-cell g-latest" ${ord('latest')}><h2 class="g-label">${esc(h.latestLabel || 'Latest')}</h2>${latestSorted.map((x) => x.href ? `<a class="g-news"${linkAttrs(x.href)}>${escLines(x.text)}</a>` : `<p class="g-news">${escLines(x.text)}</p>`).join('')}</div>` : ''}
 </div>
 </div>`;
