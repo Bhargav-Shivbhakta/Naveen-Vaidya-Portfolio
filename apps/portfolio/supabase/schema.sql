@@ -146,3 +146,109 @@ create policy "public reads photos"  on storage.objects for select using (bucket
 create policy "owner adds photos"    on storage.objects for insert to authenticated with check (bucket_id = 'photos' and public.is_owner());
 create policy "owner changes photos" on storage.objects for update to authenticated using (bucket_id = 'photos' and public.is_owner());
 create policy "owner removes photos" on storage.objects for delete to authenticated using (bucket_id = 'photos' and public.is_owner());
+
+-- 7. DiMoLab join requests -------------------------------------------------------------
+-- Anyone can send a request from the Join page. Only the owner can read, change or delete them.
+create table if not exists public.join_requests (
+  id uuid primary key,
+  at timestamptz not null default now(),
+  read boolean not null default false,
+  status text not null default 'new' check (status in ('new', 'replied', 'accepted', 'declined')),
+  notes text not null default '',
+  path text not null check (path in ('ug', 'ms', 'phd')),
+  name text not null check (char_length(name) between 1 and 120),
+  email text not null check (char_length(email) between 3 and 200 and email like '%@%'),
+  major text not null default '' check (char_length(major) <= 200),
+  level text not null default '' check (char_length(level) <= 80),
+  program text not null default '' check (char_length(program) <= 120),
+  hours text not null default '' check (char_length(hours) <= 60),
+  start text not null default '' check (char_length(start) <= 60),
+  areas text[] not null default '{}' check (cardinality(areas) <= 12),
+  skills text[] not null default '{}' check (cardinality(skills) <= 20),
+  why text not null default '' check (char_length(why) <= 2000),
+  link text not null default '' check (link = '' or (link like 'https://%' and char_length(link) <= 300)),
+  cv_path text not null default ''
+);
+create index if not exists join_requests_email_at on public.join_requests (lower(email), at desc);
+
+alter table public.join_requests enable row level security;
+drop policy if exists "anyone sends join requests" on public.join_requests;
+drop policy if exists "owner reads join requests" on public.join_requests;
+drop policy if exists "owner updates join requests" on public.join_requests;
+drop policy if exists "owner deletes join requests" on public.join_requests;
+create policy "anyone sends join requests" on public.join_requests for insert to anon, authenticated with check (true);
+create policy "owner reads join requests" on public.join_requests for select using (public.is_owner());
+create policy "owner updates join requests" on public.join_requests for update using (public.is_owner());
+create policy "owner deletes join requests" on public.join_requests for delete using (public.is_owner());
+
+-- One request per email every 30 days, and at most 10 requests a minute for the whole site.
+create or replace function public.join_requests_rules()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if exists (select 1 from public.join_requests where lower(email) = lower(new.email) and at > now() - interval '30 days') then
+    raise exception 'We already have a recent request from this email.';
+  end if;
+  if (select count(*) from public.join_requests where at > now() - interval '1 minute') >= 10 then
+    raise exception 'Too many requests right now. Please try again in a minute.';
+  end if;
+  new.at := now();
+  new.read := false;
+  new.status := 'new';
+  new.notes := '';
+  new.email := lower(new.email);
+  if new.cv_path <> '' and new.cv_path <> (new.id::text || '.pdf') then
+    raise exception 'Invalid file name.';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists join_requests_rules on public.join_requests;
+create trigger join_requests_rules before insert on public.join_requests
+  for each row execute function public.join_requests_rules();
+
+grant insert on public.join_requests to anon, authenticated;
+grant select, update, delete on public.join_requests to authenticated;
+
+-- A CV may be stored only for a request sent in the last 10 minutes that names this file and has none yet.
+create or replace function public.cv_slot_open(file text)
+returns boolean
+language sql
+security definer
+stable
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.join_requests r
+    where r.cv_path = file and r.at > now() - interval '10 minutes'
+      and not exists (select 1 from storage.objects o where o.bucket_id = 'cvs' and o.name = file)
+  );
+$$;
+grant execute on function public.cv_slot_open(text) to anon, authenticated;
+
+-- 8. Private CV storage (PDF only, 5 MB) ------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('cvs', 'cvs', false, 5242880, array['application/pdf'])
+on conflict (id) do update set public = false, file_size_limit = 5242880, allowed_mime_types = array['application/pdf'];
+
+drop policy if exists "anyone adds a cv"    on storage.objects;
+drop policy if exists "owner reads cvs"     on storage.objects;
+drop policy if exists "owner removes cvs"   on storage.objects;
+create policy "anyone adds a cv"  on storage.objects for insert to anon, authenticated with check (bucket_id = 'cvs' and public.cv_slot_open(name));
+create policy "owner reads cvs"   on storage.objects for select to authenticated using (bucket_id = 'cvs' and public.is_owner());
+create policy "owner removes cvs" on storage.objects for delete to authenticated using (bucket_id = 'cvs' and public.is_owner());
+
+-- 9. Paper PDFs (public, owner uploads) -------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('papers', 'papers', true, 20971520, array['application/pdf'])
+on conflict (id) do update set public = true, file_size_limit = 20971520, allowed_mime_types = array['application/pdf'];
+
+drop policy if exists "public reads papers"   on storage.objects;
+drop policy if exists "owner adds papers"     on storage.objects;
+drop policy if exists "owner removes papers"  on storage.objects;
+create policy "public reads papers"  on storage.objects for select using (bucket_id = 'papers');
+create policy "owner adds papers"    on storage.objects for insert to authenticated with check (bucket_id = 'papers' and public.is_owner());
+create policy "owner removes papers" on storage.objects for delete to authenticated using (bucket_id = 'papers' and public.is_owner());
