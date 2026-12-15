@@ -1,5 +1,6 @@
 // Small DOM helpers shared by every admin screen.
 import { checkText, countWords } from '../lib/writing-check.js';
+export { countWords };
 
 let idSeq = 0;
 export const nextId = (p = 'f') => p + '-' + (++idSeq);
@@ -193,7 +194,8 @@ export function selectField({ label, value, options, onchange, hint }) {
   const sel = h('select', { id, class: 'select' }, options.map((o) => h('option', { value: o.value, selected: o.value === value }, o.label)));
   sel.addEventListener('change', () => onchange?.(sel.value));
   const wrap = h('label', { class: 'f', for: id }, h('span', { class: 'f-label' }, label), sel, hint ? h('span', { class: 'f-hint' }, hint) : null);
-  wrap.control = sel;
+  // label.control is a read only getter, so shadow it with an own property.
+  Object.defineProperty(wrap, 'control', { value: sel });
   return wrap;
 }
 
