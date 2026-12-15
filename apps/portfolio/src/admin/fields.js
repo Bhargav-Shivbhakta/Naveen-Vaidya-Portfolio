@@ -1,0 +1,423 @@
+// Builds editable fields from the content JSON, so nothing on a page is missed.
+import { h, textField, switchBtn, fileButton, asset, nextId, toast, getPath, humanize, slug } from './ui.js';
+import { app, edit } from './app.js';
+import { uploadPhotoSet } from '../lib/store.js';
+import { isPinList, pinPanel, getPin, pinActive, itemTitle } from './pins.js';
+import { autoRule, autoValue } from './auto.js';
+
+/* ----------------------------------------------------------------- labels */
+
+const LABELS = {
+  name: 'Name', title: 'Title', titleLine1: 'Title, first line', titleLine2: 'Title, second line', tagline: 'Tagline',
+  nameLines: 'Name as it breaks over two lines', university: 'University', department: 'Department', college: 'College',
+  footerTitle: 'Title in the footer', fullTitle: 'Full title', logo: 'Logo', logoReversed: 'Logo on dark backgrounds',
+  portrait: 'Portrait', src: 'Photo', img: 'Photo', cover: 'Cover photo', alt: 'Short description, for people who cannot see the photo',
+  href: 'Goes to', link: 'Link', label: 'Label', text: 'Text', sub: 'Small line under it', detail: 'Details', year: 'Year', years: 'Years',
+  date: 'Date', kind: 'Kind', venue: 'Venue', outlet: 'Outlet', tone: 'Card color', place: 'Place', degree: 'Degree', when: 'When',
+  code: 'Course code', where: 'Where', lead: 'Opening paragraph', paragraphs: 'Paragraphs', intro: 'Introduction', heading: 'Heading',
+  button: 'Button', photo: 'Photo', expertise: 'Areas of expertise', diseases: 'Diseases', fields: 'Fields', methods: 'Methods',
+  positions: 'Positions', education: 'Education', honors: 'Honors', mentoring: 'Mentoring', mentoringLink: 'Link under mentoring',
+  service: 'Service', outside: 'Outside work', headline: 'Headline', video: 'Video', credits: 'Credits', cta: 'Button text',
+  community: 'Community', emails: 'Email addresses', phone: 'Phone, as shown', phoneHref: 'Phone, for tapping to call (digits with +1)',
+  office: 'Office', address: 'Address', mapUrl: 'Map link', officeHours: 'Office hours', scholar: 'Google Scholar',
+  linkedin: 'LinkedIn', conversation: 'The Conversation', expertsDirectory: 'SDSU experts directory', cv: 'CV file',
+  dept: 'Department website', deptLabel: 'Department link text', dimolab: 'DiMoLab website', dimolabPage: 'DiMoLab page on this site',
+  join: 'Join the lab page', people: 'Lab people page', research: 'Text', researchLabel: 'Label', researchLinks: 'Topics shown as links',
+  workLabel: 'Label', selectedWork: 'Featured paper', allPapersLabel: 'Link text to all papers', latestLabel: 'Label', latest: 'Items',
+  dimoLine: 'Line', dimoLinkText: 'Words in the line that link to the lab', dimoHref: 'Lab link goes to', dimoSub: 'Small line under it',
+  buttons: 'Buttons', stats: 'Numbers', numbers: 'Numbers', numbersLabel: 'Label', defaultNumber: 'Number shown first',
+  courses: 'Courses', coursesNote: 'Note under the courses', notes: 'Notes', panels: 'Student tables', howITeach: 'How I teach',
+  lede: 'Opening line', cards: 'Cards', big: 'Big words', foot: 'Small print', chips: 'Names shown as tags', funding: 'Research funding',
+  note: 'Note', linkLabel: 'Link text', shortTitle: 'Short title', funder: 'Funder and grant number', shortFunder: 'Funder, short',
+  role: 'Your role', amount: 'Amount in dollars', featured: 'Featured', grantsNote: 'Note under the grants', grants: 'Grants',
+  source: 'Source', highlights: 'Highlights', highlightsHeading: 'Heading', press: 'Press stories', pressHeading: 'Heading',
+  pressLinkLabel: 'Link text on each story', talks: 'Talks', talksHeading: 'Heading', inviteLabel: 'Invite button',
+  inviteHref: 'Invite button goes to', talksTotal: 'Total talks', talksNote: 'Line after the total', talksFoot: 'Small print under the talks',
+  tile: 'Words on the tile when there is no photo', current: 'Current position', primary: 'Main button (filled)',
+  rail: 'Side menu', id: 'Short id', icon: 'Icon', hint: 'Hint', about: 'Subject line words', topics: 'Message topics',
+  tiles: 'Link tiles', onlineHeading: 'Heading', visitingHeading: 'Heading', visiting: 'Text', directionsLabel: 'Directions link text',
+  page: 'Page text', header: 'Header', hero: 'Top of the page', eyebrow: 'Small line above', chartLabel: 'Chart description for screen readers',
+  scale: 'Cards', scaleHeading: 'Heading', themes: 'Themes', themesHeading: 'Heading', keyPapersLabel: 'Key papers label', keyPapers: 'Key papers',
+  chip: 'Tag', seeAll: 'See all link text ({n} becomes the count)', fundingHeading: 'Heading', fundingText: 'Text',
+  publicationsHeading: 'Heading', publicationsIntro: 'Introduction', searchPlaceholder: 'Search box hint', bibtexLabel: 'BibTeX button',
+  nav: 'Menu links', personLabel: 'Name link', expertiseHeading: 'Heading', careerHeading: 'Heading', recognitionHeading: 'Heading',
+  outsideHeading: 'Heading', communityHeading: 'Heading', pipeline: 'Students', pipelineTitle: 'Title', pipelineSub: 'Small line',
+  went: 'Graduates', wentTitle: 'Title', wentSub: 'Small line', steps: 'Steps', columns: 'Column names', rows: 'Rows', status: 'Status',
+  topic: 'Topic', names: 'Names', award: 'Award', value: 'Number', authors: 'Authors', theme: 'Theme', doi: 'DOI',
+};
+
+const SINGULAR = {
+  honors: 'honor', positions: 'position', education: 'degree', mentoring: 'student', service: 'role', talks: 'talk', press: 'press story',
+  highlights: 'highlight', courses: 'course', grants: 'grant', buttons: 'button', latest: 'item', cards: 'card', rows: 'row', tiles: 'tile',
+  topics: 'topic', scale: 'card', themes: 'theme', keyPapers: 'paper', nav: 'link', rail: 'link', pipeline: 'student', went: 'graduate',
+  steps: 'step', paragraphs: 'paragraph', emails: 'email address', diseases: 'disease', fields: 'field', methods: 'method', chips: 'name',
+  researchLinks: 'topic', notes: 'note', columns: 'column', nameLines: 'line', stats: 'number', numbers: 'number',
+};
+
+export const labelFor = (key, path = '') => {
+  if (/^\d+$/.test(String(key))) return null;
+  return LABELS[key] || humanize(key);
+};
+
+const SKIP = new Set(['sectionOrder', 'hidden', 'focus', 'zoom', 'fix', 'pinned', 'pinnedOn', 'pinnedUntil', 'major', 'auto', 'width', 'height', 'originalWidth', 'originalHeight', 'id', 'version']);
+const PHOTO_KEYS = new Set(['src', 'img', 'cover', 'logo', 'logoReversed', 'image']);
+const NO_CHECK = new Set(['name', 'names', 'emails', 'phone', 'phoneHref', 'code', 'doi', 'icon', 'id', 'tone', 'theme', 'link', 'where', 'authors', 'venue', 'funder', 'shortFunder', 'outlet', 'source', 'place', 'degree', 'year', 'years', 'date', 'when', 'chip', 'chips', 'nameLines', 'personLabel', 'office', 'address', 'value', 'defaultNumber']);
+const LONG = new Set(['text', 'lead', 'intro', 'detail', 'lede', 'note', 'credits', 'visiting', 'community', 'paragraphs', 'fundingText', 'publicationsIntro', 'grantsNote', 'coursesNote', 'talksNote', 'research', 'headline', 'chartLabel', 'notes']);
+const LINK_KEYS = new Set(['href', 'url', 'mapUrl', 'inviteHref', 'dimoHref', 'scholar', 'linkedin', 'conversation', 'expertsDirectory', 'cv', 'dept', 'dimolab', 'dimolabPage', 'join', 'people']);
+
+export const isUrlish = (v) => typeof v === 'string' && /^(https?:\/\/|mailto:|tel:|#)|\.html(#.*)?$|\.pdf$/i.test(v.trim());
+const isPhotoString = (key, v) => typeof v === 'string' && (PHOTO_KEYS.has(key) || /\.(jpe?g|png|webp|gif|svg)$/i.test(v) || v.startsWith('data:image'));
+export const isPhotoObject = (v) => v && typeof v === 'object' && !Array.isArray(v) && typeof v.src === 'string' && ('alt' in v || 'focus' in v);
+const isStatsList = (arr) => Array.isArray(arr) && arr.length > 0 && arr.every((x) => x && typeof x === 'object' && 'value' in x && 'label' in x && !('href' in x));
+const isPaperTitle = (path) => /(keyPapers|selectedWork|publications)/.test(path);
+
+function shouldCheck(path, key, value) {
+  if (NO_CHECK.has(key) || LINK_KEYS.has(key) || isUrlish(value)) return false;
+  if (key === 'title' && isPaperTitle(path)) return false;
+  return true;
+}
+
+/* --------------------------------------------------------- empty shapes */
+
+function emptyLike(v) {
+  if (Array.isArray(v)) return [];
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).filter(([k]) => !['pinnedOn', 'pinnedUntil', 'src800', 'src400', 'img800', 'img400'].includes(k)).map(([k, x]) => [k, emptyLike(x)]));
+  if (typeof v === 'number') return 0;
+  if (typeof v === 'boolean') return false;
+  return '';
+}
+
+/* ------------------------------------------------------------- context */
+// ctx: { note: 'Home: Numbers', onStructure: () => rerender section }
+
+function at(path) { return getPath(app.draft, path); }
+function put(path, value, ctx) {
+  edit((d) => {
+    const parts = path.split('.');
+    let cur = d;
+    for (let i = 0; i < parts.length - 1; i++) cur = cur[parts[i]];
+    cur[parts[parts.length - 1]] = value;
+  }, ctx.note);
+}
+const join = (path, key) => (path ? path + '.' + key : String(key));
+
+/** Render the fields for one value at a content path. */
+export function renderNode(path, key, ctx, opts = {}) {
+  const value = at(path);
+  if (SKIP.has(key) && !opts.force) return null;
+  if (/^(src|img|cover|logo|logoReversed|image)(800|400)$/.test(key)) return null;
+  const label = opts.label || labelFor(key, path) || 'Item';
+
+  if (isPhotoObject(value)) return photoField(path, 'src', label, ctx);
+  if (typeof value === 'string') {
+    if (isPhotoString(key, value) && !opts.plainText) {
+      const parent = path.split('.').slice(0, -1).join('.');
+      return photoField(parent, key, label, ctx);
+    }
+    if (key === 'alt' && !opts.force) return null; // shown with its photo
+    if (LINK_KEYS.has(key) || isUrlish(value)) return linkField(path, label, value, ctx);
+    return textField({
+      label, value, check: shouldCheck(path, key, value),
+      multiline: LONG.has(key) || value.length > 70 || value.includes('\n'),
+      oninput: (v) => put(path, v, ctx),
+      hint: key === 'seeAll' || /\{\w+\}/.test(value) ? 'Words in curly brackets, like {n}, are filled in for you.' : null,
+    });
+  }
+  if (typeof value === 'number') {
+    return textField({ label, value: String(value), type: 'number', inputmode: 'decimal', oninput: (v) => put(path, v === '' ? 0 : Number(v), ctx), hint: key === 'amount' ? 'Digits only, for example 179990' : null });
+  }
+  if (typeof value === 'boolean') {
+    const id = nextId('sw');
+    return h('div', { class: 'switch-row' }, switchBtn({ checked: value, labelledby: id, onchange: (on) => put(path, on, ctx) }), h('span', { id }, label));
+  }
+  if (Array.isArray(value)) {
+    if (isStatsList(value)) return numbersEditor(path, label, ctx);
+    if (value.every((x) => typeof x === 'string') && !value.some((x) => isPhotoString('', x))) return stringList(path, key, label, ctx);
+    return itemList(path, key, label, ctx);
+  }
+  if (value && typeof value === 'object') {
+    const fs = h('fieldset', { class: 'group' }, h('legend', null, label));
+    const inner = h('div', { class: 'fields' });
+    renderObjectInto(inner, path, ctx);
+    fs.append(inner);
+    return fs;
+  }
+  return null;
+}
+
+/** Render every key of an object (photo + alt are shown together). */
+export function renderObjectInto(container, path, ctx, { keys } = {}) {
+  const obj = at(path);
+  if (!obj || typeof obj !== 'object') return container;
+  const ks = keys || Object.keys(obj);
+  const photoKeys = ks.filter((k) => isPhotoString(k, obj[k]));
+  for (const k of ks) {
+    if (k === 'alt' && photoKeys.length) continue;
+    const el = renderNode(join(path, k), k, ctx);
+    if (el) container.append(el);
+  }
+  // an alt with no photo (rare): still editable
+  if ('alt' in obj && !photoKeys.length && !isPhotoObject(obj)) {
+    const el = renderNode(join(path, 'alt'), 'alt', ctx, { force: true });
+    if (el) container.append(el);
+  }
+  return container;
+}
+
+/* ---------------------------------------------------------------- links */
+
+function linkField(path, label, value, ctx) {
+  const wrap = textField({
+    label, value, type: 'text', inputmode: 'url', spellcheck: 'false',
+    hint: 'A web address (https://…) or a page on your site, such as about.html. Leave it empty to hide the link.',
+    oninput: (v) => { put(path, v.trim(), ctx); test.href = resolveLink(v); test.hidden = !v.trim(); },
+  });
+  const test = h('a', { class: 'btn-link', href: resolveLink(value), target: '_blank', rel: 'noopener', hidden: !value.trim() }, 'Open this link in a new tab');
+  wrap.append(test);
+  return wrap;
+}
+
+export function resolveLink(v) {
+  v = String(v || '').trim();
+  if (!v) return '#';
+  if (/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(v)) return v;
+  return import.meta.env.BASE_URL + v.replace(/^\.?\//, '');
+}
+
+/* --------------------------------------------------------------- photos */
+
+/** Photo with Replace photo and alt text. objPath is the object holding srcKey, alt and focus. */
+export function photoField(objPath, srcKey, label, ctx) {
+  const obj = at(objPath) || {};
+  const id = nextId('ph');
+  const frame = h('div', { class: 'photo-frame' });
+  const draw = () => {
+    frame.replaceChildren();
+    const o = at(objPath) || {};
+    if (o[srcKey]) {
+      const zoom = (Number(o.zoom) || 100) / 100;
+      frame.append(h('img', { src: asset(o[srcKey]), alt: '', style: { objectPosition: o.focus || '50% 50%', transform: zoom > 1 ? 'scale(' + zoom + ')' : '', transformOrigin: o.focus || '50% 50%' } }));
+    } else frame.append(h('span', { class: 'ph' }, 'No photo yet'));
+  };
+  draw();
+  const altKey = 'alt';
+  const altVal = obj[altKey] ?? '';
+  const err = h('div', { class: 'f-error', hidden: !!String(altVal).trim() || !obj[srcKey] }, 'Add a short description before this photo goes live.');
+  const alt = textField({
+    label: 'Short description, for people who cannot see the photo', value: altVal, multiline: true, rows: 2, check: true,
+    oninput: (v) => { put(join(objPath, altKey), v, ctx); err.hidden = !!v.trim() || !at(objPath)?.[srcKey]; },
+  });
+  const pathParam = encodeURIComponent(objPath + (srcKey !== 'src' ? ':' + srcKey : ''));
+  const controls = h('div', { class: 'fields' },
+    h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px' } },
+      fileButton({ label: obj[srcKey] ? 'Replace photo' : 'Add a photo', onfile: (f) => replacePhoto(objPath, srcKey, f, ctx, () => { draw(); err.hidden = !!String(at(objPath)?.alt || '').trim(); }) }),
+      obj[srcKey] ? h('a', { class: 'btn btn-sm', href: '#/photos?path=' + pathParam }, 'Choose focus and zoom') : null),
+    alt, err,
+    h('div', { class: 'f-hint' }, 'The focus point decides which part shows on small screens.'));
+  return h('div', { class: 'f', role: 'group', 'aria-labelledby': id },
+    h('div', { class: 'f-label', id }, label),
+    h('div', { class: 'photo-field' }, frame, controls));
+}
+
+export async function replacePhoto(objPath, srcKey, file, ctx, done) {
+  const t = toast('Resizing your photo…', { timeout: 30000 });
+  try {
+    const set = await uploadPhotoSet(file);
+    edit((d) => {
+      const o = getPath(d, objPath);
+      o[srcKey] = set.src;
+      o[srcKey + '800'] = set.src800;
+      o[srcKey + '400'] = set.src400;
+      if (!('alt' in o)) o.alt = '';
+      if (!('focus' in o)) o.focus = '50% 50%';
+    }, ctx.note, { immediate: true });
+    t.remove();
+    if (set.small) toast('This photo is ' + set.originalWidth + ' pixels wide, so it may look blurry on large screens. A photo at least 1000 pixels wide looks sharp.', { kind: 'err', timeout: 10000 });
+    else toast('Photo saved in three sizes. Add a short description if it needs one.');
+    done?.(set);
+  } catch (e) {
+    t.remove();
+    toast(e.message || 'Could not use that photo.', { kind: 'err' });
+  }
+}
+
+/* ------------------------------------------------------------- numbers */
+
+function numbersEditor(path, label, ctx) {
+  const wrap = h('div', { class: 'f' }, h('div', { class: 'f-label' }, label));
+  const list = at(path);
+  list.forEach((n, i) => {
+    const p = join(path, i);
+    const rule = autoRule(n);
+    const isAuto = n.auto === true && !!rule;
+    const valId = nextId('nv');
+    const val = h('input', { id: valId, class: 'input input-num', type: 'text', 'aria-label': 'Number for ' + (n.label || 'this figure'), readOnly: isAuto });
+    val.value = isAuto ? autoValue(n, app.draft) : n.value;
+    val.addEventListener('input', () => put(join(p, 'value'), val.value, ctx));
+    const lab = h('input', { class: 'input', type: 'text', 'aria-label': 'Label for ' + (n.label || 'this figure') });
+    lab.value = n.label || '';
+    lab.addEventListener('input', () => put(join(p, 'label'), lab.value, ctx));
+    const modeId = nextId('m');
+    const mode = h('span', { id: modeId }, isAuto ? 'Counts by itself' : 'Typed by you');
+    const sw = switchBtn({
+      checked: isAuto, labelledby: modeId, disabled: !rule,
+      describedby: rule ? null : modeId + '-why',
+      onchange: (on) => {
+        edit((d) => {
+          const item = getPath(d, p);
+          item.auto = on;
+          if (on) item.value = autoValue(item, d);
+        }, ctx.note);
+        val.readOnly = on;
+        val.value = on ? autoValue(n, app.draft) : getPath(app.draft, p).value;
+        mode.textContent = on ? 'Counts by itself' : 'Typed by you';
+      },
+    });
+    const row = h('div', { class: 'numrow' }, val, lab,
+      h('div', null, h('label', { class: 'switch-row' }, sw, mode), rule ? null : h('span', { class: 'f-hint', id: modeId + '-why' }, 'Nothing to count this from yet')));
+    if ('sub' in n) {
+      const sub = textField({ label: 'Small line under it', value: n.sub || '', check: true, oninput: (v) => put(join(p, 'sub'), v, ctx) });
+      sub.classList.add('sub-field');
+      row.append(sub);
+    }
+    wrap.append(row);
+  });
+  wrap.append(h('p', { class: 'a-help', style: { margin: '16px 0 0' } }, 'Counting by itself means the number goes up when you add a paper or a grant. Switch it off to type your own.'));
+  return wrap;
+}
+
+/* ---------------------------------------------------------- string lists */
+
+function stringList(path, key, label, ctx) {
+  const wrap = h('div', { class: 'f', role: 'group' });
+  const lblId = nextId('sl');
+  wrap.setAttribute('aria-labelledby', lblId);
+  const one = SINGULAR[key] || 'item';
+  const draw = (focusIndex) => {
+    wrap.replaceChildren(h('div', { class: 'f-label', id: lblId }, label));
+    const arr = at(path) || [];
+    const items = h('div', { class: 'items' });
+    arr.forEach((s, i) => {
+      const f = textField({
+        label: humanize(one) + ' ' + (i + 1), value: s, check: shouldCheck(path, key, s), multiline: LONG.has(key) || s.length > 70,
+        oninput: (v) => put(join(path, i), v, ctx),
+      });
+      const tools = h('div', { style: { display: 'flex', paddingTop: '30px' } },
+        h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Move ' + one + ' ' + (i + 1) + ' up', disabled: i === 0, onclick: () => move(i, -1) }, '↑'),
+        h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Move ' + one + ' ' + (i + 1) + ' down', disabled: i === arr.length - 1, onclick: () => move(i, 1) }, '↓'),
+        h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Delete ' + one + ' ' + (i + 1), onclick: () => remove(i) }, '✕'));
+      items.append(h('div', { class: 'str-item' }, f, tools));
+    });
+    wrap.append(items, h('button', { type: 'button', class: 'btn btn-sm add-btn', style: { marginTop: '12px' }, onclick: add }, '+ Add ' + one));
+    if (focusIndex != null) wrap.querySelectorAll('.str-item')[focusIndex]?.querySelector('input,textarea')?.focus();
+  };
+  const move = (i, d) => {
+    edit((dr) => { const a = getPath(dr, path); [a[i], a[i + d]] = [a[i + d], a[i]]; }, ctx.note);
+    draw();
+    wrap.querySelectorAll('.str-item')[i + d]?.querySelectorAll('.icon-btn')[d < 0 ? 0 : 1]?.focus();
+  };
+  const remove = (i) => {
+    const old = at(path)[i];
+    edit((dr) => getPath(dr, path).splice(i, 1), ctx.note);
+    draw();
+    toast('Deleted “' + String(old).slice(0, 40) + '”.', { action: 'Undo', onAction: () => { edit((dr) => getPath(dr, path).splice(i, 0, old), ctx.note); draw(i); } });
+  };
+  const add = () => {
+    edit((dr) => getPath(dr, path).push(''), ctx.note);
+    draw(at(path).length - 1);
+  };
+  draw();
+  return wrap;
+}
+
+/* ------------------------------------------------------------ item lists */
+
+const expandedState = new Map(); // path -> Set of open indexes
+
+/** Editable list of objects: add, edit, delete, reorder, pin, mark major. */
+export function itemList(path, key, label, ctx, { addAtTop } = {}) {
+  const wrap = h('div', { class: 'f item-list', role: 'group' });
+  const lblId = nextId('il');
+  wrap.setAttribute('aria-labelledby', lblId);
+  const one = SINGULAR[key] || 'item';
+  const pinnable = isPinList(path);
+  const topFirst = addAtTop ?? ['honors', 'positions', 'education', 'talks', 'press', 'highlights', 'latest', 'grants', 'courses', 'mentoring', 'rows', 'service'].includes(key);
+  if (!expandedState.has(path)) expandedState.set(path, new Set());
+  const open = expandedState.get(path);
+
+  const draw = (focusSel) => {
+    wrap.replaceChildren(h('div', { class: 'f-label', id: lblId }, label, h('span', { class: 'a-muted', style: { fontWeight: 400 } }, ' (' + (at(path) || []).length + ')')));
+    const arr = at(path) || [];
+    const items = h('div', { class: 'items' });
+    arr.forEach((item, i) => {
+      const p = join(path, i);
+      const bodyId = nextId('ib');
+      const isOpen = open.has(i);
+      const tags = h('span', { class: 'item-tags' },
+        pinnable && pinActive(item, path) ? h('span', { class: 'pill pill-draft' }, 'Pinned') : null,
+        item && item.major ? h('span', { class: 'pill pill-major' }, 'Major') : null,
+        item && item.featured === true ? h('span', { class: 'pill pill-live' }, 'Featured') : null);
+      const toggle = h('button', { type: 'button', class: 'item-toggle', 'aria-expanded': String(isOpen), 'aria-controls': bodyId, dataset: { i } },
+        h('span', { class: 'chev', 'aria-hidden': 'true' }, '›'), h('span', { class: 'ttl' }, itemTitle(item) || 'New ' + one), tags);
+      toggle.addEventListener('click', () => { if (open.has(i)) open.delete(i); else open.add(i); draw('[data-i="' + i + '"]'); });
+      const head = h('div', { class: 'item-head' }, toggle,
+        h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Move up: ' + itemTitle(item), disabled: i === 0, onclick: () => move(i, -1) }, '↑'),
+        h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Move down: ' + itemTitle(item), disabled: i === arr.length - 1, onclick: () => move(i, 1) }, '↓'));
+      const box = h('div', { class: 'item' }, head);
+      if (isOpen) {
+        const body = h('div', { class: 'item-body', id: bodyId });
+        const fields = h('div', { class: 'fields' });
+        if (item && typeof item === 'object') renderObjectInto(fields, p, ctx);
+        // keep the heading in step with edits
+        fields.addEventListener('input', () => { toggle.querySelector('.ttl').textContent = itemTitle(at(p)) || 'New ' + one; });
+        body.append(fields);
+        if (pinnable) {
+          body.append(h('div', { class: 'pin-box' }, pinPanel({
+            item: at(p), listPath: path, getContent: () => app.draft,
+            onchange: () => { edit(() => {}, ctx.note); draw(); },
+          })));
+        }
+        body.append(h('div', { class: 'item-tools' },
+          h('button', { type: 'button', class: 'btn btn-sm btn-danger', onclick: () => remove(i) }, 'Delete this ' + one)));
+        box.append(body);
+      }
+      items.append(box);
+    });
+    if (!arr.length) items.append(h('p', { class: 'a-help', style: { margin: 0 } }, 'Nothing here yet.'));
+    wrap.append(items, h('button', { type: 'button', class: 'btn btn-sm add-btn', style: { marginTop: '12px' }, onclick: add }, '+ Add ' + one));
+    if (focusSel) wrap.querySelector(focusSel)?.focus();
+  };
+  const shiftOpen = (fn) => { const next = new Set([...open].map(fn).filter((x) => x >= 0)); open.clear(); next.forEach((x) => open.add(x)); };
+  const move = (i, d) => {
+    edit((dr) => { const a = getPath(dr, path); [a[i], a[i + d]] = [a[i + d], a[i]]; }, ctx.note);
+    shiftOpen((x) => (x === i ? i + d : x === i + d ? i : x));
+    draw();
+    const btns = wrap.querySelectorAll('.item')[i + d]?.querySelectorAll('.item-head .icon-btn');
+    (btns?.[d < 0 ? 0 : 1]?.disabled ? btns?.[d < 0 ? 1 : 0] : btns?.[d < 0 ? 0 : 1])?.focus();
+  };
+  const remove = (i) => {
+    const old = JSON.parse(JSON.stringify(at(path)[i]));
+    edit((dr) => getPath(dr, path).splice(i, 1), ctx.note);
+    shiftOpen((x) => (x === i ? -1 : x > i ? x - 1 : x));
+    draw();
+    toast('Deleted “' + itemTitle(old).slice(0, 50) + '”.', {
+      action: 'Undo',
+      onAction: () => { edit((dr) => getPath(dr, path).splice(i, 0, old), ctx.note); shiftOpen((x) => (x >= i ? x + 1 : x)); open.add(i); draw('[data-i="' + i + '"]'); },
+    });
+  };
+  const add = () => {
+    const arr = at(path) || [];
+    const proto = arr.find((x) => x && typeof x === 'object');
+    const fresh = proto ? emptyLike(proto) : { title: '', text: '' };
+    if ('id' in fresh) fresh.id = slug(one) + '-' + Date.now().toString(36);
+    if (Array.isArray(proto?.pinned)) fresh.pinned = [];
+    const idx = topFirst ? 0 : arr.length;
+    edit((dr) => { const a = getPath(dr, path) || []; a.splice(idx, 0, fresh); }, ctx.note);
+    shiftOpen((x) => (topFirst ? x + 1 : x));
+    open.add(idx);
+    draw();
+    wrap.querySelectorAll('.item')[idx]?.querySelector('.item-body input, .item-body textarea')?.focus();
+  };
+  draw();
+  return wrap;
+}
