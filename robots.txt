@@ -1,0 +1,6 @@
+# Every crawler, including AI tools, may read the public pages. The editor is private.
+User-agent: *
+Allow: /
+Disallow: /Naveen-Vaidya-Portfolio/admin/
+
+Sitemap: https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/sitemap.xml

@@ -1,4 +1,4 @@
-import"./content-BppoKfEu.js";import{b as i,e as t,u as e}from"./common-Buo2MmpA.js";document.documentElement.dataset.root="/Naveen-Vaidya-Portfolio/";i({active:""}).then(o=>{var a;const n=document.getElementById("main");n.innerHTML=`<div class="wrap" style="padding-block: 96px 120px;">
+import"./content-Dqj8bfOq.js";import{b as i,e as t,u as e}from"./common-CRlW5_V1.js";document.documentElement.dataset.root="/Naveen-Vaidya-Portfolio/";i({active:""}).then(o=>{var a;const n=document.getElementById("main");n.innerHTML=`<div class="wrap" style="padding-block: 96px 120px;">
 <p class="fine" style="margin:0 0 16px">404</p>
 <h1 class="page-title" style="margin-bottom:24px">Page not found</h1>
 <p style="margin:0 0 32px;max-width:560px;font-family:var(--font-head);font-size:1.5rem;line-height:2.125rem;color:var(--soft)">This page does not exist or has moved.</p>

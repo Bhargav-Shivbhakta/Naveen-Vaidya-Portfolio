@@ -1,0 +1,236 @@
+# Dr. Naveen K. Vaidya
+
+Professor of Mathematics and Statistics, Department of Mathematics and Statistics, San Diego State University. Director of the SDSU Disease Modeling Lab (DiMoLab).
+
+Website: https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/index.html
+ORCID: https://orcid.org/0000-0003-3502-2464
+Google Scholar: https://scholar.google.com/citations?user=w7mMcLoAAAAJ&hl=en
+Email: nvaidya@sdsu.edu, nvaidya.anyol@gmail.com
+
+## About
+
+I’m Dr. Naveen K. Vaidya. I build mathematical models of how infections spread inside the body and through communities, and I use them to guide treatment and public health decisions.
+
+I am a Professor of Mathematics and Statistics at San Diego State University, where I direct the SDSU Disease Modeling Lab. Originally from Nepal, I trained at Tribhuvan University and York University and worked at Los Alamos National Laboratory before joining SDSU in 2017.
+
+My research turns questions from medicine and public health into mathematics. I study how HIV spreads in the brain and how drug use changes the course of an infection. I also study how COVID-19 moved through San Diego and how climate shapes dengue and malaria.
+
+I love teaching, and since 2006 I have taught over 1,000 students from Calculus I to graduate modeling. Several of my PhD students started working with me as undergraduates. Seeing a student publish a first paper or defend a thesis still means a great deal to me.
+
+## Expertise
+
+- Diseases: HIV, COVID-19, Dengue, Malaria
+- Fields: Mathematical biology, Epidemiology, Viral dynamics and immune systems, Ecology
+- Methods: Differential equations and dynamical systems, Optimal control, Biostatistics, AI and machine learning
+
+## Methods and terms he introduced
+
+### MINN (Math-model Informed Neural Network)
+
+A method that estimates the basic reproduction number (R0) of an infectious disease by combining machine learning with a mechanistic disease model. A neural network represents the linearized infection subsystem, so R0 can be computed without solving the full model. It was tested on models that are uniform or vary in space, time or both, with direct, environmental and vector-borne transmission, and matched established analytical and numerical results.
+
+First published: P. Lenz, G. Gan, F.-B. Wang, N. K. Vaidya. Math-model informed neural network (MINN) for reproduction number of infectious diseases. Journal of Computational and Applied Mathematics 493, 118135 (2026). https://doi.org/10.1016/j.cam.2026.118135
+
+- Related: G. Gan, N. K. Vaidya. Alternating Optimization (AO) Framework for Training Math-model Informed Neural Network (MINN) of Infectious Diseases. Submitted.
+
+## Positions
+
+- 2022–now: Professor, Mathematics and Statistics, San Diego State University
+- 2019–2022: Associate Professor, San Diego State University
+- 2017–2019: Assistant Professor, San Diego State University
+- 2013–2017: Assistant Professor, University of Missouri–Kansas City
+- 2010–2012: Postdoctoral Research Fellow, University of Western Ontario
+- 2008–2010: Postdoctoral Research Associate, Los Alamos National Laboratory
+- 1998–2002: Faculty member, Tribhuvan University, Nepal
+
+## Education
+
+- 2008: PhD, Applied Mathematics, York University, Canada
+- 2004: MS, Industrial and Applied Mathematics, York University, Canada
+- 2002: BEd, Mathematical Education, Tribhuvan University, Nepal
+- 1997: MSc, Pure Mathematics, Tribhuvan University, Nepal
+- 1995: BSc, Mathematics, Physics and Chemistry, Tribhuvan University, Nepal
+
+## Honors
+
+- Prof. Dr. Shankar Raj Pant Research Award, For a paper on COVID-19 transmission in Nepal, 2021
+- Visiting Scholar, National Center for Theoretical Sciences, Taiwan, 2019
+- University of Missouri Faculty Scholar, University of Missouri System, 2015–2016
+- Susan Mann Dissertation Award, York University, 2008
+
+## Research funding
+
+- Mathematical modeling of antiretroviral therapy in pursuit of HIV prevention and cure. National Science Foundation, DMS-1951793, 2020–2023, Sole PI
+- RAPID: environmental reservoirs of SARS-CoV-2. National Science Foundation, DEB-2030479, 2020–2022, Co-PI
+- Mathematical models of the effects of drugs of abuse on HIV infection and neurocognitive disorder. National Science Foundation, DMS-1616299 and DMS-1836647, 2016–2021, Sole PI
+- Support for co-supervised PhD students at Tribhuvan University, Nepal. International Mathematical Union, GRAID (two awards), 2020–2025, Collaborating investigator
+- HIV in the circulation and the brain; environmental virus reservoirs and COVID-19. SDSU University Grants Program (two awards), 2019–2022, Sole PI
+- Modeling HIV infection and drug abuse. University of Missouri Research Board, 2014–2015, Sole PI
+
+## Papers submitted or in revision (8)
+
+- A. Oliver, S. S. P. Shen, N. K. Vaidya. A Machine-Learning Framework for Modeling High-Resolution Dengue Reproduction Numbers from Sparse Surveillance. Submitted.
+- G. Gan, N. K. Vaidya. Alternating Optimization (AO) Framework for Training Math-model Informed Neural Network (MINN) of Infectious Diseases. Submitted.
+- Y. R. Pant, N. Kharel, A. Pokharel, R. Gautam, K. N. Uprety, K. Adhikari, N. K. Vaidya. Modeling the Temperature and Rainfall in Combo Driving Dengue Transmission: Insight from Kathmandu Valley Outbreaks. Submitted.
+- O. Genty, N. K. Vaidya. Modeling Climate-Driven Risk of Mosquito-Borne Disease Infections: District-Level Assessment of Dengue Fever in Nepal. Submitted.
+- K. Adhikari, S.-J. Tsai, N. K. Vaidya, C.-C. Chen, F.-B. Wang. A Stage-Structured Mathematical Model for Seasonal Rice Black Bug Population Dynamics: Insights from Outbreaks in Taiwan. Submitted.
+- A. Upreti, G. R. DC, A. Tuladhar, J. Jnawali, K. N. Uprety, N. K. Vaidya. Modeling Waste-Driven Dengue Transmission Dynamics: Insights from the Kathmandu Valley. Submitted.
+- P. M. Uhl, C. Silveira, D. Conrad, K. Whiteson, D. Wodarz, F. Rohwer, N. K. Vaidya. Oxygen-dependent spatiotemporal dynamics of aerobic and anaerobic communities in cystic fibrosis: Implication to antibiotic treatment. Submitted.
+- M. I. Rojas, M. Little, S. S. Giles, R. Baron, A. Bloomquist, A. Sanchez-Quinto, A. V. Cantu, A. van der Geer, A. G. Cobian-Guemes, G. Burkeen, I. Livingston, J. Aquino, R. John, J. Baer, T. R. T. Dagenais, B. A. Bailey, N. K. Vaidya, F. L. Rohwer. Presence of SARS-CoV-2 on surfaces of the urban environment and risk of fomite transmission amidst the COVID-19 pandemic. Submitted.
+
+## Refereed papers (65)
+
+- X. Hu, F.-B. Wang, N. K. Vaidya (2026). Modeling the effects of climate on the transmission dynamics of high and low pathogenic avian influenza. Mathematical Biosciences 403, 109850. https://doi.org/10.1016/j.mbs.2026.109850
+- P. Lenz, G. Gan, F.-B. Wang, N. K. Vaidya (2026). Math-model informed neural network (MINN) for reproduction number of infectious diseases. Journal of Computational and Applied Mathematics 493, 118135. https://doi.org/10.1016/j.cam.2026.118135
+- K. Adhikari, N. K. Vaidya, F.-B. Wang (2026). Dynamics of disease spread in evolving susceptible networks. Journal of Theoretical Biology 624, 112407. https://doi.org/10.1016/j.jtbi.2026.112407
+- E. Akın, N. Pelen, G. Yeni, N. K. Vaidya (2026). Time scale modeling of disease transmission: implications to swine flu dynamics. Bulletin of Mathematical Biology 88, 235. https://doi.org/10.1007/s11538-026-01795-0
+- N. K. Vaidya, F.-B. Wang (2026). Spatiotemporal dynamics of HIV in the brain: perspective of mathematical modeling for its control via antiretroviral therapy. Journal of Mathematical Biology 92, 69. https://doi.org/10.1007/s00285-026-02382-6
+- A. Busalacchi, M. Weissman, F.-B. Wang, N. K. Vaidya (2025). Modeling the Role of Temperature-Dependent Microbiome Composition in Black Band Disease Transmission Among Coral Reefs. Mathematical Biosciences 380, 109371. https://doi.org/10.1016/j.mbs.2024.109371
+- R. Gautam, K. Adhikari, A. Pokharel, K. N. Uprety, N. K. Vaidya (2025). Role of cross-border mobility on the backward bifurcation of malaria transmission model: implications for malaria control in Nepal. Nonlinear Analysis: Real World Applications 81, 104173. https://doi.org/10.1016/j.nonrwa.2024.104173
+- A. Pokharel, K. Adhikari, R. Gautam, K. N. Uprety, N. K. Vaidya (2024). Modeling Measles Transmission in Adults and Children: Implications to Vaccination for Eradication. Infectious Disease Modelling 9, 1007–1026. https://doi.org/10.1016/j.idm.2024.04.012
+- G. Yeni, E. Akin, N. K. Vaidya (2024). Time Scale Theory on Stability of Explicit and Implicit Discrete Epidemic Models: Applications to Swine Flu Outbreak. Journal of Mathematical Biology 88, 6. https://doi.org/10.1007/s00285-023-02015-2
+- B. Pantha, J. Mohammed-Awel, N. K. Vaidya (2023). Effects of Vaccination on the Multi-strain Transmission Dynamics of COVID-19: Dougherty County, Georgia, USA as a Case Study. Mathematical Medicine and Biology 40, 308–326.
+- K. Adhikari, R. Gautam, A. Pokharel, K. N. Uprety, N. K. Vaidya (2023). Data-Driven Models for the Risk of Infection and Hospitalization during a Pandemic: Case Study on COVID-19 in Nepal. Journal of Theoretical Biology 111622. https://doi.org/10.1016/j.jtbi.2023.111622
+- C. Barker, F.-B. Wang, N. K. Vaidya (2023). Modeling Antiretroviral Treatment to Mitigate HIV in the Brain: Impact of the Blood-Brain Barrier. Bulletin of Mathematical Biology 85, 105. https://doi.org/10.1007/s11538-023-01204-w
+- C. S. Fohona, V. Agrahari, N. K. Vaidya, B. C. Youan (2023). Modelling Tenofovir Release Kinetics from Hyaluronidase-Sensitive Nanomedicine: A Deterministic Approach. OpenNano 13, 100167.
+- P. Uhl, N. K. Vaidya (2023). Modeling the Effects of Drugs of Abuse on Within-host Dynamics of Two HIV Species. Journal of Theoretical Biology 562, 111435. https://doi.org/10.1016/j.jtbi.2023.111435
+- K. Adhikari, R. Gautam, A. Pokharel, M. Dhimal, K. N. Uprety, N. K. Vaidya (2022). Insight into Delta Variant Dominated Second Wave of COVID-19 in Nepal. Epidemics 41, 100642.
+- B. Pantha, J. Mohammed-Awel, N. K. Vaidya (2022). Effects of Vaccination on the Transmission Dynamics of COVID-19 in Dougherty County of Georgia, USA. Journal of Biological Systems 30, 553–583.
+- R. Gautam, A. Pokharel, K. Adhikari, K. N. Uprety, N. K. Vaidya (2022). Modeling Malaria Transmission in Nepal: Impact of Imported Cases through Cross-Border Mobility. Journal of Biological Dynamics 16, 528–564.
+- A. M. Simmons, S. Abd-Rabou, A. A. Farag, B. Pantha, N. K. Vaidya (2022). Population Prediction of Whiteflies (Bemisia tabaci) in Changing Environments of Egypt. African Journal of Tropical Entomology Research 1, 72–82.
+- C. L. Lehnig, E. Oren, N. K. Vaidya (2022). Effectiveness of Alternative Spring Break Schedules on Reducing COVID-19 Incidence on College Campuses. Scientific Reports 12, 2116.
+- N. K. Vaidya, F. Wang (2022). Persistence of Mosquito Vectors and Dengue: Impact of Seasonal and Diurnal Temperature Variations. Discrete and Continuous Dynamical Systems B 17, 393–420.
+- N. K. Vaidya, A. Bloomquist, A. S. Perelson (2021). Modeling Within-host Dynamics of SARS-CoV-2 Infection: A Case Study in Ferrets. Viruses 13, 1635. https://doi.org/10.3390/v13081635
+- B. Pantha, S. Acharya, H. R. Joshi, N. K. Vaidya (2021). Inter-Provincial Disparity of COVID-19 in Nepal: Transmission Trend, Reproduction Number, and Control Policies. Scientific Reports 11, 13363.
+- N. K. Vaidya, M. Peter (2021). Modeling Intracellular Delay in Within-host HIV Dynamics under Conditioning of Drugs of Abuse. Bulletin of Mathematical Biology 83, 81. https://doi.org/10.1007/s11538-021-00908-1
+- K. Adhikari, R. Gautam, A. Pokharel, K. N. Uprety, N. K. Vaidya (2021). Transmission Dynamics of COVID-19 in Nepal: Mathematical Model Uncovering Effective Controls. Journal of Theoretical Biology 521, 110680.
+- S. Ciupe, N. K. Vaidya, J. Forde (2021). Early Events in Hepatitis B Infection: The Role of Inoculum Dose. Proceedings of the Royal Society B 288, 20202715. https://doi.org/10.1098/rspb.2020.2715
+- B. Pantha, S. Giri, H. R. Joshi, N. K. Vaidya (2021). Modeling Transmission Dynamics of Rabies in Nepal. Infectious Disease Modelling 6, 284–301. https://doi.org/10.1016/j.idm.2020.12.009
+- C. T. Barker, N. K. Vaidya (2020). Modeling HIV-1 Infection in the Brain. PLoS Computational Biology 16, e1008305. https://doi.org/10.1371/journal.pcbi.1008305
+- B. Pantha, H. R. Joshi, N. K. Vaidya (2020). Controlling Rabies Epidemics in Nepal with Limited Resources: Optimal Control Theory Approach. Mathematics in Applied Sciences and Engineering 1, 353–370.
+- A. Bloomquist, N. K. Vaidya (2020). Modeling the Risk of HIV Infection for Drug Abusers. Journal of Biological Dynamics 15, S81–S104.
+- J. Mutua, F. Wang, N. K. Vaidya (2020). Effects of Periodic Intake of Drugs of Abuse on HIV Dynamics: Mathematical Model and Analysis. Mathematical Biosciences 326, 108395.
+- L. F. O. Lima, M. Weissman, M. Reed, B. Papudeshi, A. T. Alker, M. M. Morris, R. A. Edwards, S. de Putron, N. K. Vaidya, E. A. Dinsdale (2020). Modeling of the Coral Microbiome: The Influence of Temperature and Microbial Network. mBio 11, e02691-19. https://doi.org/10.1128/mbio.02691-19
+- M. Rahman, K. Bekele-Maxwell, L. Cates, H. T. Banks, N. K. Vaidya (2019). Modeling Zika Virus Transmission Dynamics: Parameter Estimates, Disease Characteristics, and Prevention. Scientific Reports 9, 10575.
+- J. M. Mutua, A. S. Perelson, A. Kumar, N. K. Vaidya (2019). Modeling the Effects of Morphine-Altered Virus Specific Antibody Responses on HIV/SIV Dynamics. Scientific Reports 9, 5423.
+- A. Nguyen, J. Mahaffy, N. K. Vaidya (2019). Modeling Transmission Dynamics of Lyme Disease: Multiple Vectors, Seasonality, and Vector Mobility. Infectious Disease Modelling 4, 28–43.
+- N. K. Vaidya, X. Li, F. Wang (2019). Impact of Spatially Heterogeneous Temperature on the Dynamics of Dengue Epidemics. Discrete and Continuous Dynamical Systems B 24, 321–349.
+- N. K. Vaidya, R. M. Ribeiro, P. Liu, N. Vandergrift, B. F. Haynes, G. D. Tomaras, A. S. Perelson (2018). Correlation between Anti-gp41 Antibodies and Virus Infectivity Decay during Primary HIV-1 Infection. Frontiers in Microbiology 9, 1326.
+- E. J. Schwartz, N. K. Vaidya, K. Dorman, S. Carpenter, R. Mealey (2018). Dynamics of Lentiviral Infection In Vivo in the Absence of Adaptive Immune Responses. Virology 513, 108–113.
+- N. K. Vaidya, L. Rong (2017). Modeling Pharmacodynamics on HIV Latent Infection: Choice of Drugs Is Key to Successful Cure via Early Therapy. SIAM Journal on Applied Mathematics 77, 1781–1804.
+- J. M. Mutua, C. T. Barker, N. K. Vaidya (2017). Modeling Impacts of Socioeconomic Status and Vaccination Programs on Typhoid Fever Epidemics. Electronic Journal of Differential Equations, Conf. 24, 63–74.
+- E. J. Schwartz, K. R. H. Biggs, C. Bailes, K. Ferolito, N. K. Vaidya (2016). HIV Dynamics with Immune Responses: Perspectives from Mathematical Modeling. Current Clinical Microbiology Reports 3, 216–224.
+- N. K. Vaidya, R. M. Ribeiro, A. S. Perelson, A. Kumar (2016). Modeling the Effects of Morphine on Simian Immunodeficiency Virus Dynamics. PLoS Computational Biology 12, e1005127.
+- S. M. A. Rahman, N. K. Vaidya, X. Zou (2016). Impact of Early Treatment Programs on HIV Epidemics: An Immunity-based Mathematical Model. Mathematical Biosciences 280, 38–49.
+- A. Mallela, S. Lenhart, N. K. Vaidya (2016). HIV-TB Co-infection Treatment: Modeling and Optimal Control Theory Perspectives. Journal of Computational and Applied Mathematics 307, 143–164.
+- A. Shah, N. K. Vaidya, H. Bhat, A. Kumar (2016). HIV-1 gp120 Induces Type-1 Programmed Cell Death through ER Stress Employing IRE1-alpha, JNK and AP-1 Pathway. Scientific Reports 6, 18929.
+- A. R. Nookala, J. Li, A. Ande, L. Wang, N. K. Vaidya, W. Li, S. Kumar, A. Kumar (2016). Effect of Methamphetamine on Spectral Binding, Ligand Docking and Metabolism of Anti-HIV Drugs with CYP3A4. PLoS ONE 11, e0146529.
+- J. M. Mutua, F. Wang, N. K. Vaidya (2015). Modeling Malaria and Typhoid Fever Co-infection Dynamics. Mathematical Biosciences 264, 128–144.
+- N. K. Vaidya, L. M. Wahl (2015). Avian Influenza Dynamics under Periodic Environmental Conditions. SIAM Journal on Applied Mathematics 75, 443–467.
+- N. K. Vaidya, M. Morgan, T. Jones, L. Miller, S. Lapin, E. J. Schwartz (2015). Modelling the Epidemic Spread of an H1N1 Influenza Outbreak in a Rural University Town. Epidemiology and Infection 143, 1610–1620.
+- L. Cao, M. P. Walker, N. K. Vaidya, M. Fu, S. Kumar, A. Kumar (2015). Cocaine-Mediated Autophagy in Astrocytes Involves Sigma 1 Receptor, PI3K, mTOR, Atg5/7, Beclin-1 and Induces Type II Programed Cell Death. Molecular Neurobiology.
+- S. M. A. Rahman, N. K. Vaidya, X. Zou (2014). Impact of Tenofovir Gel as a PrEP on HIV Infection: A Mathematical Model. Journal of Theoretical Biology 347, 151–159.
+- S. Akbari, N. K. Vaidya, L. M. Wahl (2012). The Time Distribution of Sulfadoxine-Pyrimethamine Protection from Malaria. Bulletin of Mathematical Biology 74, 2733–2751.
+- N. M. Archin, N. K. Vaidya, J. D. Kuruc, A. Lees, A. Weigand, M. Kearney, M. S. Cohen, J. M. Coffin, R. J. Bosch, C. L. Gay, J. J. Eron, D. M. Margolis, A. S. Perelson (2012). Immediate Antiviral Therapy Appears to Restrict Resting CD4+ Cell HIV-1 Infection without Accelerating the Decay of Latent Infection. Proceedings of the National Academy of Sciences 109, 9523–9528.
+- N. K. Vaidya, F. Wang, X. Zou (2012). Avian Influenza Dynamics in Wild Birds with Bird Mobility and Spatial Heterogeneous Environment. Discrete and Continuous Dynamical Systems B 17, 2829–2848.
+- N. K. Vaidya, F. Wang, X. Zou, L. Wahl (2012). Transmission Dynamics of the Recently-identified BYD Virus Causing Duck Egg-drop Syndrome. PLoS ONE 7, e35161.
+- N. K. Vaidya, J. Wu (2011). HIV Epidemic in Far-Western Nepal: Effect of Seasonal Labor Migration to India. BMC Public Health 11, 310.
+- B. P. Konrad, N. K. Vaidya, R. J. Smith? (2011). Modelling Mutation to a Cytotoxic T-lymphocyte HIV Vaccine. Mathematical Population Studies 18, 122–149.
+- N. K. Vaidya, L. Rong, V. Marconi, D. R. Kuritzkes, S. G. Deeks, A. S. Perelson (2010). Treatment-mediated Alterations in HIV Fitness Preserve CD4+ T Cell Counts but Have Minimal Effects on Viral Load. PLoS Computational Biology 6, e1001012.
+- N. K. Vaidya, R. M. Ribeiro, C. J. Miller, A. S. Perelson (2010). Viral Dynamics during Primary SIV Infection: Effect of Time-dependent Virus Infectiousness. Journal of Virology 84, 4302–4310.
+- N. K. Vaidya, H. Huang, S. Takagi (2010). Coarse-Grained Molecular Dynamics Simulation of Interaction between Hemagglutinin Fusion Peptides and Lipid Bilayer Membranes. Advances in Applied Mathematics and Mechanics 2, 430–450.
+- N. K. Vaidya, H. Huang (2010). Influenza Viral Membrane Deformation due to Refolding of HA-protein: Two-dimensional Model and Analysis. Advances in Applied Mathematics and Mechanics 2, 160–182.
+- N. K. Vaidya, J. Wu (2008). Modeling Spruce Budworm Population Revisited: Impact of Physiological Structure on Outbreak Control. Bulletin of Mathematical Biology 70, 769–784.
+- E. F. Long, N. K. Vaidya, M. L. Brandeau (2008). Controlling Co-epidemics: Analysis of HIV and Tuberculosis Infection Dynamics. Operations Research 56, 1366–1381.
+- N. K. Vaidya, H. Huang, S. Takagi (2007). Correct Equilibrium Shape Equation of Axisymmetric Vesicles. Integral Methods in Science and Engineering, Birkhäuser, 267–276.
+- N. K. Vaidya, H. Huang, S. Takagi (2007). Modeling HA-protein Mediated Interaction between an Influenza Virus and a Healthy Cell: Pre-fusion Membrane Deformation. Mathematical Medicine and Biology 24, 251–270.
+- N. K. Vaidya, H. Huang, D. Liang (2006). Grown-in Defects of InSb Crystals: Models and Computation. Communications in Computational Physics 1, 513–529.
+
+## Courses taught
+
+- MATH 150 Calculus I, Spring 2022, Spring 2021
+- MATH 151 Calculus II, Spring 2020
+- MATH 254 Introduction to Linear Algebra, Spring 2020, Spring 2019, Fall 2018
+- MATH 336 Introduction to Mathematical Modeling, Fall 2021
+- MATH 524 Linear Algebra, Fall 2022, Fall 2018, Fall 2017
+- MATH 596 Mathematical Biology and Biomedicine, Spring 2019, Spring 2018. I designed this course.
+- MATH 636 Mathematical Modeling (graduate), Fall 2020, Fall 2019
+- MATH 216 Calculus for Biological Sciences, University of Missouri–Kansas City, 2016–2017. I designed this course around research.
+- MATH 469 Mathematical Modeling, University of Missouri–Kansas City, Spring 2017
+- MATH 5532, 5542 Advanced Numerical Analysis I and II (graduate), University of Missouri–Kansas City, 2013–2016
+- MATH 5521 Differential Equations (graduate), University of Missouri–Kansas City, Spring 2013
+- MATH 300, STAT 235 Linear Algebra; Elementary Statistics, University of Missouri–Kansas City, 2014–2016
+- MATH 210, 220 Calculus I and II, University of Missouri–Kansas City, 2013–2016
+- Mathematical Biology, Western University, Canada, Fall 2011
+- Mathematical Analysis, Linear Algebra, Statistics, Tribhuvan University, Nepal, 1998–2002
+
+## SDSU Disease Modeling Lab (DiMoLab)
+
+Lab website: https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/dimolab/index.html
+
+### Current members (19)
+
+- Olympe Genty, Researcher, Faculty researcher. How climate shapes where and when dengue strikes
+- Audrey Oliver, PhD student, PhD, SDSU and UC Irvine Joint Doctoral Program. Math and machine learning models of dengue and HIV
+- Laura Hu, PhD student, PhD, SDSU and UC Irvine Joint Doctoral Program. Math and machine learning models of how influenza spreads
+- Ananta Upreti, PhD student, PhD, Tribhuvan University. Dengue in Nepal
+- Anup Tuladhar, PhD student, PhD, Tribhuvan University. SARS‑CoV‑2 and HIV together in one person
+- Ganga D.C., PhD student, PhD, Tribhuvan University. Lumpy disease in animals
+- Nilam Kharel, PhD student, PhD, Tribhuvan University. Dengue in eastern Nepal
+- Yagya Raj Panta, PhD student, PhD, Tribhuvan University. How climate shapes dengue
+- Anusha Karve, Master’s student, MS Computational Science (Data Science emphasis), SDSU. Random swings in climate, mosquitoes and dengue
+- Sebastian Griego, Master’s student, MS Applied Mathematics, SDSU. Math and machine learning to predict hidden HIV infected cells during treatment
+- Diksha Majumdar, Master’s student, MS Computational Science, SDSU. Risk of hepatitis B infection
+- Richard Duckworth, Master’s student, MS Applied Mathematics, SDSU. Lipid deposition
+- Ruchir Kodihalli, Master’s student, MS Applied Mathematics, SDSU. HIV infection in the brain
+- Munazza Nagori, Undergraduate, BS Computer Engineering, SDSU. Dengue inside the body
+- Melanie Contreras, Undergraduate, BS Statistics (Data Science), SDSU. Dengue inside the body
+- Chuong Nguyen, Undergraduate, BS Applied Mathematics, SDSU. How climate shapes dengue in Vietnam
+- Brian Hoang, Undergraduate, BS Statistics, SDSU. Hidden HIV infection under treatment
+- Noel Mathew, Undergraduate, BS Mathematics, SDSU. Hidden HIV infection under treatment
+- Andy Tran, Undergraduate, BS Electrical Engineering, SDSU. An agent based model of flu
+
+### Alumni (41)
+
+- Habon Ahmed, BS Applied Mathematics, SDSU
+- Kaylor Fung, BS Applied Mathematics, SDSU
+- Aichu Tan, MS Big Data Analytics, SDSU Global Campus
+- Peter Lenz, MS Applied Mathematics, SDSU
+- Alyssa Wilhelm, MS Applied Mathematics, SDSU
+- Timmy Liang, MS Applied Mathematics, SDSU
+- Jesse Gomez, BS Applied Mathematics, SDSU
+- Kayla Andrus, BS Applied Mathematics, SDSU
+- Ramesh Gautam, PhD Mathematics, Tribhuvan University. Now Faculty, Tribhuvan University
+- Anjana Pokharel, PhD Mathematics, Tribhuvan University. Now Faculty, Tribhuvan University
+- Khagendra Adhikari, PhD Mathematics, Tribhuvan University. Now Faculty, Tribhuvan University
+- Audrey Oliver, MS Computational Science, SDSU
+- Peter Uhl, PhD Computational Science, SDSU. Now Vertex Pharmaceuticals, Boston
+- Alex Busalacchi, MS Applied Mathematics, SDSU
+- Thomas Rodriguez, MS Applied Mathematics, SDSU
+- Anuradha Agarwal, MS Computational Science, SDSU
+- Samantha Hall, MS Statistics, SDSU
+- Robin Stout, BS Applied Mathematics, SDSU
+- Abbey Rosario, BS Statistics, SDSU
+- Rita Herfi, BS Applied Mathematics, SDSU
+- Zhibin Chang, BS Applied Mathematics, SDSU
+- Saipulagam, BS Applied Mathematics, SDSU
+- Angelica Bloomquist, MS Applied Mathematics, SDSU
+- Colin Barker, PhD, University of Missouri–Kansas City. Now Faculty, Drury University
+- Sophia Vargas, BS Statistics, SDSU
+- Katherine Reddy, BS Mathematics, SDSU
+- Kyle Lee, MS Statistics, SDSU. Now US Food and Drug Administration
+- Michael Peter, MS Mathematics, SDSU
+- Maya Weisman, BS Biology, SDSU. Now PhD, Brown University
+- Jillian Kiefer, BS Applied Mathematics, SDSU
+- Ashley Schwartz, BS Applied Mathematics, SDSU
+- Jones Mutua, PhD, University of Missouri–Kansas City. Now Assistant Professor, Missouri Western State University
+- Aileen Nguyen, MS Mathematics, SDSU
+- Pavan Chalumuri, MS Computer Science, SDSU
+- Summer research group, Summer research
+- Peter Uhl, MS Applied Mathematics, University of Missouri–Kansas City
+- LeAnna Cates, BS Biology, University of Missouri–Kansas City. Now Harvard School of Public Health
+- Alyssa Wilhelm, BS Applied Mathematics, SDSU
+- Timmy Liang, BS Applied Mathematics, SDSU
+- Angelica Bloomquist, BS Applied Mathematics, SDSU
+- Audrey Oliver, BS Biology, SDSU
+

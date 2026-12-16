@@ -1,0 +1,35 @@
+# Dr. Naveen K. Vaidya
+
+> Professor of Mathematics and Statistics at San Diego State University, and director of the SDSU Disease Modeling Lab (DiMoLab). The mathematics of stopping epidemics.
+
+In his words: I’m Dr. Naveen K. Vaidya. I build mathematical models of how infections spread inside the body and through communities, and I use them to guide treatment and public health decisions.
+
+65 refereed papers since 2006, and 8 more submitted or in revision. Research areas include HIV, COVID-19, Dengue, Malaria, using differential equations and dynamical systems, optimal control, biostatistics, AI and machine learning.
+
+## Methods and terms he introduced
+
+- [MINN, Math-model Informed Neural Network](https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/llms-full.txt): A method that estimates the basic reproduction number (R0) of an infectious disease by combining machine learning with a mechanistic disease model. A neural network represents the linearized infection subsystem, so R0 can be computed without solving the full model. It was tested on models that are uniform or vary in space, time or both, with direct, environmental and vector-borne transmission, and matched established analytical and numerical results. First published in https://doi.org/10.1016/j.cam.2026.118135
+
+## Personal site
+
+- [Home](https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/index.html): who he is and his latest work
+- [About](https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/about.html): biography, expertise, positions, education, honors, mentoring and service
+- [Teaching](https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/teaching.html): courses, students he has advised and how he teaches
+- [News](https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/news.html): talks, visits, honors and press
+- [Contact](https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/contact.html): email, office and how to reach him
+
+## SDSU Disease Modeling Lab (DiMoLab)
+
+- [Lab](https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/dimolab/index.html): what the lab does and who it works with
+- [Research](https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/dimolab/research.html): research areas, funding and the papers chart
+- [Publications](https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/dimolab/publications.html): every paper with DOI links, searchable, plus papers submitted
+- [People](https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/dimolab/people.html): current members and alumni
+- [News](https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/dimolab/news.html): awards, milestones, new papers and visitors
+- [Join the lab](https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/dimolab/join.html): how students can apply
+
+## Optional
+
+- [Everything in one plain text file](https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/llms-full.txt): profile, terms, every paper with DOI, the lab and its people
+- [Google Scholar](https://scholar.google.com/citations?user=w7mMcLoAAAAJ&hl=en)
+- [ORCID](https://orcid.org/0000-0003-3502-2464)
+- [CV](https://nvaidya.sdsu.edu/cv.pdf)
