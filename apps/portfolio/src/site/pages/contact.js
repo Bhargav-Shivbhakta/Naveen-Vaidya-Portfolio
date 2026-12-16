@@ -1,5 +1,6 @@
 // Contact: details, profile tiles, visiting campus, and the message form.
 import '../../styles/contact.css';
+import { arrange } from '../blocks.js';
 import { boot, esc, url, isExternal, shown } from '../common.js';
 
 // store.js belongs to the admin agent. Load it only if it exists so this page builds either way.
@@ -70,14 +71,20 @@ function render(c) {
   const topics = (pg.topics || []).map((t) => `<label class="topic"><input type="radio" name="topic" value="${esc(t.id)}" aria-describedby="err-topic"><span class="rd" aria-hidden="true"></span><span><span class="tl">${esc(t.label)}</span><span class="ts">${esc(t.hint)}</span></span></label>`).join('');
   const extras = Object.entries(EXTRA).map(([k, g]) => `<div class="extra fade" data-topic="${k}" hidden>${g.title ? `<div class="ex-h">${esc(g.title)}</div>` : ''}<div class="fgrid">${g.fields.map((f) => field(f, 'x')).join('')}</div></div>`).join('');
 
+  // The left column follows the editor's order and Hide switches. Blocks go below the form.
+  const leftSecs = {
+    details: `<dl class="c-dl">${dl}</dl>`,
+    online: tiles ? `<h2 class="c-h">${esc(pg.onlineHeading)}</h2><div class="tiles">${tiles}</div>` : '',
+    visiting: pg.visiting ? `<h2 class="c-h">${esc(pg.visitingHeading)}</h2><p class="c-visit">${esc(pg.visiting)}</p>${ct.mapUrl ? `<a class="text-link dir" href="${esc(url(ct.mapUrl))}" target="_blank" rel="noopener">${esc(pg.directionsLabel || 'Get directions')}<span class="sr-only"> (opens in a new tab)</span></a>` : ''}` : '',
+    university: `<div class="c-logo"><img src="${esc(url(p.logo))}" alt="${esc(p.university)}" width="176" height="44"><span>${esc(p.department)}<br>${esc(p.college)}</span></div>`,
+  };
+  const left = arrange({ ...pg, blocks: [] }, leftSecs, { sec: 'blk-sec', h2: 'section-title' }).html;
+  const below = arrange({ ...pg, sectionOrder: (pg.sectionOrder || []).filter((id) => !(id in leftSecs)) }, {}, { sec: 'blk-sec', h2: 'section-title' }).html;
   return `<div class="wrap contact-grid">
 <div class="c-head"><h1 class="page-title">${esc(pg.title)}</h1>
 <p class="c-intro">${esc(pg.intro)}</p></div>
 <div class="c-details">
-<dl class="c-dl">${dl}</dl>
-${tiles ? `<h2 class="c-h">${esc(pg.onlineHeading)}</h2><div class="tiles">${tiles}</div>` : ''}
-${pg.visiting ? `<h2 class="c-h">${esc(pg.visitingHeading)}</h2><p class="c-visit">${esc(pg.visiting)}</p>${ct.mapUrl ? `<a class="text-link dir" href="${esc(url(ct.mapUrl))}" target="_blank" rel="noopener">${esc(pg.directionsLabel || 'Get directions')}<span class="sr-only"> (opens in a new tab)</span></a>` : ''}` : ''}
-<div class="c-logo"><img src="${esc(url(p.logo))}" alt="${esc(p.university)}" width="176" height="44"><span>${esc(p.department)}<br>${esc(p.college)}</span></div>
+${left}
 </div>
 <div class="c-form-card">
 <div class="sent fade" role="status" tabindex="-1" hidden><div class="tick" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 L10 17 L19 7"></path></svg></div>
@@ -103,7 +110,7 @@ ${extras}
 <div class="f-foot"><span class="m">${REQ} Required</span><button type="submit" class="btn btn-primary send">Send message</button></div>
 </form>
 </div>
-</div>`;
+</div>${below ? `<div class="wrap c-blocks">${below}</div>` : ''}`;
 }
 
 async function deliver(msg) {

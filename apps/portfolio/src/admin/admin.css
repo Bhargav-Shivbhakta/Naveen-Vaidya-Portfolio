@@ -438,7 +438,8 @@ dl.meta-list dd { margin: 0; color: var(--a-muted); overflow-wrap: anywhere; }
   .a-lede { font-size: 16px; line-height: 24px; }
   .a-head { margin-bottom: 20px; }
   .a-head-actions, .a-head-actions .btn { width: 100%; }
-  .a-head-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .a-head-actions .btn { white-space: normal; padding-inline: 12px; text-align: center; }
+  .a-head-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
   .a-grid-2, .three, .fonts-grid, .lay-grid { grid-template-columns: minmax(0, 1fr); }
   .quick { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 28px; }
   .quick a { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; padding: 14px 16px; }
@@ -485,3 +486,23 @@ dl.meta-list dd { margin: 0; color: var(--a-muted); overflow-wrap: anywhere; }
   .presets { grid-template-columns: minmax(0, 1fr); }
   .thumbs { gap: 6px; }
 }
+
+/* Blocks: the Add a block button, the kinds to pick from, and Remove */
+.pe-add { padding: 16px; border-top: 1px solid var(--a-rule); }
+.pe-add-btn { width: 100%; }
+.blk-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.blk-kind { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; text-align: left; background: var(--a-card); border: 1px solid var(--a-line); border-radius: 8px; cursor: pointer; font: inherit; color: var(--a-ink); }
+.blk-kind:hover { border-color: var(--a-red); }
+.blk-kind:focus-visible { outline: 3px solid var(--a-red); outline-offset: 2px; }
+.blk-kind .n { font-weight: 600; font-size: 17px; }
+.blk-kind .s { font-size: 15px; line-height: 22px; color: var(--a-muted); }
+.pe-rm { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--a-rule); }
+
+/* Pages screen */
+.pg-grid { align-items: start; }
+.pg-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--a-rule); }
+.pg-row:first-child { border-top: 0; }
+.pg-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pg-name { font-weight: 600; font-size: 17px; color: var(--a-ink); }
+.pg-acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 700px) { .pg-row { flex-direction: column; align-items: flex-start; } }

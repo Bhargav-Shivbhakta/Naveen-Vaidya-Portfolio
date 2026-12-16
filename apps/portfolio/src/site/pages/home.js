@@ -1,5 +1,6 @@
 // Home: four layouts (data-layout 1, G, 5, 6) from one set of content.
 import '../../styles/home.css';
+import { arrange } from '../blocks.js';
 import { boot, esc, escLines, url, linkAttrs, isPinned, lists, shown, photoStyle } from '../common.js';
 
 function statsHtml(c) {
@@ -38,6 +39,8 @@ function render(c) {
   const dimoLine = esc(h.dimoLine || '').replace(esc(h.dimoLinkText || '\u0000'), `<a href="${esc(url(h.dimoHref))}">${esc(h.dimoLinkText)}</a>`);
   const buttons = (h.buttons || []).filter((b) => b.label && b.href).map((b) => `<a class="btn ${b.primary ? 'btn-primary' : 'btn-outline'}"${linkAttrs(b.href)}>${esc(b.label)}</a>`).join('');
   const portrait = p.portrait || {};
+  // Blocks added in the editor sit below the first screen, in the editor's order.
+  const blocks = arrange(h, {}, { sec: 'blk-sec', h2: 'section-title' }).html;
 
   return `<div class="home-grid wrap">
 ${show('photo') ? `<figure class="h-photo" ${ord('photo')}><img src="${esc(url(portrait.src))}" alt="${esc(portrait.alt)}" style="${photoStyle(portrait, '50% 12%')}" width="600" height="800" fetchpriority="high"></figure>` : ''}
@@ -54,7 +57,7 @@ ${show('research') && h.research ? `<div class="g-cell g-research" ${ord('resear
 ${show('work') && w.title ? `<div class="g-cell g-work" ${ord('work')}><h2 class="g-label">${esc(h.workLabel || 'Selected work')}</h2><a class="g-big g-work-title"${linkAttrs(w.href)}>${esc(w.title)}</a><p class="g-small"><em>${esc(w.venue)}</em>, ${esc(w.year)}. <a class="g-all" href="${esc(url('dimolab/publications.html'))}">${esc(h.allPapersLabel || 'All papers')}</a></p></div>` : ''}
 ${show('latest') && latestSorted.length ? `<div class="g-cell g-latest" ${ord('latest')}><h2 class="g-label">${esc(h.latestLabel || 'Latest')}</h2>${latestSorted.map((x) => x.href ? `<a class="g-news"${linkAttrs(x.href)}>${escLines(x.text)}</a>` : `<p class="g-news">${escLines(x.text)}</p>`).join('')}</div>` : ''}
 </div>
-</div>`;
+</div>${blocks ? `<div class="wrap h-blocks">${blocks}</div>` : ''}`;
 }
 
 boot({ active: 'Home' }).then((c) => {

@@ -469,3 +469,5 @@ html[data-reduce-motion="true"] .lab-page *, html[data-reduce-motion="true"] .la
 .face .ini, .mcard .ini { color: var(--ink); }
 .face .tip { white-space: nowrap; }
 @media (max-width: 760px), (hover: none) { .face .tip { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); opacity: 1; padding: 0; } .face .tip::after { display: none; } }
+.pb-sub-note { margin: -6px 0 14px; font-size: 16px; color: var(--soft); }
+.years a.wide { grid-column: span 2; }

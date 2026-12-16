@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "settings": {
     "layout": "1",
     "theme": "sdsu-classic",
@@ -132,7 +132,8 @@
           "hint": "Anything else",
           "about": "your question"
         }
-      ]
+      ],
+      "blocks": []
     }
   },
   "links": {
@@ -232,7 +233,8 @@
         "label": "NSF grants",
         "auto": true
       }
-    ]
+    ],
+    "blocks": []
   },
   "about": {
     "heading": "About",
@@ -450,7 +452,8 @@
       }
     },
     "communityHeading": "Community",
-    "community": "I try to give back to the Nepali community. After the 2015 Nepal earthquake I helped raise about $10,000 for relief. From 2017 to 2019 I was president of the Association of Nepalese Mathematicians in America, and I still serve as an advisor. During COVID-19 I volunteered with San Diego County."
+    "community": "I try to give back to the Nepali community. After the 2015 Nepal earthquake I helped raise about $10,000 for relief. From 2017 to 2019 I was president of the Association of Nepalese Mathematicians in America, and I still serve as an advisor. During COVID-19 I volunteered with San Diego County.",
+    "blocks": []
   },
   "teaching": {
     "title": "Teaching and mentoring",
@@ -950,7 +953,8 @@
       "lede": "{total} in research grants since {since}, including {featuredWord} National Science Foundation awards.",
       "linkLabel": "All grants on the DiMoLab site",
       "href": "dimolab/research.html#s-funding"
-    }
+    },
+    "blocks": []
   },
   "grants": [
     {
@@ -1208,7 +1212,8 @@
         "venue": "Chang Gung Memorial Hospital, Taiwan",
         "title": "Mathematical models for COVID-19 from within-host infection to between-host transmission"
       }
-    ]
+    ],
+    "blocks": []
   },
   "publications": [
     {
@@ -2096,7 +2101,8 @@
             "href": "mailto:nvaidya@sdsu.edu"
           }
         ]
-      }
+      },
+      "blocks": []
     },
     "research": {
       "sectionOrder": [
@@ -2150,10 +2156,11 @@
             "label": "papers since {first}"
           },
           {
-            "id": "diseases",
-            "auto": false,
-            "value": "9",
-            "label": "diseases modeled"
+            "id": "submitted",
+            "auto": true,
+            "value": "",
+            "label": "papers submitted",
+            "labelOne": "paper submitted"
           },
           {
             "id": "grants",
@@ -2321,7 +2328,8 @@
             "primary": false
           }
         ]
-      }
+      },
+      "blocks": []
     },
     "publications": {
       "title": "Publications",
@@ -2503,7 +2511,11 @@
           "black band"
         ]
       },
-      "boldName": "N. K. Vaidya"
+      "boldName": "N. K. Vaidya",
+      "submittedHeading": "Submitted or in revision",
+      "submittedNote": "Not yet published. Each one moves to its year once it is out.",
+      "submittedJump": "Submitted",
+      "submittedCount": ", plus {n} submitted"
     },
     "people": {
       "sectionOrder": [
@@ -3754,7 +3766,8 @@
           "now": "",
           "featured": false
         }
-      ]
+      ],
+      "blocks": []
     },
     "news": {
       "sectionOrder": [
@@ -4016,7 +4029,8 @@
           "featured": false,
           "pinned": false
         }
-      ]
+      ],
+      "blocks": []
     },
     "join": {
       "title": "Join the lab",
@@ -4196,5 +4210,56 @@
         "daysBetween": 30
       }
     }
-  }
+  },
+  "pages": [],
+  "submitted": [
+    {
+      "authors": "A. Oliver, S. S. P. Shen, N. K. Vaidya",
+      "title": "A Machine-Learning Framework for Modeling High-Resolution Dengue Reproduction Numbers from Sparse Surveillance",
+      "status": "Submitted",
+      "theme": "vector"
+    },
+    {
+      "authors": "G. Gan, N. K. Vaidya",
+      "title": "Alternating Optimization (AO) Framework for Training Math-model Informed Neural Network (MINN) of Infectious Diseases",
+      "status": "Submitted",
+      "theme": "more"
+    },
+    {
+      "authors": "Y. R. Pant, N. Kharel, A. Pokharel, R. Gautam, K. N. Uprety, K. Adhikari, N. K. Vaidya",
+      "title": "Modeling the Temperature and Rainfall in Combo Driving Dengue Transmission: Insight from Kathmandu Valley Outbreaks",
+      "status": "Submitted",
+      "theme": "vector"
+    },
+    {
+      "authors": "O. Genty, N. K. Vaidya",
+      "title": "Modeling Climate-Driven Risk of Mosquito-Borne Disease Infections: District-Level Assessment of Dengue Fever in Nepal",
+      "status": "Submitted",
+      "theme": "vector"
+    },
+    {
+      "authors": "K. Adhikari, S.-J. Tsai, N. K. Vaidya, C.-C. Chen, F.-B. Wang",
+      "title": "A Stage-Structured Mathematical Model for Seasonal Rice Black Bug Population Dynamics: Insights from Outbreaks in Taiwan",
+      "status": "Submitted",
+      "theme": "more"
+    },
+    {
+      "authors": "A. Upreti, G. R. DC, A. Tuladhar, J. Jnawali, K. N. Uprety, N. K. Vaidya",
+      "title": "Modeling Waste-Driven Dengue Transmission Dynamics: Insights from the Kathmandu Valley",
+      "status": "Submitted",
+      "theme": "vector"
+    },
+    {
+      "authors": "P. M. Uhl, C. Silveira, D. Conrad, K. Whiteson, D. Wodarz, F. Rohwer, N. K. Vaidya",
+      "title": "Oxygen-dependent spatiotemporal dynamics of aerobic and anaerobic communities in cystic fibrosis: Implication to antibiotic treatment",
+      "status": "Submitted",
+      "theme": "more"
+    },
+    {
+      "authors": "M. I. Rojas, M. Little, S. S. Giles, R. Baron, A. Bloomquist, A. Sanchez-Quinto, A. V. Cantu, A. van der Geer, A. G. Cobian-Guemes, G. Burkeen, I. Livingston, J. Aquino, R. John, J. Baer, T. R. T. Dagenais, B. A. Bailey, N. K. Vaidya, F. L. Rohwer",
+      "title": "Presence of SARS-CoV-2 on surfaces of the urban environment and risk of fomite transmission amidst the COVID-19 pandemic",
+      "status": "Submitted",
+      "theme": "covid"
+    }
+  ]
 }

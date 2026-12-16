@@ -38,6 +38,8 @@ const keys = studentKeys(c);
 const all = papers(c).map((p, i) => ({ ...p, id: p.id || 'p' + i, au: authorTokens(p.authors, keys) }));
 const first = all.length ? Math.min(...all.map((p) => p.year || 9999)) : '';
 const state = { filter: 'all', q: '', sort: null, list: all };
+// Papers that are submitted or in revision: their own group, searched and filtered like the rest.
+const subs = (c.submitted || []).filter((p) => txt(p.title)).map((p, i) => ({ ...p, id: 'sub' + i, year: 0, venue: '', au: authorTokens(p.authors, keys) }));
 const h = location.hash.slice(1);
 if (areas[h]) state.filter = h;
 // publications.html?q=dengue opens with that search, as used by the Research areas list.
@@ -73,12 +75,19 @@ function draw() {
   else rows.sort((a, b) => b.p.year - a.p.year);
   state.list = rows.map((x) => x.p);
   document.getElementById('pb-sort').textContent = (L.sortLabels || {})[mode] || mode;
-  document.getElementById('pb-count').textContent = rows.length === all.length ? `Showing all ${all.length} papers` : `Showing ${rows.length} of ${all.length} papers`;
+  const subRows = search(subs.filter((p) => state.filter === 'all' || p.theme === state.filter), state.q, L.synonyms, names).rows;
+  const plus = subRows.length ? fill(L.submittedCount || ', plus {n} submitted', { n: subRows.length }) : '';
+  document.getElementById('pb-count').textContent = (rows.length === all.length ? `Showing all ${all.length} papers` : `Showing ${rows.length} of ${all.length} papers`) + plus;
   const ex = r.extra.slice(0, 4);
   document.getElementById('pb-also').textContent = r.searching && rows.length ? (ex.length ? 'Also searched ' + ex.join(', ') : '') + (r.fuzzy ? (ex.length ? ', and close spellings' : 'Including close spellings') : '') : '';
   const byYear = mode !== 'best';
   let prev = null; let html = '';
-  if (!rows.length) {
+  const subHtml = subRows.length ? `<h2 class="pb-year pb-sub" id="y-submitted">${esc(L.submittedHeading || 'Submitted')}</h2>${txt(L.submittedNote) ? `<p class="pb-sub-note">${esc(L.submittedNote)}</p>` : ''}<ol class="pb-list">${subRows.map(({ p, hits }) => {
+    const a = areas[p.theme];
+    return `<li class="paper"><span class="dot" style="background:${esc(a?.color || '#B9B4A8')}" aria-hidden="true"></span><div>
+<h3>${mark(p.title, hits)}</h3><div class="au">${authorsHtml(p.au)}</div><div class="ve">${esc(p.status || 'Submitted')}${a && p.theme !== 'more' ? `<span class="ar">${esc(a.name)}</span>` : ''}</div></div></li>`;
+  }).join('')}</ol>` : '';
+  if (!rows.length && !subRows.length) {
     html = `<div class="card pb-none"><p style="margin:0 0 14px">${esc(fill(L.noneText, { q: state.q.trim() }))}</p><button type="button" class="lbtn lbtn-o" id="pb-clear">${esc(L.showAllLabel)}</button></div>`;
   } else {
     html = '<ol class="pb-list">' + rows.map(({ p, hits }) => {
@@ -92,10 +101,14 @@ function draw() {
     }).join('') + '</ol>';
     html = html.replace(/^<ol class="pb-list"><\/ol>/, '');
   }
+  // Submitted papers come first when newest are first, and last when oldest are first.
+  if (rows.length || subRows.length) html = mode === 'old' ? html + subHtml : subHtml + html;
   out.innerHTML = html;
   const ys = [...new Set(state.list.map((p) => p.year))];
-  document.getElementById('pb-rail').hidden = !byYear || !ys.length;
-  yearsBox.innerHTML = ys.map((y) => `<a href="#y-${y}">${y}</a>`).join('');
+  const jump = ys.map((y) => `<a href="#y-${y}">${y}</a>`);
+  if (subRows.length) jump[mode === 'old' ? 'push' : 'unshift'](`<a class="wide" href="#y-submitted">${esc(L.submittedJump || 'Submitted')}</a>`);
+  document.getElementById('pb-rail').hidden = !byYear || !jump.length;
+  yearsBox.innerHTML = jump.join('');
   spy();
 }
 

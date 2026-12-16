@@ -1,10 +1,11 @@
 // Which content paths make up each section of each page.
 // Any key of a page's own objects that no section lists is shown under "More on this page", so nothing is missed.
 import { getPath } from './ui.js';
+import { BLOCK_KINDS } from '../lib/blocks-def.js';
 
 export const PAGES = {
   home: {
-    name: 'Home', file: 'index.html', orderPath: 'home.sectionOrder', hiddenPath: 'home.hidden', roots: ['home'],
+    name: 'Home', file: 'index.html', blocksPath: 'home.blocks', orderPath: 'home.sectionOrder', hiddenPath: 'home.hidden', roots: ['home'],
     sections: [
       { id: 'photo', name: 'Portrait', sub: 'Photo and description', paths: ['person.portrait'], help: 'Your main portrait on Home.' },
       { id: 'name', name: 'Name and title', sub: 'Name, title, tagline', paths: ['person.name', 'person.nameLines', 'person.titleLine1', 'person.titleLine2', 'person.tagline'] },
@@ -17,35 +18,35 @@ export const PAGES = {
     ],
   },
   about: {
-    name: 'About', file: 'about.html', orderPath: 'about.sectionOrder', hiddenPath: 'about.hidden', roots: ['about'],
+    name: 'About', file: 'about.html', blocksPath: 'about.blocks', orderPath: 'about.sectionOrder', hiddenPath: 'about.hidden', roots: ['about'],
     sections: [
-      { id: 'intro', name: 'Introduction', sub: 'Heading, opening and paragraphs', paths: ['about.heading', 'about.lead', 'about.paragraphs', 'about.button'] },
-      { id: 'photo', name: 'Photo', sub: 'Photo beside the introduction', paths: ['about.photo'] },
+      { id: 'intro', name: 'Introduction', sub: 'Heading, opening and paragraphs', paths: ['about.heading', 'about.lead', 'about.paragraphs', 'about.button'], fixed: true },
+      { id: 'photo', name: 'Photo', sub: 'Photo beside the introduction', paths: ['about.photo'], hideOnly: true },
       { id: 'expertise', name: 'Areas of expertise', sub: 'Diseases, fields and methods', paths: ['about.expertiseHeading', 'about.expertise'] },
       { id: 'career', name: 'Positions and education', sub: 'Jobs and degrees', paths: ['about.careerHeading', 'about.positions', 'about.education'] },
       { id: 'recognition', name: 'Recognition', sub: 'Honors and awards', paths: ['about.recognitionHeading', 'about.honors'] },
-      { id: 'mentoring', name: 'Mentoring', sub: 'Students you advised', paths: ['about.mentoring', 'about.mentoringLink'] },
-      { id: 'service', name: 'Service', sub: 'Editorial and other roles', paths: ['about.service'] },
+      { id: 'mentoring', name: 'Mentoring', sub: 'Students you advised', paths: ['about.mentoring', 'about.mentoringLink'], hideOnly: true },
+      { id: 'service', name: 'Service', sub: 'Editorial and other roles', paths: ['about.service'], hideOnly: true },
       { id: 'outside', name: 'Outside work', sub: 'Singing and the music video', paths: ['about.outsideHeading', 'about.outside'] },
-      { id: 'community', name: 'Community', sub: 'Giving back', paths: ['about.communityHeading', 'about.community'] },
-      { id: 'rail', name: 'Side menu', sub: 'Links down the side of the page', paths: ['about.rail'] },
+      { id: 'community', name: 'Community', sub: 'Giving back', paths: ['about.communityHeading', 'about.community'], hideOnly: true },
+      { id: 'rail', name: 'Side menu', sub: 'Links down the side of the page', paths: ['about.rail'], fixed: true },
     ],
   },
   teaching: {
-    name: 'Teaching', file: 'teaching.html', orderPath: 'teaching.sectionOrder', hiddenPath: 'teaching.hidden', roots: ['teaching'],
+    name: 'Teaching', file: 'teaching.html', blocksPath: 'teaching.blocks', orderPath: 'teaching.sectionOrder', hiddenPath: 'teaching.hidden', roots: ['teaching'],
     sections: [
-      { id: 'intro', name: 'Introduction', sub: 'Title and opening', paths: ['teaching.title', 'teaching.intro'] },
+      { id: 'intro', name: 'Introduction', sub: 'Title and opening', paths: ['teaching.title', 'teaching.intro'], fixed: true },
       { id: 'numbers', name: 'Teaching in numbers', sub: 'Six figures', paths: ['teaching.numbersLabel', 'teaching.defaultNumber', 'teaching.numbers', 'teaching.notes'] },
-      { id: 'students', name: 'Students', sub: 'PhD, master’s, undergraduate and awards', paths: ['teaching.panels'] },
-      { id: 'courses', name: 'Courses', sub: 'Classes you taught', paths: ['teaching.courses', 'teaching.coursesNote'] },
+      { id: 'students', name: 'Students', sub: 'PhD, master’s, undergraduate and awards', paths: ['teaching.panels'], fixed: true },
+      { id: 'courses', name: 'Courses', sub: 'Classes you taught', paths: ['teaching.courses', 'teaching.coursesNote'], fixed: true },
       { id: 'how', name: 'How I teach', sub: 'Three cards', paths: ['teaching.howITeach'] },
       { id: 'funding', name: 'Research funding', sub: 'Grants, shared with DiMoLab', paths: ['teaching.funding', 'grants', 'grantsNote'] },
     ],
   },
   news: {
-    name: 'News', file: 'news.html', orderPath: 'news.sectionOrder', hiddenPath: 'news.hidden', roots: ['news'],
+    name: 'News', file: 'news.html', blocksPath: 'news.blocks', orderPath: 'news.sectionOrder', hiddenPath: 'news.hidden', roots: ['news'],
     sections: [
-      { id: 'intro', name: 'Introduction', sub: 'Title and opening', paths: ['news.title', 'news.intro'] },
+      { id: 'intro', name: 'Introduction', sub: 'Title and opening', paths: ['news.title', 'news.intro'], fixed: true },
       { id: 'lead', name: 'Lead story', sub: 'The big story at the top', paths: ['news.lead'] },
       { id: 'highlights', name: 'Highlights', sub: 'Talks, visits and honors with photos', paths: ['news.highlightsHeading', 'news.highlights'] },
       { id: 'press', name: 'In the press', sub: 'Press stories', paths: ['news.pressHeading', 'news.press', 'news.pressLinkLabel'] },
@@ -53,10 +54,10 @@ export const PAGES = {
     ],
   },
   contact: {
-    name: 'Contact page', file: 'contact.html', orderPath: 'contact.page.sectionOrder', hiddenPath: 'contact.page.hidden', roots: ['contact', 'contact.page', 'links'],
+    name: 'Contact page', file: 'contact.html', blocksPath: 'contact.page.blocks', orderPath: 'contact.page.sectionOrder', hiddenPath: 'contact.page.hidden', roots: ['contact', 'contact.page', 'links'],
     sections: [
-      { id: 'intro', name: 'Introduction', sub: 'Title and opening', paths: ['contact.page.title', 'contact.page.intro'] },
-      { id: 'topics', name: 'Message form', sub: 'Topics people can pick', paths: ['contact.page.topics'] },
+      { id: 'intro', name: 'Introduction', sub: 'Title and opening', paths: ['contact.page.title', 'contact.page.intro'], fixed: true },
+      { id: 'topics', name: 'Message form', sub: 'Topics people can pick', paths: ['contact.page.topics'], fixed: true },
       { id: 'details', name: 'Email and phone', sub: 'Shown here and in the footer', paths: ['contact.emails', 'contact.phone', 'contact.phoneHref'] },
       { id: 'online', name: 'Find me online', sub: 'Scholar, LinkedIn and more', paths: ['contact.page.onlineHeading', 'contact.page.tiles', 'links'] },
       { id: 'visiting', name: 'Visiting campus', sub: 'Office, address and map', paths: ['contact.page.visitingHeading', 'contact.page.visiting', 'contact.page.directionsLabel', 'contact.office', 'contact.address', 'contact.mapUrl', 'contact.officeHours'] },
@@ -72,7 +73,7 @@ export const PAGES = {
     ],
   },
   'lab-home': {
-    name: 'Lab', file: 'dimolab/index.html', orderPath: 'lab.home.sectionOrder', hiddenPath: 'lab.home.hidden', roots: ['lab.home'],
+    name: 'Lab', file: 'dimolab/index.html', blocksPath: 'lab.home.blocks', orderPath: 'lab.home.sectionOrder', hiddenPath: 'lab.home.hidden', roots: ['lab.home'],
     sections: [
       { id: 'hero', name: 'Top of the page', sub: 'Title, mission and group photo', paths: ['lab.home.hero'], fixed: true },
       { id: 'what', name: 'What we study', sub: 'Three cards', paths: ['lab.home.what'] },
@@ -84,7 +85,7 @@ export const PAGES = {
     ],
   },
   'lab-research': {
-    name: 'Research', file: 'dimolab/research.html', orderPath: 'lab.research.sectionOrder', hiddenPath: 'lab.research.hidden', roots: ['lab.research'],
+    name: 'Research', file: 'dimolab/research.html', blocksPath: 'lab.research.blocks', orderPath: 'lab.research.sectionOrder', hiddenPath: 'lab.research.hidden', roots: ['lab.research'],
     sections: [
       { id: 'hero', name: 'Top of the page', sub: 'Headline, chart and numbers', paths: ['lab.research.hero'], fixed: true, help: 'The chart and the paper and grant numbers count by themselves from Publications and Grants.' },
       { id: 'areas', name: 'Research areas', sub: 'Every area, grouped, with its papers', paths: ['lab.research.areas'], help: 'Add as many areas as you like. "Words to find its papers" is what the Publications search looks for. The count next to each area updates by itself.' },
@@ -100,10 +101,11 @@ export const PAGES = {
       { id: 'top', name: 'Title and buttons', sub: 'Title, search, labels', paths: ['lab.publications.title', 'lab.publications.lead', 'lab.publications.searchLabel', 'lab.publications.searchPlaceholder', 'lab.publications.bibtexLabel', 'lab.publications.bibtexFile', 'lab.publications.allLabel', 'lab.publications.sortLabels', 'lab.publications.jumpLabel'], help: 'The papers themselves are under Library, Publications.' },
       { id: 'paper', name: 'Each paper', sub: 'Link and button words', paths: ['lab.publications.readLabel', 'lab.publications.scholarLabel', 'lab.publications.pdfLabel', 'lab.publications.copyLabel', 'lab.publications.copiedLabel', 'lab.publications.boldNote', 'lab.publications.studentWord', 'lab.publications.studentNote', 'lab.publications.researchLinkLabel', 'lab.publications.researchLinkHref'] },
       { id: 'search', name: 'Smart search', sub: 'Words that find each other', paths: ['lab.publications.synonyms', 'lab.publications.noneText', 'lab.publications.showAllLabel'], help: 'Each word lists other words to search too. For example covid also finds SARS-CoV-2.' },
+      { id: 'submitted', name: 'Submitted papers', sub: 'Shown first, before the newest year', paths: ['submitted', 'lab.publications.submittedHeading', 'lab.publications.submittedNote', 'lab.publications.submittedJump', 'lab.publications.submittedCount'], help: 'Add a paper here when you submit it. Once it is published, delete it here and add it under Library, Publications. The Research page counts these by itself.' },
     ],
   },
   'lab-people': {
-    name: 'People', file: 'dimolab/people.html', orderPath: 'lab.people.sectionOrder', hiddenPath: 'lab.people.hidden', roots: ['lab.people'],
+    name: 'People', file: 'dimolab/people.html', blocksPath: 'lab.people.blocks', orderPath: 'lab.people.sectionOrder', hiddenPath: 'lab.people.hidden', roots: ['lab.people'],
     sections: [
       { id: 'hero', name: 'Top of the page', sub: 'Title, count and face wall', paths: ['lab.people.hero', 'lab.people.groups'], fixed: true, help: 'The count and faces update by themselves from the people list.' },
       { id: 'list', name: 'Everyone', sub: 'Members and alumni, with dates', paths: ['lab.people.list'], fixed: true, help: 'Add each person once. Give an end date and they move from Current members to All alumni on that day. Switch on Show in Where our alumni went and fill Where they are now to feature them.' },
@@ -116,7 +118,7 @@ export const PAGES = {
     ],
   },
   'lab-news': {
-    name: 'Lab news', file: 'dimolab/news.html', orderPath: 'lab.news.sectionOrder', hiddenPath: 'lab.news.hidden', roots: ['lab.news'],
+    name: 'Lab news', file: 'dimolab/news.html', blocksPath: 'lab.news.blocks', orderPath: 'lab.news.sectionOrder', hiddenPath: 'lab.news.hidden', roots: ['lab.news'],
     sections: [
       { id: 'top', name: 'Top of the page', sub: 'Title and opening', paths: ['lab.news.title', 'lab.news.lead', 'lab.news.alsoNew', 'lab.news.meet'], fixed: true },
       { id: 'stories', name: 'Stories', sub: 'Add a story with a photo', paths: ['lab.news.stories'], fixed: true, help: 'Pick the kind of story and it goes to the right section. Switch on Feature to put it at the top. New papers and graduates get stories by themselves.' },
@@ -137,11 +139,42 @@ export const PAGES = {
   },
 };
 
-const SKIP_LEFTOVER = new Set(['sectionOrder', 'hidden', 'page']);
+const SKIP_LEFTOVER = new Set(['sectionOrder', 'hidden', 'page', 'blocks']);
+
+/* ------------------------------------------------ pages the professor makes
+ * They live in content.pages. Their editor id is "my-<id>", for example #/page/my-outreach.
+ */
+export const MY = 'my-';
+
+/** The definition for any page id: a built-in page, or one of his own pages. */
+export function pageDef(pageId, content) {
+  if (PAGES[pageId]) return PAGES[pageId];
+  if (!String(pageId).startsWith(MY)) return null;
+  const id = String(pageId).slice(MY.length);
+  const i = (content?.pages || []).findIndex((p) => p.id === id);
+  if (i < 0) return null;
+  const pg = content.pages[i];
+  const base = 'pages.' + i;
+  return {
+    name: pg.title || 'Untitled page', own: true, site: pg.site, pageIndex: i,
+    file: (pg.site === 'lab' ? 'dimolab/' : '') + 'page.html?p=' + encodeURIComponent(pg.id),
+    blocksPath: base + '.blocks', orderPath: base + '.sectionOrder', hiddenPath: base + '.hidden', roots: [],
+    sections: [
+      { id: 'settings', name: 'Page settings', sub: 'Title, opening and menu', fixed: true, paths: [base + '.title', base + '.intro', base + '.menuLabel', base + '.inMenu', base + '.description'], help: 'The title shows at the top of the page and in the menu. Turn off "Show in the menu" to keep the page out of the menu and share its link yourself.' },
+    ],
+  };
+}
+
+/** Name shown in the editor for a block: its kind, and its heading once it has one. */
+function blockName(b) {
+  const kind = BLOCK_KINDS.find((k) => k.type === b.type);
+  const title = String(b.heading || b.quote || '').trim();
+  return { name: title ? title.slice(0, 60) : kind?.name || 'Block', sub: (kind?.name || 'Block') + (title ? '' : ', not filled in yet') };
+}
 
 /** Sections for a page, including a catch-all for keys no section lists. */
 export function sectionsFor(pageId, content) {
-  const def = PAGES[pageId];
+  const def = pageDef(pageId, content);
   if (!def) return [];
   const listed = new Set(def.sections.flatMap((s) => s.paths));
   const extra = [];
@@ -160,18 +193,26 @@ export function sectionsFor(pageId, content) {
     .map((s) => ({ ...s, paths: s.paths.filter((p) => getPath(content, p) !== undefined) }))
     .filter((s) => s.paths.length);
   if (extra.length) secs.push({ id: 'more', name: 'More on this page', sub: 'Everything else', paths: extra });
+  // Blocks the professor added, each one a section of its own.
+  const blocks = def.blocksPath ? getPath(content, def.blocksPath) : null;
+  if (Array.isArray(blocks)) {
+    blocks.forEach((b, i) => {
+      if (b && b.id) secs.push({ id: b.id, ...blockName(b), block: true, blockIndex: i, paths: [def.blocksPath + '.' + i] });
+    });
+  }
   return secs;
 }
 
 /** Sections in the order the professor chose. */
 /** Sections the professor cannot move or hide (the top of a page, lists, side menu). */
-export function isFixed(pageId, s) {
-  const def = PAGES[pageId];
+export function isFixed(pageId, s, content) {
+  if (s.block) return false;
+  const def = pageDef(pageId, content);
   return !!(def?.fixedAll || s.fixed || s.id === 'more');
 }
 
 export function orderedSections(pageId, content) {
-  const def = PAGES[pageId];
+  const def = pageDef(pageId, content);
   const secs = sectionsFor(pageId, content);
   const order = getPath(content, def.orderPath);
   if (!Array.isArray(order)) return secs;

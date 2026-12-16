@@ -51,7 +51,10 @@ function render(c) {
     let v = n.value;
     if (n.auto && n.id === 'papers') v = String(pubs.length);
     if (n.auto && n.id === 'grants') v = shortMoney(total);
+    const subs = (c.submitted || []).filter((x) => txt(x.title)).length;
+    if (n.auto && n.id === 'submitted') v = subs ? String(subs) : '';
     if (!txt(v)) return '';
+    if (n.id === 'submitted' && subs === 1 && n.labelOne) return `<div><div class="v">1</div><div class="l">${esc(n.labelOne)}</div></div>`;
     const nsf = grants.filter((g) => /National Science Foundation|\bNSF\b/i.test((g.funder || '') + ' ' + (g.shortFunder || ''))).length;
     return `<div><div class="v">${esc(v)}</div><div class="l">${esc(fill(n.label, { first: y0, nsf: numberWord(nsf) }))}</div></div>`;
   }).join('');

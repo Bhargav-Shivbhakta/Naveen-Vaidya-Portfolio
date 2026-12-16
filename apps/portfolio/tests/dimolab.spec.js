@@ -60,7 +60,7 @@ test.describe('DiMoLab', () => {
     const text = await (await file.createReadStream()).toArray().then((b) => Buffer.concat(b).toString());
     expect(text).toMatch(/@article\{/);
     // Jump to year lists only the years that are shown.
-    await expect(page.locator('#pb-years a').first()).toHaveText(/\d{4}/);
+    await expect(page.locator('#pb-years a:not(.wide)').first()).toHaveText(/\d{4}/);
   });
 
   test('people: faces jump to their card, counts match the cards', async ({ page }) => {

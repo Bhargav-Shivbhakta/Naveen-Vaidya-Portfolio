@@ -1,7 +1,8 @@
 // Shared parts of the DiMoLab pages: header, footer, side menu, section order and the data helpers
 // that keep counts, alumni and stories up to date by themselves.
 import '../styles/lab.css';
-import { getContent, applySettings, esc, url, icon, scrollSpy, isPlaceholder } from './common.js';
+import { getContent, applySettings, esc, url, icon, scrollSpy, isPlaceholder, customPages, pageHref } from './common.js';
+import { arrange as arrangeAll } from './blocks.js';
 
 export { esc, url };
 
@@ -91,7 +92,8 @@ export function papers(c) {
 /* ---------- Header ---------- */
 export function header(c, active, { dock = false } = {}) {
   const h = c.lab?.header || {};
-  const nav = (h.nav || []).filter((n) => n.label && n.href);
+  const own = customPages(c, 'lab').filter((p) => p.inMenu !== false).map((p) => ({ id: 'page-' + p.id, label: txt(p.menuLabel) || p.title, href: pageHref(p) }));
+  const nav = [...(h.nav || []).filter((n) => n.label && n.href), ...own];
   const links = nav.map((n) => `<a${href(n.href)}${n.id === active ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`).join('');
   const person = h.personLabel ? `<a class="person"${href(h.personHref)}>${esc(h.personLabel)}</a>` : '';
   const join = h.joinLabel ? `<a class="join"${href(h.joinHref)}${active === 'join' ? ' aria-current="page"' : ''}>${esc(h.joinLabel)}</a>` : '';
@@ -142,14 +144,9 @@ export function footer(c) {
  * Order sections as the professor chose, drop hidden ones and ones with nothing to show.
  * secs: { id: html or '' }. Returns { html, rail } where rail only lists sections that are on the page.
  */
+/** Sections and editor blocks in the order chosen in the editor, with the side menu to match. */
 export function arrange(page, secs) {
-  const order = (page?.sectionOrder || Object.keys(secs)).filter((id) => id in secs);
-  for (const id of Object.keys(secs)) if (!order.includes(id)) order.push(id);
-  const hidden = new Set(page?.hidden || []);
-  const shownIds = order.filter((id) => !hidden.has(id) && secs[id]);
-  const railItems = (page?.rail || []).filter((r) => shownIds.includes(String(r.id).replace(/^s-/, '')) && r.label);
-  const sorted = shownIds.map((id) => railItems.find((r) => r.id === 's-' + id)).filter(Boolean);
-  return { html: shownIds.map((id) => secs[id]).join(''), rail: sorted };
+  return arrangeAll(page, secs, { sec: 'lab-sec', h2: 'lab-h2' });
 }
 
 export function railHtml(c, items) {

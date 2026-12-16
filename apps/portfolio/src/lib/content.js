@@ -108,6 +108,16 @@ export const MIGRATIONS = {
     if (r.areas && !Array.isArray(r.areas.groups)) delete r.areas; // refilled from content.json
     return c;
   },
+  // Version 2 to 3: the Research page shows papers submitted, counted from the Submitted list,
+  // in place of the typed number of diseases modeled.
+  2: (c) => {
+    const nums = c.lab?.research?.hero?.numbers;
+    if (Array.isArray(nums)) {
+      const i = nums.findIndex((n) => n?.id === 'diseases');
+      if (i >= 0) nums[i] = { id: 'submitted', auto: true, value: '', label: 'papers submitted', labelOne: 'paper submitted' };
+    }
+    return c;
+  },
 };
 
 function isPlainObject(v) {

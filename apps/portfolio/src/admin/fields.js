@@ -71,12 +71,11 @@ const LABELS = {
 const CHOICES = [
   [/^lab\.people\.list\.\d+$/, 'group', (c) => [...(c.lab?.people?.groups || []).map((g) => [g.id, g.one]), ['alum', 'Alumni (finished with the lab)']]],
   [/^lab\.people\.list\.\d+$/, 'area', (c) => [['', 'None'], ...(c.lab?.areas || []).map((a) => [a.id, a.name])]],
-  [/^(publications|lab\.research\.projects\.items)\.\d+$/, 'theme', (c) => (c.lab?.areas || []).map((a) => [a.id, a.name])],
+  [/^(publications|submitted|lab\.research\.projects\.items)\.\d+$/, 'theme', (c) => (c.lab?.areas || []).map((a) => [a.id, a.name])],
   [/^lab\.research\.projects\.items\.\d+$/, 'area', (c) => [['', 'None'], ...(c.lab?.areas || []).map((a) => [a.id, a.name])]],
   [/^lab\.news\.stories\.\d+$/, 'tag', (c) => (c.lab?.news?.tags || []).map((t) => [t.name, t.name])],
   [/^lab\.news\.tags\.\d+$/, 'section', (c) => (c.lab?.news?.sections || []).map((t) => [t.id, t.heading])],
-  [/^lab\.research\.how\.steps\.\d+$/, 'icon', () => ['globe', 'search', 'data', 'fx', 'trend', 'bars'].map((x) => [x, x])],
-  [/^lab\.research\.models\.items\.\d+$/, 'icon', () => [['eq', 'Equations'], ['space', 'Space'], ['ctrl', 'Control'], ['fit', 'Fitting'], ['ml', 'Machine learning'], ['steps', 'Steps']]],
+  [/\.blocks\.\d+$/, 'side', () => [['left', 'Left'], ['right', 'Right']]],
 ];
 export function choicesFor(path, key, content) {
   const parent = path.split('.').slice(0, -1).join('.');
@@ -99,6 +98,44 @@ const PATH_LABELS = [
   [/^lab\.news\.stories\.\d+\.pinned$/, 'Keep first in its section'],
   [/^lab\.news\.stories\.\d+\.people$/, 'People in this story (linked to the People page)'],
   [/^lab\.people$/, 'People page'],
+  [/\\.blocks\\.\\d+\\.heading$/, 'Heading'],
+  [/\\.blocks\\.\\d+\\.lead$/, 'Short line under the heading'],
+  [/\\.blocks\\.\\d+\\.paragraphs$/, 'Paragraphs'],
+  [/\\.blocks\\.\\d+\\.text$/, 'Text'],
+  [/\\.blocks\\.\\d+\\.photo$/, 'Photo'],
+  [/\\.blocks\\.\\d+\\.side$/, 'Photo goes on the'],
+  [/\\.blocks\\.\\d+\\.button$/, 'Button'],
+  [/\\.blocks\\.\\d+\\.cards$/, 'Cards'],
+  [/\\.blocks\\.\\d+\\.cards\\.\\d+\\.title$/, 'Title'],
+  [/\\.blocks\\.\\d+\\.cards\\.\\d+\\.text$/, 'Text'],
+  [/\\.blocks\\.\\d+\\.cards\\.\\d+\\.link$/, 'Link'],
+  [/\\.blocks\\.\\d+\\.rows$/, 'Rows'],
+  [/\\.blocks\\.\\d+\\.rows\\.\\d+\\.title$/, 'Title'],
+  [/\\.blocks\\.\\d+\\.rows\\.\\d+\\.detail$/, 'Detail'],
+  [/\\.blocks\\.\\d+\\.rows\\.\\d+\\.year$/, 'Year or date'],
+  [/\\.blocks\\.\\d+\\.rows\\.\\d+\\.href$/, 'Link (optional)'],
+  [/\\.blocks\\.\\d+\\.figures$/, 'Figures'],
+  [/\\.blocks\\.\\d+\\.figures\\.\\d+\\.value$/, 'Figure'],
+  [/\\.blocks\\.\\d+\\.figures\\.\\d+\\.label$/, 'Label'],
+  [/\\.blocks\\.\\d+\\.quote$/, 'Quote'],
+  [/\\.blocks\\.\\d+\\.who$/, 'Who said it'],
+  [/\\.blocks\\.\\d+\\.role$/, 'Their role (optional)'],
+  [/\\.blocks\\.\\d+\\.photos$/, 'Photos'],
+  [/\\.blocks\\.\\d+\\.photos\\.\\d+\\.caption$/, 'Caption (optional)'],
+  [/\\.blocks\\.\\d+\\.buttons$/, 'Buttons'],
+  [/^pages\\.\\d+\\.title$/, 'Page title'],
+  [/^pages\\.\\d+\\.intro$/, 'Opening line (optional)'],
+  [/^pages\\.\\d+\\.menuLabel$/, 'Shorter name for the menu (optional)'],
+  [/^pages\\.\\d+\\.inMenu$/, 'Show in the menu'],
+  [/^pages\\.\\d+\\.description$/, 'Short description for search engines (optional)'],
+  [/^submitted$/, 'Submitted papers'],
+  [/^submitted\.\d+\.status$/, 'Status, like Submitted or In revision'],
+  [/^submitted\.\d+\.theme$/, 'Research area'],
+  [/^lab\.publications\.submittedHeading$/, 'Heading above them'],
+  [/^lab\.publications\.submittedNote$/, 'Line under the heading'],
+  [/^lab\.publications\.submittedJump$/, 'Name in Jump to year'],
+  [/^lab\.publications\.submittedCount$/, 'Count after the paper total ({n} is the number)'],
+  [/^lab\.research\.hero\.numbers\.\d+\.labelOne$/, 'Label when there is only one'],
   [/^lab\.research\.areas\.groups$/, 'Groups of areas'],
   [/^lab\.research\.areas\.groups\.\d+\.title$/, 'Group name'],
   [/^lab\.research\.areas\.groups\.\d+\.items$/, 'Areas in this group'],
@@ -118,7 +155,7 @@ const SINGULAR = {
   stories: 'story', collab: 'person', areas: 'area', skills: 'skill', hours: 'choice', starts: 'start date', msPrograms: 'program', paths: 'path', levels: 'level', thanksButtons: 'button',
 };
 // A list called list holds people on the People page and papers elsewhere.
-const singularFor = (path, key) => (key === 'list' && /lab\.people\.list$/.test(path) ? 'person' : key === 'items' && /lab\.people\.collab\.items$/.test(path) ? 'person' : key === 'groups' && /lab\.people/.test(path) ? 'group' : key === 'groups' && /lab\.research\.areas/.test(path) ? 'group' : key === 'items' && /lab\.research\.areas/.test(path) ? 'area' : SINGULAR[key] || 'item');
+const singularFor = (path, key) => (key === 'cards' && /\.blocks\./.test(path) ? 'card' : key === 'rows' && /\.blocks\./.test(path) ? 'row' : key === 'figures' ? 'figure' : key === 'submitted' ? 'paper' : key === 'photos' ? 'photo' : key === 'buttons' && /\.blocks\./.test(path) ? 'button' : key === 'paragraphs' ? 'paragraph' : key === 'list' && /lab\.people\.list$/.test(path) ? 'person' : key === 'items' && /lab\.people\.collab\.items$/.test(path) ? 'person' : key === 'groups' && /lab\.people/.test(path) ? 'group' : key === 'groups' && /lab\.research\.areas/.test(path) ? 'group' : key === 'items' && /lab\.research\.areas/.test(path) ? 'area' : SINGULAR[key] || 'item');
 
 export const labelFor = (key, path = '') => {
   if (/^\d+$/.test(String(key))) return null;
@@ -134,6 +171,7 @@ const LINK_KEYS = new Set(['pdf', 'personHref', 'joinHref', 'moreHref', 'linkHre
 
 export const isUrlish = (v) => typeof v === 'string' && /^(https?:\/\/|mailto:|tel:|#)|\.html(#.*)?$|\.pdf$/i.test(v.trim());
 const isPhotoString = (key, v) => typeof v === 'string' && (PHOTO_KEYS.has(key) || /\.(jpe?g|png|webp|gif|svg)$/i.test(v) || v.startsWith('data:image'));
+const PHOTO_PARTS = new Set(['src', 'alt', 'focus', 'zoom', 'fix', 'width', 'height', 'originalWidth', 'originalHeight']);
 export const isPhotoObject = (v) => v && typeof v === 'object' && !Array.isArray(v) && typeof v.src === 'string' && ('alt' in v || 'focus' in v);
 const isStatsList = (arr) => Array.isArray(arr) && arr.length > 0 && arr.every((x) => x && typeof x === 'object' && 'value' in x && 'label' in x && !('href' in x));
 const isPaperTitle = (path) => /(keyPapers|selectedWork|publications)/.test(path);
@@ -172,10 +210,21 @@ const join = (path, key) => (path ? path + '.' + key : String(key));
 export function renderNode(path, key, ctx, opts = {}) {
   const value = at(path);
   if (SKIP.has(key) && !opts.force) return null;
+  if (key === 'type' && /\.blocks\.\d+\.type$/.test(path)) return null; // a block's kind never changes
+  if ((key === 'site' || key === 'blocks') && /^pages\.\d+\.\w+$/.test(path)) return null;
   if (/^(src|img|cover|logo|logoReversed|image)(800|400)$/.test(key)) return null;
   const label = opts.label || labelFor(key, path) || 'Item';
 
-  if (isPhotoObject(value)) return photoField(path, 'src', label, ctx);
+  if (isPhotoObject(value)) {
+    // A photo with words of its own (a caption): the photo, then those words.
+    const own = Object.keys(value).filter((k) => !PHOTO_PARTS.has(k) && !/^src(800|400)$/.test(k));
+    if (!own.length || !/\.blocks\./.test(path)) return photoField(path, 'src', label, ctx);
+    const fs = h('fieldset', { class: 'group' }, h('legend', null, label));
+    const inner = h('div', { class: 'fields' }, photoField(path, 'src', label, ctx));
+    renderObjectInto(inner, path, ctx, { keys: own });
+    fs.append(inner);
+    return fs;
+  }
   const choices = typeof value === 'string' ? choicesFor(path, key, app.draft) : null;
   if (choices) return selectField(path, label, value, choices, ctx);
   if (typeof value === 'string') {
@@ -201,7 +250,7 @@ export function renderNode(path, key, ctx, opts = {}) {
   }
   if (Array.isArray(value)) {
     if (key === 'cvRequiredFor') return pathChecklist(path, label, ctx);
-    if (isStatsList(value)) return numbersEditor(path, label, ctx);
+    if (isStatsList(value) && !/\.blocks\./.test(path)) return numbersEditor(path, label, ctx);
     if (value.every((x) => typeof x === 'string') && !value.some((x) => isPhotoString('', x))) return stringList(path, key, label, ctx);
     return itemList(path, key, label, ctx);
   }

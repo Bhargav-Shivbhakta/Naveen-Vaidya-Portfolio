@@ -140,12 +140,33 @@ export const icon = {
 /* ---------- Header ---------- */
 const NAV = [['Home', 'index.html'], ['About', 'about.html'], ['Teaching', 'teaching.html'], ['News', 'news.html'], ['DiMoLab', 'dimolab/index.html'], ['Contact', 'contact.html']];
 
+/* ---------- Pages the professor makes in the editor ---------- */
+const PAGE_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** His own pages for one site ('personal' or 'lab'), in the order he set. */
+export function customPages(c, site) {
+  return (c.pages || []).filter((p) => p && p.site === site && PAGE_ID.test(String(p.id)) && shown(p.title));
+}
+
+/** Where one of his pages lives. */
+export function pageHref(p) {
+  return (p.site === 'lab' ? 'dimolab/' : '') + 'page.html?p=' + encodeURIComponent(p.id);
+}
+
+/** The personal site menu: the fixed pages, with his own pages before Contact. */
+function siteNav(c) {
+  const extra = customPages(c, 'personal').filter((p) => p.inMenu !== false).map((p) => [shown(p.menuLabel) || p.title, pageHref(p)]);
+  const at = NAV.findIndex(([l]) => l === 'Contact');
+  return [...NAV.slice(0, at), ...extra, ...NAV.slice(at)];
+}
+
 export function renderHeader(c, active) {
   const p = c.person || {};
   const cv = c.links?.cv;
   const logo = `<img class="logo-std" src="${esc(url(p.logo))}" alt="${esc(p.university)}" width="160" height="40"><img class="logo-rev" src="${esc(url(p.logoReversed))}" alt="${esc(p.university)}" width="160" height="40">`;
-  const links = NAV.map(([label, href]) => `<a class="nav-link" href="${esc(url(href))}"${label === active ? ' aria-current="page"' : ''}>${label}</a>`).join('');
-  const menuLinks = NAV.map(([label, href]) => `<li><a href="${esc(url(href))}"${label === active ? ' aria-current="page"' : ''}>${label}</a></li>`).join('');
+  const nav = siteNav(c);
+  const links = nav.map(([label, href]) => `<a class="nav-link" href="${esc(url(href))}"${label === active ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+  const menuLinks = nav.map(([label, href]) => `<li><a href="${esc(url(href))}"${label === active ? ' aria-current="page"' : ''}>${label}</a></li>`).join('');
   const cvLink = cv ? `<a class="cv-btn" href="${esc(url(cv))}" target="_blank" rel="noopener">Download CV</a>` : '';
   return `<a class="skip-link" href="#main">Skip to content</a>
 <div class="site-header-bar"><div class="wrap"><header class="site-header">

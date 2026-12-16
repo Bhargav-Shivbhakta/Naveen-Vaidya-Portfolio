@@ -1,6 +1,7 @@
 // About: bio, expertise, positions and education, recognition, outside work. Sticky rail with scroll spy.
 import '../../styles/about.css';
 import { boot, esc, url, linkAttrs, lists, pinnedFirst, wireTabs, wireExpander, scrollSpy, shown, photoStyle } from '../common.js';
+import { arrange } from '../blocks.js';
 
 const rowsTable = (rows, cls) => `<table class="kv-table ${cls}"><tbody>${rows.join('')}</tbody></table>`;
 
@@ -29,10 +30,34 @@ function render(c) {
   const o = a.outside || {}, v = o.video || {};
   const rail = (a.rail || []).map((r) => `<li><a href="#${esc(r.id)}">${esc(r.label)}</a></li>`).join('');
 
+  const hidden = new Set(a.hidden || []);
+  const recTabs = [
+    { id: 'recognition', label: 'Honors', html: itemList(honors, L.honors, `Show all ${honors.length} honors`) },
+    { id: 'mentoring', label: 'Mentoring', html: itemList(mentoring, 99, '') + (ml?.label ? `<a class="text-link meet"${linkAttrs(ml.href)}>${esc(ml.label)}</a>` : '') },
+    { id: 'service', label: 'Service', html: itemList(service, 99, '') },
+  ].filter((t, i) => i === 0 || (!hidden.has(t.id) && (t.id === 'mentoring' ? mentoring.length : service.length)));
+  // Each section on its own, so the editor's order and Hide switches decide the page.
+  const secs = {
+    expertise: `<section id="s-expertise" aria-labelledby="h-exp" class="a-sec"><h2 id="h-exp" class="section-title">${esc(a.expertiseHeading)}</h2>
+<div class="ex-grid">${col('Diseases', ex.diseases)}${col('Fields', ex.fields)}${col('Methods', ex.methods)}</div></section>`,
+    career: `<section id="s-career" aria-labelledby="h-car" class="a-sec"><h2 id="h-car" class="section-title">${esc(a.careerHeading)}</h2>
+${tabs('car', a.careerHeading, [{ label: 'Positions', html: rowsTable(pos, 'pos') }, { label: 'Education', html: rowsTable(edu, 'edu') }])}</section>`,
+    recognition: `<section id="s-recognition" aria-labelledby="h-rec" class="a-sec"><h2 id="h-rec" class="section-title">${esc(a.recognitionHeading)}</h2>
+${recTabs.length > 1 ? tabs('rec', a.recognitionHeading, recTabs) : recTabs[0].html}</section>`,
+    outside: shown(o.headline) || shown(o.text) || v.href ? `<section id="s-outside" aria-labelledby="h-out" class="a-sec"><h2 id="h-out" class="section-title">${esc(a.outsideHeading)}</h2>
+<p class="o-head">${esc(o.headline)}</p><p class="o-text">${esc(o.text)}</p>
+${v.href ? `<a class="video" href="${esc(url(v.href))}" target="_blank" rel="noopener" aria-label="${esc([v.cta || 'Watch on YouTube', v.label || v.title].filter(Boolean).join(': '))} (opens in a new tab)"><img src="${esc(url(v.cover))}" alt="${esc(v.alt)}" width="745" height="374" loading="lazy"><span class="play" aria-hidden="true"><span class="dot"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5 L12 7 L3 12.5 Z" fill="#FFFFFF"></path></svg></span>${esc(v.cta || 'Watch on YouTube')}</span></a>
+<div class="v-cap"><div class="v-t">${esc(v.title)}</div><div class="v-c">${esc(v.credits)}</div></div>` : ''}
+${shown(a.community) && !hidden.has('community') ? `<h3 class="comm-h">${esc(a.communityHeading || 'Community')}</h3><p class="o-text">${esc(a.community)}</p>` : ''}
+</section>` : '',
+  };
+  const { html, rail: railItems } = arrange(a, secs, { sec: 'a-sec', h2: 'section-title', ids: { intro: 's-about' } });
+  const railLinks = [(a.rail || []).find((r) => r.id === 's-about'), ...railItems].filter(Boolean).map((r) => `<li><a href="#${esc(r.id)}">${esc(r.label)}</a></li>`).join('');
+
   return `<div class="wrap about-grid">
-<nav class="rail" aria-label="On this page"><div class="rail-h">On this page</div><div class="rail-track"><span class="rail-fill" aria-hidden="true"></span><ul>${rail}</ul></div></nav>
-<aside class="about-photo"><div class="ph"><img src="${esc(url(a.photo?.src))}" alt="${esc(a.photo?.alt)}" style="${photoStyle(a.photo)}" width="600" height="760"></div>
-<p>${esc(p.name)}<br>${esc(p.fullTitle || p.titleLine1)}</p></aside>
+<nav class="rail" aria-label="On this page"><div class="rail-h">On this page</div><div class="rail-track"><span class="rail-fill" aria-hidden="true"></span><ul>${railLinks}</ul></div></nav>
+${hidden.has('photo') || !a.photo?.src ? '' : `<aside class="about-photo"><div class="ph"><img src="${esc(url(a.photo?.src))}" alt="${esc(a.photo?.alt)}" style="${photoStyle(a.photo)}" width="600" height="760"></div>
+<p>${esc(p.name)}<br>${esc(p.fullTitle || p.titleLine1)}</p></aside>`}
 <div class="about-main">
 <section id="s-about" aria-labelledby="h-about" class="a-sec first">
 <h1 id="h-about" class="about-h1">${esc(a.heading || 'About')}</h1>
@@ -40,22 +65,7 @@ function render(c) {
 ${(a.paragraphs || []).filter(shown).map((t) => `<p class="body">${esc(t)}</p>`).join('')}
 ${a.button?.label ? `<a class="btn btn-outline btn-lg"${linkAttrs(a.button.href)}>${esc(a.button.label)}</a>` : ''}
 </section>
-<section id="s-expertise" aria-labelledby="h-exp" class="a-sec"><h2 id="h-exp" class="section-title">${esc(a.expertiseHeading)}</h2>
-<div class="ex-grid">${col('Diseases', ex.diseases)}${col('Fields', ex.fields)}${col('Methods', ex.methods)}</div></section>
-<section id="s-career" aria-labelledby="h-car" class="a-sec"><h2 id="h-car" class="section-title">${esc(a.careerHeading)}</h2>
-${tabs('car', a.careerHeading, [{ label: 'Positions', html: rowsTable(pos, 'pos') }, { label: 'Education', html: rowsTable(edu, 'edu') }])}</section>
-<section id="s-recognition" aria-labelledby="h-rec" class="a-sec"><h2 id="h-rec" class="section-title">${esc(a.recognitionHeading)}</h2>
-${tabs('rec', a.recognitionHeading, [
-    { label: 'Honors', html: itemList(honors, L.honors, `Show all ${honors.length} honors`) },
-    { label: 'Mentoring', html: itemList(mentoring, 99, '') + (ml?.label ? `<a class="text-link meet"${linkAttrs(ml.href)}>${esc(ml.label)}</a>` : '') },
-    { label: 'Service', html: itemList(service, 99, '') },
-  ])}</section>
-<section id="s-outside" aria-labelledby="h-out" class="a-sec"><h2 id="h-out" class="section-title">${esc(a.outsideHeading)}</h2>
-<p class="o-head">${esc(o.headline)}</p><p class="o-text">${esc(o.text)}</p>
-${v.href ? `<a class="video" href="${esc(url(v.href))}" target="_blank" rel="noopener" aria-label="${esc([v.cta || 'Watch on YouTube', v.label || v.title].filter(Boolean).join(': '))} (opens in a new tab)"><img src="${esc(url(v.cover))}" alt="${esc(v.alt)}" width="745" height="374" loading="lazy"><span class="play" aria-hidden="true"><span class="dot"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5 L12 7 L3 12.5 Z" fill="#FFFFFF"></path></svg></span>${esc(v.cta || 'Watch on YouTube')}</span></a>
-<div class="v-cap"><div class="v-t">${esc(v.title)}</div><div class="v-c">${esc(v.credits)}</div></div>` : ''}
-${a.community ? `<h3 class="comm-h">${esc(a.communityHeading || 'Community')}</h3><p class="o-text">${esc(a.community)}</p>` : ''}
-</section>
+${html}
 <div id="about-end" aria-hidden="true"></div>
 </div>
 </div>`;

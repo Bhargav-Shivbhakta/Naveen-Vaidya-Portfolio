@@ -1,5 +1,6 @@
 // Teaching: number tabs that switch panels, course table, How I teach, research funding summary.
 import '../../styles/teaching.css';
+import { arrange } from '../blocks.js';
 import { boot, esc, escLines, url, lists, wireTabs, wireExpander, money, numberWord, fill, shown } from '../common.js';
 
 function panelHtml(id, t, L) {
@@ -52,22 +53,29 @@ function render(c) {
   const lede = fill(f.lede, { total: money(total), since: since < 9999 ? since : '', featuredWord: numberWord(featured.length) });
   const grantRows = featured.map((g) => `<li><div class="fy">${esc(g.years)}</div><div><div class="ft">${esc(g.shortTitle || g.title)}</div><div class="ff">${esc(g.shortFunder || g.funder)}</div></div><div class="fr">${esc(g.role)}</div></li>`).join('');
 
+  // Each section on its own, so the editor's order and Hide switches decide the page.
+  const secs = {
+    numbers: (t.numbers || []).length ? `<div id="s-numbers" class="t-nums-sec"><div role="tablist" aria-label="${esc(t.numbersLabel || 'Teaching in numbers')}" class="nums">${nums}</div>
+${panels}
+${(t.notes || []).filter(shown).map((n) => `<p class="fine t-note">${esc(n)}</p>`).join('')}</div>` : '',
+    how: cards ? `<section id="s-how" class="hit-sec" aria-labelledby="h-hit"><div class="split"><h2 id="h-hit" class="section-title">${esc(h.heading)}</h2><p class="hit-lede">${esc(h.lede)}</p></div>
+<div class="hit-grid">${cards}</div></section>` : '',
+    funding: featured.length ? `<section id="s-funding" class="fund-sec split" aria-labelledby="h-fund"><div><h2 id="h-fund" class="section-title">${esc(f.heading)}</h2>${shown(f.note) ? `<p class="fund-note">${esc(f.note)}</p>` : ''}</div>
+<div><p class="fund-lede">${esc(lede)}</p><ul class="rule-list fund-list">${grantRows}</ul>
+<p class="fund-link"><a class="text-link" href="${esc(url(f.href || 'dimolab/research.html#s-funding'))}">${esc(f.linkLabel)}</a></p></div></section>` : '',
+  };
+  const { html } = arrange(t, secs, { sec: 'blk-sec', h2: 'section-title' });
+
   return `<div class="wrap teach">
 <div class="t-head"><h1 class="page-title">${esc(t.title)}</h1><p class="t-intro">${esc(t.intro)}</p></div>
-<div role="tablist" aria-label="${esc(t.numbersLabel || 'Teaching in numbers')}" class="nums">${nums}</div>
-${panels}
-${(t.notes || []).filter(shown).map((n) => `<p class="fine t-note">${esc(n)}</p>`).join('')}
-<section class="hit-sec" aria-labelledby="h-hit"><div class="split"><h2 id="h-hit" class="section-title">${esc(h.heading)}</h2><p class="hit-lede">${esc(h.lede)}</p></div>
-<div class="hit-grid">${cards}</div></section>
-${featured.length ? `<section class="fund-sec split" aria-labelledby="h-fund"><div><h2 id="h-fund" class="section-title">${esc(f.heading)}</h2>${shown(f.note) ? `<p class="fund-note">${esc(f.note)}</p>` : ''}</div>
-<div><p class="fund-lede">${esc(lede)}</p><ul class="rule-list fund-list">${grantRows}</ul>
-<p class="fund-link"><a class="text-link" href="${esc(url(f.href || 'dimolab/research.html#s-funding'))}">${esc(f.linkLabel)}</a></p></div></section>` : ''}
+${html}
 </div>`;
 }
 
 boot({ active: 'Teaching' }).then((c) => {
   const main = document.getElementById('main');
   main.innerHTML = render(c);
-  wireTabs(main.querySelector('.nums'));
+  const nt = main.querySelector('.nums');
+  if (nt) wireTabs(nt);
   main.querySelectorAll('.num-panel').forEach((p) => wireExpander(p.querySelector('.btn-more'), p));
 });

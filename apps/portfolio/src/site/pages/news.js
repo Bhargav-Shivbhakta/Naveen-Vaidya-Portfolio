@@ -1,5 +1,6 @@
 // News and talks: lead story, highlights, press cards, talks.
 import '../../styles/news.css';
+import { arrange } from '../blocks.js';
 import { boot, esc, escLines, url, linkAttrs, lists, pinnedFirst, isPinned, wireExpander, shown, photoStyle } from '../common.js';
 
 function render(c) {
@@ -28,22 +29,24 @@ ${shown(p.href) ? `<a class="text-link press-link" href="${esc(url(p.href))}" ta
 
   const tk = talks.map((t, i) => `<li${i >= L.talks ? ' data-extra hidden' : ''}><span class="td">${esc(t.date)}</span><span class="tk">${esc(t.kind)}</span><span class="tv">${esc(t.venue)}</span></li>`).join('');
 
-  return `<div class="wrap news">
-<div class="n-head"><h1 class="page-title">${esc(n.title)}</h1>${n.intro ? `<p class="n-intro">${esc(n.intro)}</p>` : ''}</div>
-${lead.title ? `<article class="lead-story">${lead.img ? `<div class="lead-img"><img src="${esc(url(lead.img))}" alt="${esc(lead.alt)}" style="${photoStyle(lead)}" width="900" height="560" fetchpriority="high"></div>` : ''}
+  // Each section on its own, so the editor's order and Hide switches decide the page.
+  const secs = {
+    lead: lead.title ? `<article class="lead-story">${lead.img ? `<div class="lead-img"><img src="${esc(url(lead.img))}" alt="${esc(lead.alt)}" style="${photoStyle(lead)}" width="900" height="560" fetchpriority="high"></div>` : ''}
 <div class="lead-body"><div class="meta">${esc([lead.source, lead.date].filter(Boolean).join(', '))}</div><h2>${esc(lead.title)}</h2><p>${esc(lead.text)}</p>
-${lead.href ? `<a class="text-link"${linkAttrs(lead.href)}>${esc(n.lead?.linkLabel || 'Read the story')}<span class="sr-only"> (opens in a new tab)</span></a>` : ''}</div></article>` : ''}
-
-${highlights.length ? `<section aria-labelledby="h-hl"><div class="section-bar"><h2 id="h-hl" class="section-title">${esc(n.highlightsHeading || 'Highlights')}</h2></div>
-<div class="hl-grid" id="hl-list">${hl}</div>${highlights.length > L.highlights ? `<button type="button" class="btn-more" data-for="hl-list">Show all ${highlights.length} highlights</button>` : ''}</section>` : ''}
-
-${press.length ? `<section aria-labelledby="h-press"><div class="section-bar"><h2 id="h-press" class="section-title">${esc(n.pressHeading || 'In the press')}</h2>${range ? `<span class="aside-note">${esc(range)}</span>` : ''}</div>
-<div class="press-grid" id="press-list">${pr}</div>${press.length > L.press ? `<button type="button" class="btn-more" data-for="press-list">Show all ${press.length} stories</button>` : ''}</section>` : ''}
-
-<section aria-labelledby="h-talks"><div class="section-bar"><h2 id="h-talks" class="section-title">${esc(n.talksHeading || 'Talks')}</h2><a class="text-link invite" href="${esc(url(n.inviteHref || 'contact.html'))}">${esc(n.inviteLabel || 'Invite me to speak')}</a></div>
+${lead.href ? `<a class="text-link"${linkAttrs(lead.href)}>${esc(n.lead?.linkLabel || 'Read the story')}<span class="sr-only"> (opens in a new tab)</span></a>` : ''}</div></article>` : '',
+    highlights: highlights.length ? `<section id="s-highlights" aria-labelledby="h-hl"><div class="section-bar"><h2 id="h-hl" class="section-title">${esc(n.highlightsHeading || 'Highlights')}</h2></div>
+<div class="hl-grid" id="hl-list">${hl}</div>${highlights.length > L.highlights ? `<button type="button" class="btn-more" data-for="hl-list">Show all ${highlights.length} highlights</button>` : ''}</section>` : '',
+    press: press.length ? `<section id="s-press" aria-labelledby="h-press"><div class="section-bar"><h2 id="h-press" class="section-title">${esc(n.pressHeading || 'In the press')}</h2>${range ? `<span class="aside-note">${esc(range)}</span>` : ''}</div>
+<div class="press-grid" id="press-list">${pr}</div>${press.length > L.press ? `<button type="button" class="btn-more" data-for="press-list">Show all ${press.length} stories</button>` : ''}</section>` : '',
+    talks: talks.length ? `<section id="s-talks" aria-labelledby="h-talks"><div class="section-bar"><h2 id="h-talks" class="section-title">${esc(n.talksHeading || 'Talks')}</h2><a class="text-link invite" href="${esc(url(n.inviteHref || 'contact.html'))}">${esc(n.inviteLabel || 'Invite me to speak')}</a></div>
 <div class="talks"><div class="t-total"><div class="big">${esc(n.talksTotal)}</div><p>${esc(n.talksNote)}</p></div>
 <div><ul class="rule-list talk-list" id="talk-list">${tk}</ul>${talks.length > L.talks ? `<button type="button" class="btn-more" data-for="talk-list">Show all ${talks.length} talks</button>` : ''}
-${shown(n.talksFoot) ? `<p class="fine">${esc(n.talksFoot)}</p>` : ''}</div></div></section>
+${shown(n.talksFoot) ? `<p class="fine">${esc(n.talksFoot)}</p>` : ''}</div></div></section>` : '',
+  };
+  const { html } = arrange(n, secs, { sec: 'blk-sec', h2: 'section-title' });
+  return `<div class="wrap news">
+<div class="n-head"><h1 class="page-title">${esc(n.title)}</h1>${n.intro ? `<p class="n-intro">${esc(n.intro)}</p>` : ''}</div>
+${html}
 </div>`;
 }
 

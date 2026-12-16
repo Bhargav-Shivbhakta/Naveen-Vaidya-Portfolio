@@ -16,6 +16,8 @@ const pages = {
   labPeople: 'dimolab/people.html',
   labNews: 'dimolab/news.html',
   labJoin: 'dimolab/join.html',
+  labCustom: 'dimolab/page.html',
+  custom: 'page.html',
   admin: 'admin/index.html',
   notFound: '404.html',
 };
