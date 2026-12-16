@@ -1,0 +1,1 @@
+Read and follow AGENTS.md at the root of this repository before suggesting or making any change. Its rules apply to every change: never invent facts, never commit secrets, never add explanatory notes to public pages, compute counts from data, never change a content field without a migration, never weaken security, and keep everything editable in /admin/.

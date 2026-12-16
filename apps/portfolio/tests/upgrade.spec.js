@@ -1,0 +1,46 @@
+// Saved content can be older than the code. These tests prove that pages still work
+// when the professor's saved copy lacks fields that a later code change added.
+import { test, expect } from '@playwright/test';
+import { PAGES, watch } from './helpers.js';
+import seed from '../src/data/content.json' with { type: 'json' };
+
+test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'Runs once, on desktop'));
+
+/** An old saved copy: whole sections and single fields removed, one value changed by the professor. */
+function oldCopy() {
+  const c = structuredClone(seed);
+  delete c.lab.join;
+  delete c.lab.news;
+  delete c.person.nameLines;
+  delete c.settings.lists;
+  c.person.tagline = 'Saved by the professor';
+  c.version = 1;
+  return c;
+}
+
+for (const p of PAGES.filter((x) => x.path !== '404.html')) {
+  test(`${p.name} works with an older saved copy`, async ({ page }) => {
+    const errors = await watch(page);
+    await page.addInitScript((c) => localStorage.setItem('nv-published', JSON.stringify(c)), oldCopy());
+    await page.goto(p.path);
+    await expect(page.locator('main')).toBeVisible();
+    await expect(page.locator('main')).not.toContainText('undefined');
+    await expect(page.locator('main')).not.toContainText('[object Object]');
+    expect(errors).toEqual([]);
+  });
+}
+
+test('missing parts come from the defaults, saved text stays', async ({ page }) => {
+  const c = oldCopy();
+  c.lab.people.hero.title = 'Saved by the professor';
+  await page.addInitScript((x) => localStorage.setItem('nv-published', JSON.stringify(x)), c);
+  await page.goto('dimolab/join.html');
+  await expect(page.locator('main form')).toBeVisible();
+  await expect(page.locator('main h1')).toHaveText(seed.lab.join.title);
+  await page.goto('dimolab/news.html');
+  await expect(page.locator('main h1')).toHaveText(seed.lab.news.title);
+  await page.goto('dimolab/people.html');
+  await expect(page.locator('main h1')).toContainText('Saved by the professor');
+  await page.goto('index.html');
+  await expect(page.locator('main')).toContainText(seed.person.nameLines[1]);
+});
