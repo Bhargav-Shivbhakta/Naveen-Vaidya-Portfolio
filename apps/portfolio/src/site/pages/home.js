@@ -60,8 +60,29 @@ ${show('latest') && latestSorted.length ? `<div class="g-cell g-latest" ${ord('l
 </div>${blocks ? `<div class="wrap h-blocks">${blocks}</div>` : ''}`;
 }
 
+/**
+ * Keep each line of the name on one line, at the design size or smaller, so the name never
+ * breaks into extra lines with a wider heading font, a narrow window or a long name.
+ */
+function fitName() {
+  const el = document.querySelector('.h-name');
+  if (!el) return;
+  el.style.fontSize = '';
+  const room = el.clientWidth;
+  if (!room) return;
+  const widest = el.scrollWidth;
+  if (widest > room) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * (room / widest) * 0.98).toFixed(2) + 'px';
+}
+
 boot({ active: 'Home' }).then((c) => {
   const main = document.getElementById('main');
   main.innerHTML = render(c);
   main.classList.add('home');
+  fitName();
+  document.fonts?.ready.then(fitName);
+  const box = document.querySelector('.h-name')?.parentElement;
+  if (box && 'ResizeObserver' in window) {
+    let last = box.clientWidth;
+    new ResizeObserver(() => { if (box.clientWidth !== last) { last = box.clientWidth; fitName(); } }).observe(box);
+  }
 });
