@@ -91,6 +91,7 @@ export const PAGES = {
       { id: 'areas', name: 'Research areas', sub: 'Every area, grouped, with its papers', paths: ['lab.research.areas'], help: 'Add as many areas as you like. "Words to find its papers" is what the Publications search looks for. The count next to each area updates by itself.' },
       { id: 'projects', name: 'Current projects', sub: 'Shown once you add one', paths: ['lab.research.projects'], help: 'This section stays hidden on the website until it has at least one project.' },
       { id: 'funding', name: 'Funding', sub: 'Grants, shared with Teaching', paths: ['lab.research.funding', 'grants', 'grantsNote'] },
+      { id: 'terms', name: 'Terms you introduced', sub: 'For search engines and AI tools', paths: ['terms'], fixed: true, help: 'Methods and terms you introduced, such as MINN. They are not shown on the page. They go into llms.txt, llms-full.txt and the search engine data, so search engines and AI tools can find and explain them. Use plain sentences, and give the DOI of the paper that introduced each one.' },
       { id: 'work', name: 'Work with us', sub: 'Closing panel', paths: ['lab.research.work'] },
       { id: 'rail', name: 'Side menu', sub: 'Links down the side of the page', paths: ['lab.research.rail'], fixed: true },
     ],

@@ -56,6 +56,7 @@ apps/portfolio/
   src/admin/pages-def.js              Which content paths make up each section of each page in the editor
   src/admin/fields.js                 Turns content into editor fields: labels, choices, hints, lists, photos
   src/admin/screens/*.js              Editor screens
+  tools/discovery.js                  Makes llms.txt, llms-full.txt, sitemap.xml, robots.txt and search data
   supabase/schema.sql                 Tables, Row Level Security, storage buckets and limits
   supabase/README.md                  How to create and connect the Supabase project
   tests/*.spec.js                     Playwright tests, run on every pull request
@@ -115,6 +116,10 @@ The professor makes his own pages in the editor under **New pages**. Do not crea
 ### Allow a new outside service
 
 Add its exact host to the Content Security Policy in `vite.config.js`, say why in the pull request, and record it in `docs/security/README.md`. Embeds (iframes) are off on purpose.
+
+### Files for search engines and AI tools
+
+`llms.txt`, `llms-full.txt`, `sitemap.xml`, `robots.txt` and the schema.org data in each page's head are made at build time by `apps/portfolio/tools/discovery.js`, from the published content. Never edit them by hand. Methods and terms the professor introduced, such as MINN, live in `terms` in the content and are edited in the editor under Research, Terms you introduced. Describe a term only as the paper that introduced it does, and give its DOI. GitHub rebuilds every Monday so the files follow his edits.
 
 ### Change the database
 

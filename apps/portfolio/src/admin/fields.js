@@ -129,6 +129,13 @@ const PATH_LABELS = [
   [/^pages\\.\\d+\\.inMenu$/, 'Show in the menu'],
   [/^pages\\.\\d+\\.description$/, 'Short description for search engines (optional)'],
   [/^submitted$/, 'Submitted papers'],
+  [/^terms$/, 'Terms you introduced'],
+  [/^terms\.\d+\.term$/, 'Short name, like MINN'],
+  [/^terms\.\d+\.name$/, 'Full name'],
+  [/^terms\.\d+\.description$/, 'What it is, in a few plain sentences'],
+  [/^terms\.\d+\.paper$/, 'Paper that introduced it'],
+  [/^terms\.\d+\.doi$/, 'DOI of that paper'],
+  [/^terms\.\d+\.related$/, 'Related papers'],
   [/^submitted\.\d+\.status$/, 'Status, like Submitted or In revision'],
   [/^submitted\.\d+\.theme$/, 'Research area'],
   [/^lab\.publications\.submittedHeading$/, 'Heading above them'],
@@ -155,7 +162,7 @@ const SINGULAR = {
   stories: 'story', collab: 'person', areas: 'area', skills: 'skill', hours: 'choice', starts: 'start date', msPrograms: 'program', paths: 'path', levels: 'level', thanksButtons: 'button',
 };
 // A list called list holds people on the People page and papers elsewhere.
-const singularFor = (path, key) => (key === 'cards' && /\.blocks\./.test(path) ? 'card' : key === 'rows' && /\.blocks\./.test(path) ? 'row' : key === 'figures' ? 'figure' : key === 'submitted' ? 'paper' : key === 'photos' ? 'photo' : key === 'buttons' && /\.blocks\./.test(path) ? 'button' : key === 'paragraphs' ? 'paragraph' : key === 'list' && /lab\.people\.list$/.test(path) ? 'person' : key === 'items' && /lab\.people\.collab\.items$/.test(path) ? 'person' : key === 'groups' && /lab\.people/.test(path) ? 'group' : key === 'groups' && /lab\.research\.areas/.test(path) ? 'group' : key === 'items' && /lab\.research\.areas/.test(path) ? 'area' : SINGULAR[key] || 'item');
+const singularFor = (path, key) => (key === 'cards' && /\.blocks\./.test(path) ? 'card' : key === 'rows' && /\.blocks\./.test(path) ? 'row' : key === 'figures' ? 'figure' : key === 'submitted' ? 'paper' : key === 'terms' ? 'term' : key === 'related' ? 'paper' : key === 'photos' ? 'photo' : key === 'buttons' && /\.blocks\./.test(path) ? 'button' : key === 'paragraphs' ? 'paragraph' : key === 'list' && /lab\.people\.list$/.test(path) ? 'person' : key === 'items' && /lab\.people\.collab\.items$/.test(path) ? 'person' : key === 'groups' && /lab\.people/.test(path) ? 'group' : key === 'groups' && /lab\.research\.areas/.test(path) ? 'group' : key === 'items' && /lab\.research\.areas/.test(path) ? 'area' : SINGULAR[key] || 'item');
 
 export const labelFor = (key, path = '') => {
   if (/^\d+$/.test(String(key))) return null;

@@ -11,6 +11,7 @@ Where the content came from, and what still needs the professor's confirmation. 
 | LinkedIn profile text | Supplied December 2026 | Roles and summary |
 | DiMoLab news page and lab member details | Supplied December 2026 | Lab news, people, photos |
 | Crossref, by his ORCID 0000-0003-3502-2464 | December 2026 | Checking paper details and DOIs |
+| The MINN paper, Journal of Computational and Applied Mathematics 493, 118135, its abstract | December 2026 | The description of MINN in llms.txt and the search data |
 
 ## Still to confirm with Dr. Vaidya
 
