@@ -99,6 +99,14 @@ const PATH_LABELS = [
   [/^lab\.news\.stories\.\d+\.pinned$/, 'Keep first in its section'],
   [/^lab\.news\.stories\.\d+\.people$/, 'People in this story (linked to the People page)'],
   [/^lab\.people$/, 'People page'],
+  [/^lab\.research\.areas\.groups$/, 'Groups of areas'],
+  [/^lab\.research\.areas\.groups\.\d+\.title$/, 'Group name'],
+  [/^lab\.research\.areas\.groups\.\d+\.items$/, 'Areas in this group'],
+  [/^lab\.research\.areas\.groups\.\d+\.items\.\d+\.name$/, 'Area name'],
+  [/^lab\.research\.areas\.groups\.\d+\.items\.\d+\.search$/, 'Words to find its papers'],
+  [/^lab\.research\.areas\.groups\.\d+\.items\.\d+\.text$/, 'One line about it (optional)'],
+  [/^lab\.research\.areas\.countLabel$/, 'Paper count, many ({n} is the number)'],
+  [/^lab\.research\.areas\.countLabelOne$/, 'Paper count, one'],
 ];
 
 const SINGULAR = {
@@ -110,7 +118,7 @@ const SINGULAR = {
   stories: 'story', collab: 'person', areas: 'area', skills: 'skill', hours: 'choice', starts: 'start date', msPrograms: 'program', paths: 'path', levels: 'level', thanksButtons: 'button',
 };
 // A list called list holds people on the People page and papers elsewhere.
-const singularFor = (path, key) => (key === 'list' && /lab\.people\.list$/.test(path) ? 'person' : key === 'items' && /lab\.people\.collab\.items$/.test(path) ? 'person' : key === 'groups' && /lab\.people/.test(path) ? 'group' : SINGULAR[key] || 'item');
+const singularFor = (path, key) => (key === 'list' && /lab\.people\.list$/.test(path) ? 'person' : key === 'items' && /lab\.people\.collab\.items$/.test(path) ? 'person' : key === 'groups' && /lab\.people/.test(path) ? 'group' : key === 'groups' && /lab\.research\.areas/.test(path) ? 'group' : key === 'items' && /lab\.research\.areas/.test(path) ? 'area' : SINGULAR[key] || 'item');
 
 export const labelFor = (key, path = '') => {
   if (/^\d+$/.test(String(key))) return null;
@@ -267,7 +275,10 @@ export function resolveLink(v) {
 export function photoField(objPath, srcKey, label, ctx) {
   const obj = at(objPath) || {};
   const id = nextId('ph');
-  const frame = h('div', { class: 'photo-frame' });
+  // Logos and drawings are shown whole; photos fill the frame.
+  const whole = /logo|uni|mark/i.test(srcKey + ' ' + objPath) || /\.(svg|png)$/i.test(String(obj[srcKey] || ''));
+  const dark = /reversed|onDark/i.test(srcKey + ' ' + objPath);
+  const frame = h('div', { class: 'photo-frame' + (whole || dark ? ' whole' : '') + (dark ? ' dark' : '') });
   const draw = () => {
     frame.replaceChildren();
     const o = at(objPath) || {};

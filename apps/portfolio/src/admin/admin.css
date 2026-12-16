@@ -258,6 +258,9 @@ fieldset.group > legend { padding: 0 6px; font-size: 17px; font-weight: 600; }
 .photo-field { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: start; }
 .photo-frame { position: relative; aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden; background: #E9E5DC; }
 .photo-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo-frame.whole { background: #FFFFFF; }
+.photo-frame.dark { background: #16181D; }
+.photo-frame.whole img { object-fit: contain; padding: 12px; transform: none !important; }
 .photo-frame .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--a-faint); font-size: 16px; text-align: center; padding: 12px; }
 .file-btn { position: relative; display: inline-flex; }
 .file-btn input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
@@ -391,7 +394,8 @@ dl.meta-list dd { margin: 0; color: var(--a-muted); overflow-wrap: anywhere; }
 
 /* Publications */
 .pub-tools { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 12px; margin-bottom: 16px; }
-.pub-row { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; gap: 16px; align-items: baseline; }
+.pub-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 16px; row-gap: 6px; align-items: baseline; }
+.pub-row > :nth-child(3) { grid-column: 2; justify-self: start; }
 .pub-row .y { font-size: 16px; color: var(--a-muted); }
 .pub-row .t { display: block; font-size: 17px; line-height: 24px; font-weight: 600; }
 .pub-row .v { display: block; font-size: 16px; line-height: 23px; color: var(--a-muted); }
@@ -464,8 +468,8 @@ dl.meta-list dd { margin: 0; color: var(--a-muted); overflow-wrap: anywhere; }
   .hist-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; padding: 16px; }
   .hist-row .when { grid-column: 1 / -1; }
   .pub-tools, .doi-box { grid-template-columns: minmax(0, 1fr); }
-  .pub-row { grid-template-columns: minmax(0, 1fr) auto; }
-  .pub-row .y { grid-column: 1 / -1; }
+  .pub-row { grid-template-columns: minmax(0, 1fr); }
+  .pub-row > :nth-child(3) { grid-column: 1; }
   .a-login { grid-template-columns: minmax(0, 1fr); }
   .a-login-side { padding: 32px 24px; gap: 24px; }
   .a-login-big { font-size: 40px; }

@@ -9,7 +9,7 @@ test.describe('DiMoLab', () => {
   test.beforeEach(async ({ page }) => { errors = await watch(page); });
   test.afterEach(() => { expect(errors, 'console errors').toEqual([]); });
 
-  test('research: one dot per paper, numbers count themselves, the cycle steps on', async ({ page }) => {
+  test('research: one dot per paper, numbers count themselves, areas link to their papers', async ({ page }) => {
     await page.goto('dimolab/research.html');
     await ready(page);
     const dots = await page.locator('.chart-card circle.pd').count();
@@ -21,8 +21,15 @@ test.describe('DiMoLab', () => {
     await expect(page.locator('.chart-card .ct')).toHaveText(/^\d+ years of papers$/);
     await page.locator('.legend button').first().click();
     await expect(page.locator('.chart-card')).toHaveAttribute('data-hl', 'hiv');
-    await page.locator('.cycle ol button').nth(2).click();
-    await expect(page.locator('.cycle ol button').nth(2)).toHaveAttribute('aria-current', 'step');
+    // The removed sections stay removed.
+    await expect(page.locator('#s-how, #s-models, .cycle')).toHaveCount(0);
+    // Every area count matches the Publications search its link opens.
+    const first = page.locator('#s-areas a.ra-a').first();
+    const shown = Number((await first.locator('.ra-c').textContent()).match(/\d+/)[0]);
+    await first.click();
+    await expect(page).toHaveURL(/publications\.html\?q=/);
+    await ready(page);
+    await expect(page.locator('.paper')).toHaveCount(shown);
     // Projects stay hidden until there is one, and so does their side menu link.
     await expect(page.locator('#s-projects')).toHaveCount(0);
     await expect(page.locator('.lab-rail a[href="#s-projects"]')).toHaveCount(0);

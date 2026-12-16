@@ -87,10 +87,8 @@ export const PAGES = {
     name: 'Research', file: 'dimolab/research.html', orderPath: 'lab.research.sectionOrder', hiddenPath: 'lab.research.hidden', roots: ['lab.research'],
     sections: [
       { id: 'hero', name: 'Top of the page', sub: 'Headline, chart and numbers', paths: ['lab.research.hero'], fixed: true, help: 'The chart and the paper and grant numbers count by themselves from Publications and Grants.' },
-      { id: 'areas', name: 'Research areas', sub: 'Text and key papers for each area', paths: ['lab.research.areas'] },
+      { id: 'areas', name: 'Research areas', sub: 'Every area, grouped, with its papers', paths: ['lab.research.areas'], help: 'Add as many areas as you like. "Words to find its papers" is what the Publications search looks for. The count next to each area updates by itself.' },
       { id: 'projects', name: 'Current projects', sub: 'Shown once you add one', paths: ['lab.research.projects'], help: 'This section stays hidden on the website until it has at least one project.' },
-      { id: 'how', name: 'How we work', sub: 'The research cycle', paths: ['lab.research.how'] },
-      { id: 'models', name: 'How we model', sub: 'Methods cards', paths: ['lab.research.models'] },
       { id: 'funding', name: 'Funding', sub: 'Grants, shared with Teaching', paths: ['lab.research.funding', 'grants', 'grantsNote'] },
       { id: 'work', name: 'Work with us', sub: 'Closing panel', paths: ['lab.research.work'] },
       { id: 'rail', name: 'Side menu', sub: 'Links down the side of the page', paths: ['lab.research.rail'], fixed: true },

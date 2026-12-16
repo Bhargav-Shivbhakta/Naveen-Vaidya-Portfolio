@@ -14,9 +14,27 @@ function worldMap(r) {
     const cx = (x + hx) / 2, cy = Math.min(y, hy) - lift;
     return `<path class="arc" d="M${hx.toFixed(1)} ${hy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" style="animation-delay:${(i * 0.45).toFixed(2)}s"/>`;
   }).join('');
+  // Labels: try right, left, below, then above each dot, and take the first spot that does not
+  // overlap a label already placed, so any set of places stays readable.
+  const boxes = [[hx - 14 - (home.name || '').length * 8.4, hy + 8, hx - 14, hy + 26]];
+  const place = (x, y, name) => {
+    const w = name.length * 8.4, hgt = 18;
+    const tries = [
+      { x: x + 12, y: y - 10, anchor: 'start', box: [x + 12, y - 24, x + 12 + w, y - 6] },
+      { x: x - 12, y: y - 10, anchor: 'end', box: [x - 12 - w, y - 24, x - 12, y - 6] },
+      { x, y: y + 24, anchor: 'middle', box: [x - w / 2, y + 10, x + w / 2, y + 10 + hgt] },
+      { x, y: y - 14, anchor: 'middle', box: [x - w / 2, y - 28, x + w / 2, y - 10] },
+    ];
+    const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+    const fits = (t) => t.box[0] >= 0 && t.box[2] <= 720 && !boxes.some((b) => hit(b, t.box));
+    const pick = tries.find(fits) || tries[x < 600 ? 0 : 1];
+    boxes.push(pick.box);
+    return pick;
+  };
   const dots = places.map((p, i) => {
-    const [x, y] = proj(p.lat, p.lon); const right = x < 600;
-    return `<circle class="pulse2" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="none" stroke="var(--accent)" stroke-width="2" style="animation-delay:${(1 + i * 0.45).toFixed(2)}s"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#16181D" stroke="#FFFFFF" stroke-width="2"/><text x="${(x + (right ? 12 : -12)).toFixed(1)}" y="${(y - 10).toFixed(1)}" font-size="15" font-weight="600" fill="#16181D" text-anchor="${right ? 'start' : 'end'}" font-family="IBM Plex Sans, sans-serif">${esc(p.name)}</text>`;
+    const [x, y] = proj(p.lat, p.lon);
+    const L = place(x, y, String(p.name));
+    return `<circle class="pulse2" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="none" stroke="var(--accent)" stroke-width="2" style="animation-delay:${(1 + i * 0.45).toFixed(2)}s"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#16181D" stroke="#FFFFFF" stroke-width="2"/><text x="${L.x.toFixed(1)}" y="${L.y.toFixed(1)}" font-size="15" font-weight="600" fill="#16181D" text-anchor="${L.anchor}" font-family="IBM Plex Sans, sans-serif">${esc(p.name)}</text>`;
   }).join('');
   return `<svg viewBox="0 40 720 290" role="img" aria-label="${esc(r.mapLabel || 'World map')}"><path d="${WORLD_LAND}" fill="#ECE8E0"/>${arcs}${dots}<circle class="pulse2" cx="${hx}" cy="${hy}" r="9" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="${hx}" cy="${hy}" r="9" fill="var(--accent)" stroke="#FFFFFF" stroke-width="2.5"/><text x="${hx - 14}" y="${hy + 22}" font-size="15" font-weight="600" fill="#16181D" text-anchor="end" font-family="IBM Plex Sans, sans-serif">${esc(home.name || '')}</text></svg>`;
 }

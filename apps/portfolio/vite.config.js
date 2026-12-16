@@ -29,7 +29,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.crossref.org",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.crossref.org https://fonts.googleapis.com https://fonts.gstatic.com",
   "media-src 'self' https:",
   "frame-src 'none'",
   "object-src 'none'",

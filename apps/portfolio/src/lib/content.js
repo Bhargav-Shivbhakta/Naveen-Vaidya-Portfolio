@@ -94,7 +94,20 @@ async function readSupabase(cfg) {
  *    so a new field inside list items must have a safe default where it is read.
  */
 export const MIGRATIONS = {
-  // 1: (c) => { c.example = c.oldExample; delete c.oldExample; return c; },
+  // Version 1 to 2 (December 2026): the Research page drops "How we work" and "How we model",
+  // and its four area blocks become one editable list of research areas.
+  1: (c) => {
+    const r = c.lab?.research;
+    if (!r) return c;
+    const gone = ['how', 'models'];
+    if (Array.isArray(r.sectionOrder)) r.sectionOrder = r.sectionOrder.filter((id) => !gone.includes(id));
+    if (Array.isArray(r.hidden)) r.hidden = r.hidden.filter((id) => !gone.includes(id));
+    if (Array.isArray(r.rail)) r.rail = r.rail.filter((x) => !['s-how', 's-models'].includes(x?.id));
+    delete r.how;
+    delete r.models;
+    if (r.areas && !Array.isArray(r.areas.groups)) delete r.areas; // refilled from content.json
+    return c;
+  },
 };
 
 function isPlainObject(v) {

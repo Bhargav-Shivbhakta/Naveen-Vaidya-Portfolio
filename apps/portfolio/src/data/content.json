@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "settings": {
     "layout": "1",
     "theme": "sdsu-classic",
@@ -2102,8 +2102,6 @@
       "sectionOrder": [
         "areas",
         "projects",
-        "how",
-        "models",
         "funding",
         "work"
       ],
@@ -2116,14 +2114,6 @@
         {
           "id": "s-projects",
           "label": "Current projects"
-        },
-        {
-          "id": "s-how",
-          "label": "How we work"
-        },
-        {
-          "id": "s-models",
-          "label": "How we model"
         },
         {
           "id": "s-funding",
@@ -2175,79 +2165,122 @@
       },
       "areas": {
         "heading": "Research areas",
-        "lead": "Our work falls into four areas. The bars show how many papers each area produced every year.",
-        "keyPapersLabel": "Key papers",
-        "seeAll": "See all {n} papers",
-        "items": [
+        "lead": "Every disease and question in our published papers. Each count grows as new papers arrive.",
+        "countLabel": "{n} papers",
+        "countLabelOne": "1 paper",
+        "groups": [
           {
-            "id": "hiv",
-            "text": "How HIV behaves inside the body. We study hidden reservoirs, infection in the brain, the timing and choice of treatment, and how drugs of abuse change the course of infection.",
-            "keyPapers": [
+            "title": "Diseases",
+            "items": [
               {
-                "title": "Spatiotemporal dynamics of HIV in the brain",
-                "venue": "Journal of Mathematical Biology, 2026"
+                "name": "HIV",
+                "search": "HIV",
+                "text": ""
               },
               {
-                "title": "Immediate antiviral therapy appears to restrict resting CD4+ cell HIV-1 infection without accelerating the decay of latent infection",
-                "venue": "Proceedings of the National Academy of Sciences, 2012"
+                "name": "COVID-19",
+                "search": "COVID-19",
+                "text": ""
               },
               {
-                "title": "Modeling antiretroviral treatment to mitigate HIV in the brain: impact of the blood-brain barrier",
-                "venue": "Bulletin of Mathematical Biology, 2023"
+                "name": "Influenza",
+                "search": "influenza",
+                "text": ""
+              },
+              {
+                "name": "Mosquito and tick borne diseases",
+                "search": "vector",
+                "text": ""
+              },
+              {
+                "name": "Malaria",
+                "search": "malaria",
+                "text": ""
+              },
+              {
+                "name": "Dengue",
+                "search": "dengue",
+                "text": ""
+              },
+              {
+                "name": "Rabies",
+                "search": "rabies",
+                "text": ""
+              },
+              {
+                "name": "Typhoid",
+                "search": "typhoid",
+                "text": ""
+              },
+              {
+                "name": "Coral reef disease",
+                "search": "coral",
+                "text": ""
+              },
+              {
+                "name": "Tuberculosis",
+                "search": "tuberculosis",
+                "text": ""
+              },
+              {
+                "name": "Zika",
+                "search": "zika",
+                "text": ""
+              },
+              {
+                "name": "Measles",
+                "search": "measles",
+                "text": ""
+              },
+              {
+                "name": "Hepatitis B",
+                "search": "hepatitis",
+                "text": ""
               }
             ]
           },
           {
-            "id": "covid",
-            "text": "How SARS‑CoV‑2 spreads between people and grows inside the body. Our models were built during the pandemic for Nepal, San Diego County and college campuses.",
-            "keyPapers": [
+            "title": "Questions across diseases",
+            "items": [
               {
-                "title": "Transmission dynamics of COVID-19 in Nepal: mathematical model uncovering effective controls",
-                "venue": "Journal of Theoretical Biology, 2021; Shankar Raj Pant Research Award"
+                "name": "Climate and disease",
+                "search": "climate",
+                "text": ""
               },
               {
-                "title": "Modeling within-host dynamics of SARS-CoV-2 infection: a case study in ferrets",
-                "venue": "Viruses, 2021"
+                "name": "Treatment",
+                "search": "treatment",
+                "text": ""
               },
               {
-                "title": "Effectiveness of alternative spring break schedules on reducing COVID-19 incidence on college campuses",
-                "venue": "Scientific Reports, 2022"
-              }
-            ]
-          },
-          {
-            "id": "vector",
-            "text": "How temperature, seasons and travel shape diseases carried by mosquitoes and ticks, like dengue, malaria, Zika and Lyme disease.",
-            "keyPapers": [
-              {
-                "title": "Impact of spatially heterogeneous temperature on the dynamics of dengue epidemics",
-                "venue": "Discrete and Continuous Dynamical Systems B, 2019"
+                "name": "Immune response",
+                "search": "immune",
+                "text": ""
               },
               {
-                "title": "Modeling malaria transmission in Nepal: impact of imported cases through cross-border mobility",
-                "venue": "Journal of Biological Dynamics, 2022"
+                "name": "Vaccination",
+                "search": "vaccination",
+                "text": ""
               },
               {
-                "title": "Modeling Zika virus transmission dynamics: parameter estimates, disease characteristics, and prevention",
-                "venue": "Scientific Reports, 2019"
-              }
-            ]
-          },
-          {
-            "id": "more",
-            "text": "Avian and pandemic influenza, measles, rabies, hepatitis B, typhoid and even disease in coral reefs.",
-            "keyPapers": [
-              {
-                "title": "Avian influenza dynamics under periodic environmental conditions",
-                "venue": "SIAM Journal on Applied Mathematics, 2015"
+                "name": "Drugs of abuse",
+                "search": "drugs of abuse",
+                "text": ""
               },
               {
-                "title": "Early events in hepatitis B infection: the role of inoculum dose",
-                "venue": "Proceedings of the Royal Society B, 2021"
+                "name": "Inside the body",
+                "search": "within-host",
+                "text": ""
               },
               {
-                "title": "Modeling measles transmission in adults and children: implications to vaccination for eradication",
-                "venue": "Infectious Disease Modelling, 2024"
+                "name": "Networks",
+                "search": "network",
+                "text": ""
+              },
+              {
+                "name": "Machine learning",
+                "search": "machine learning",
+                "text": ""
               }
             ]
           }
@@ -2257,96 +2290,6 @@
         "heading": "Current projects",
         "lead": "The questions our students are working on right now.",
         "items": []
-      },
-      "how": {
-        "heading": "How we work",
-        "lead": "Every project follows the same cycle. Each answer raises new questions, so it starts again.",
-        "stepLabel": "Step {n} of {total}",
-        "again": "then the cycle starts again",
-        "secondsPerStep": 3.8,
-        "steps": [
-          {
-            "short": "The problem",
-            "title": "See a real problem",
-            "text": "An outbreak, a treatment that stops working, a disease reaching new places.",
-            "icon": "globe"
-          },
-          {
-            "short": "The question",
-            "title": "Ask a sharp question",
-            "text": "We read earlier studies, find what is still unknown, and turn it into a question whose answer helps.",
-            "icon": "search"
-          },
-          {
-            "short": "Data",
-            "title": "Collect and explore the data",
-            "text": "We gather case counts, patient records and climate measurements, clean them, and use data science to explore patterns before we model.",
-            "icon": "data"
-          },
-          {
-            "short": "Math and ML models",
-            "title": "Build math and machine learning models",
-            "text": "Mathematical equations describe how a virus grows or spreads, and machine learning models learn directly from the data. We often combine the two.",
-            "icon": "fx"
-          },
-          {
-            "short": "Test and predict",
-            "title": "Test, fit and predict",
-            "text": "We fit the models to data with statistics and machine learning, check them against what really happened, and forecast what comes next.",
-            "icon": "trend"
-          },
-          {
-            "short": "Real impact",
-            "title": "Put it to work",
-            "text": "Compare treatments and prevention plans, then share the results with doctors, health teams and other scientists.",
-            "icon": "bars"
-          }
-        ],
-        "linkLabel": "See the tools we use in step 4",
-        "linkHref": "#s-models"
-      },
-      "models": {
-        "heading": "How we model",
-        "lead": "Every question needs the right tool. These are the methods we use most, each with a paper where it does the heavy lifting.",
-        "exampleLabel": "Example",
-        "items": [
-          {
-            "icon": "eq",
-            "title": "Equations of change",
-            "text": "Differential equations that follow cells, viruses and people as they move from healthy to infected to recovered over time.",
-            "example": "HIV dynamics with immune responses, 2016"
-          },
-          {
-            "icon": "space",
-            "title": "Space and temperature",
-            "text": "Models where place matters, from HIV moving through the brain to dengue in towns with uneven temperatures.",
-            "example": "Spatiotemporal dynamics of HIV in the brain, 2026"
-          },
-          {
-            "icon": "ctrl",
-            "title": "Best use of limited resources",
-            "text": "Optimal control theory finds the treatment or vaccination plan that does the most good with what a health system can afford.",
-            "example": "Controlling rabies epidemics in Nepal with limited resources, 2020"
-          },
-          {
-            "icon": "fit",
-            "title": "Fitting models to data",
-            "text": "We estimate unknown rates from real case counts and lab results, so a model matches what actually happened.",
-            "example": "Modeling Zika virus transmission dynamics, 2019"
-          },
-          {
-            "icon": "ml",
-            "title": "Machine learning",
-            "text": "Statistical and machine learning methods turn surveillance data into reproduction numbers, risk estimates and forecasts.",
-            "example": "Data driven models for the risk of infection and hospitalization during a pandemic, 2023"
-          },
-          {
-            "icon": "steps",
-            "title": "Models in steps of time",
-            "text": "Discrete models follow an outbreak day by day or week by week, the way health data is actually reported.",
-            "example": "Stability of explicit and implicit discrete epidemic models, 2024"
-          }
-        ]
       },
       "funding": {
         "heading": "Funding",
