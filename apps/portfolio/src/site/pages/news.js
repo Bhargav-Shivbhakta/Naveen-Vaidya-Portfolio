@@ -23,7 +23,7 @@ ${h.img ? `<div class="hl-vis"><img src="${esc(url(h.img))}" alt="${esc(h.alt)}"
   const pr = press.map((p, i) => `<article class="press tone-${esc(p.tone || 'beige')}"${i >= L.press ? ' data-extra hidden' : ''}>
 <div class="press-card"><span class="py">${esc(p.year)}</span><span class="po${p.outlet.length > 22 ? ' long' : ''}">${esc(p.outlet)}</span></div>
 <p>${esc(p.text)}</p>
-${shown(p.href) ? `<a class="text-link press-link" href="${esc(p.href)}" target="_blank" rel="noopener">${esc(n.pressLinkLabel || 'Read the article')}<span class="sr-only">: ${esc(p.outlet)} (opens in a new tab)</span></a>` : ''}
+${shown(p.href) ? `<a class="text-link press-link" href="${esc(url(p.href))}" target="_blank" rel="noopener">${esc(n.pressLinkLabel || 'Read the article')}<span class="sr-only">: ${esc(p.outlet)} (opens in a new tab)</span></a>` : ''}
 </article>`).join('');
 
   const tk = talks.map((t, i) => `<li${i >= L.talks ? ' data-extra hidden' : ''}><span class="td">${esc(t.date)}</span><span class="tk">${esc(t.kind)}</span><span class="tv">${esc(t.venue)}</span></li>`).join('');

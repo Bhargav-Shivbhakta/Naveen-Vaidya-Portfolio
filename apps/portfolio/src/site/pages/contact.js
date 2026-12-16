@@ -76,7 +76,7 @@ function render(c) {
 <div class="c-details">
 <dl class="c-dl">${dl}</dl>
 ${tiles ? `<h2 class="c-h">${esc(pg.onlineHeading)}</h2><div class="tiles">${tiles}</div>` : ''}
-${pg.visiting ? `<h2 class="c-h">${esc(pg.visitingHeading)}</h2><p class="c-visit">${esc(pg.visiting)}</p>${ct.mapUrl ? `<a class="text-link dir" href="${esc(ct.mapUrl)}" target="_blank" rel="noopener">${esc(pg.directionsLabel || 'Get directions')}<span class="sr-only"> (opens in a new tab)</span></a>` : ''}` : ''}
+${pg.visiting ? `<h2 class="c-h">${esc(pg.visitingHeading)}</h2><p class="c-visit">${esc(pg.visiting)}</p>${ct.mapUrl ? `<a class="text-link dir" href="${esc(url(ct.mapUrl))}" target="_blank" rel="noopener">${esc(pg.directionsLabel || 'Get directions')}<span class="sr-only"> (opens in a new tab)</span></a>` : ''}` : ''}
 <div class="c-logo"><img src="${esc(url(p.logo))}" alt="${esc(p.university)}" width="176" height="44"><span>${esc(p.department)}<br>${esc(p.college)}</span></div>
 </div>
 <div class="c-form-card">

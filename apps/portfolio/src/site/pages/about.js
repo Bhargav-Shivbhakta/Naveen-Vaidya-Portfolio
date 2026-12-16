@@ -52,7 +52,7 @@ ${tabs('rec', a.recognitionHeading, [
   ])}</section>
 <section id="s-outside" aria-labelledby="h-out" class="a-sec"><h2 id="h-out" class="section-title">${esc(a.outsideHeading)}</h2>
 <p class="o-head">${esc(o.headline)}</p><p class="o-text">${esc(o.text)}</p>
-${v.href ? `<a class="video" href="${esc(v.href)}" target="_blank" rel="noopener" aria-label="${esc([v.cta || 'Watch on YouTube', v.label || v.title].filter(Boolean).join(': '))} (opens in a new tab)"><img src="${esc(url(v.cover))}" alt="${esc(v.alt)}" width="745" height="374" loading="lazy"><span class="play" aria-hidden="true"><span class="dot"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5 L12 7 L3 12.5 Z" fill="#FFFFFF"></path></svg></span>${esc(v.cta || 'Watch on YouTube')}</span></a>
+${v.href ? `<a class="video" href="${esc(url(v.href))}" target="_blank" rel="noopener" aria-label="${esc([v.cta || 'Watch on YouTube', v.label || v.title].filter(Boolean).join(': '))} (opens in a new tab)"><img src="${esc(url(v.cover))}" alt="${esc(v.alt)}" width="745" height="374" loading="lazy"><span class="play" aria-hidden="true"><span class="dot"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5 L12 7 L3 12.5 Z" fill="#FFFFFF"></path></svg></span>${esc(v.cta || 'Watch on YouTube')}</span></a>
 <div class="v-cap"><div class="v-t">${esc(v.title)}</div><div class="v-c">${esc(v.credits)}</div></div>` : ''}
 ${a.community ? `<h3 class="comm-h">${esc(a.communityHeading || 'Community')}</h3><p class="o-text">${esc(a.community)}</p>` : ''}
 </section>

@@ -15,7 +15,9 @@ export const initials = (n) => { const p = String(n || '').split(/[\s.]+/).filte
 /** A link with the right target: new tab for other websites. */
 export function href(h) {
   if (!h) return '';
-  return /^https?:/i.test(h) ? ` href="${esc(h)}" target="_blank" rel="noopener"` : ` href="${esc(url(h))}"`;
+  const safe = url(h);
+  if (!safe) return ' href="#"';
+  return /^https?:/i.test(safe) ? ` href="${esc(safe)}" target="_blank" rel="noopener"` : ` href="${esc(safe)}"`;
 }
 
 export function button(b, kind) {

@@ -36,10 +36,15 @@ export function root() {
   return document.documentElement.dataset.root || '';
 }
 
+const SAFE_SCHEME = /^(https?:|mailto:|tel:|data:image\/(png|jpe?g|webp|gif);|blob:)/i;
+
 /** Resolve a link or image path from content.json for the current page. */
 export function url(h) {
   if (!h) return '';
-  if (/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(h)) return h;
+  h = String(h).trim();
+  // Only web, email, phone and image addresses. Blocks javascript: and other schemes that run code.
+  if (/^[a-z][a-z0-9+.-]*:/i.test(h)) return SAFE_SCHEME.test(h) ? h : '';
+  if (/^(#|\/\/)/.test(h)) return h;
   if (h.startsWith('/')) return h;
   return root() + h;
 }
@@ -50,7 +55,9 @@ export function isExternal(h) {
 
 /** Attributes for a link that opens in a new tab when external. */
 export function linkAttrs(h) {
-  return isExternal(h) ? ` href="${esc(h)}" target="_blank" rel="noopener"` : ` href="${esc(url(h))}"`;
+  const safe = url(h);
+  if (!safe) return ' href="#"';
+  return isExternal(safe) ? ` href="${esc(safe)}" target="_blank" rel="noopener"` : ` href="${esc(safe)}"`;
 }
 
 /** Inline style for a photo: the focus point and zoom chosen in the editor's Photos screen. */
@@ -139,7 +146,7 @@ export function renderHeader(c, active) {
   const logo = `<img class="logo-std" src="${esc(url(p.logo))}" alt="${esc(p.university)}" width="160" height="40"><img class="logo-rev" src="${esc(url(p.logoReversed))}" alt="${esc(p.university)}" width="160" height="40">`;
   const links = NAV.map(([label, href]) => `<a class="nav-link" href="${esc(url(href))}"${label === active ? ' aria-current="page"' : ''}>${label}</a>`).join('');
   const menuLinks = NAV.map(([label, href]) => `<li><a href="${esc(url(href))}"${label === active ? ' aria-current="page"' : ''}>${label}</a></li>`).join('');
-  const cvLink = cv ? `<a class="cv-btn" href="${esc(cv)}" target="_blank" rel="noopener">Download CV</a>` : '';
+  const cvLink = cv ? `<a class="cv-btn" href="${esc(url(cv))}" target="_blank" rel="noopener">Download CV</a>` : '';
   return `<a class="skip-link" href="#main">Skip to content</a>
 <div class="site-header-bar"><div class="wrap"><header class="site-header">
 <a class="brand" href="${esc(url('index.html'))}" aria-label="${esc(p.name)}, home">${logo}</a>
@@ -190,13 +197,13 @@ export function renderFooter(c) {
     [l.linkedin, 'LinkedIn', 'LinkedIn profile', icon.card(ink)],
     [l.dept, l.deptLabel || 'Department', 'SDSU Department of Mathematics and Statistics', icon.building(ink)],
   ].filter((x) => x[0]).map(([h, label, more, ic]) => [h, label, more.includes(label) ? more : `${label}, ${more}`, ic]).map(([h, label, aria, ic]) => isExternal(h)
-    ? `<a href="${esc(h)}" target="_blank" rel="noopener" aria-label="${esc(aria)} (opens in a new tab)">${ic}${esc(label)}</a>`
+    ? `<a href="${esc(url(h))}" target="_blank" rel="noopener" aria-label="${esc(aria)} (opens in a new tab)">${ic}${esc(label)}</a>`
     : `<a href="${esc(url(h))}" aria-label="${esc(aria)}">${ic}${esc(label)}</a>`).join('');
   return `<footer class="site-footer"><div class="wrap footer-in">
 <div class="f-name"><div class="n">${esc(p.name)}</div><div class="t">${esc(p.footerTitle || '')}</div></div>
 <div class="f-contact">
 <div class="f-row">${email1 ? `<span class="f-item">${icon.mail(hot)}<a href="mailto:${esc(email1)}">${esc(email1)}</a><button type="button" class="copy-btn" data-copy="${esc(email1)}" aria-label="Copy ${esc(email1)}">Copy</button></span>` : ''}${moreEmails.map((e) => `<span class="f-item"><a href="mailto:${esc(e)}">${esc(e)}</a></span>`).join('')}</div>
-<div class="f-row">${ct.phone ? `<span class="f-item">${icon.phone(hot)}<a href="tel:${esc(ct.phoneHref || ct.phone)}">${esc(ct.phone)}</a></span>` : ''}${addr ? `<span class="f-item">${icon.pin(hot)}<a href="${esc(ct.mapUrl || '#')}" target="_blank" rel="noopener">${esc(addr)}</a></span>` : ''}</div>
+<div class="f-row">${ct.phone ? `<span class="f-item">${icon.phone(hot)}<a href="tel:${esc(ct.phoneHref || ct.phone)}">${esc(ct.phone)}</a></span>` : ''}${addr ? `<span class="f-item">${icon.pin(hot)}<a href="${esc(url(ct.mapUrl) || '#')}" target="_blank" rel="noopener">${esc(addr)}</a></span>` : ''}</div>
 </div>
 <nav class="f-profiles" aria-label="Profiles">${prof}</nav>
 </div></footer>`;

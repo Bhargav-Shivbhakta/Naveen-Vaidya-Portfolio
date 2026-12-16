@@ -17,7 +17,7 @@ function researchHtml(h) {
   const target = url('dimolab/research.html#s-areas');
   (h.researchLinks || []).forEach((w) => {
     const e = esc(w);
-    txt = txt.replace(e, `<a href="${esc(target)}">${e}</a>`);
+    txt = txt.replace(e, `<a href="${esc(url(target))}">${e}</a>`);
   });
   return txt;
 }

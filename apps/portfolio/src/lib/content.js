@@ -5,15 +5,53 @@ import seed from '../data/content.json';
 const DEMO_KEY = 'nv-published';
 const PREVIEW_KEY = 'nv-preview';
 
-/** The editor's "Preview on my site" opens a page with ?preview=1 and the draft in localStorage. */
+/**
+ * Preview mode. The editor's Preview opens a page with ?preview=1 and the draft in localStorage.
+ * The tab then stays in preview while the professor moves between pages (sessionStorage flag),
+ * until he presses "Exit preview" or closes the tab. ?preview=0 also ends it.
+ */
+const PREVIEW_ON = 'nv-preview-on';
+
+export function isPreview() {
+  try {
+    const q = new URLSearchParams(location.search).get('preview');
+    if (q === '0') sessionStorage.removeItem(PREVIEW_ON);
+    else if (q !== null) sessionStorage.setItem(PREVIEW_ON, '1');
+    return sessionStorage.getItem(PREVIEW_ON) === '1';
+  } catch {
+    return false;
+  }
+}
+
 function readPreview() {
   try {
-    if (!new URLSearchParams(location.search).has('preview')) return null;
+    if (!isPreview()) return null;
     const raw = localStorage.getItem(PREVIEW_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
+}
+
+/** A bar across the top of every page while previewing, with a way out. */
+function showPreviewBar() {
+  if (typeof document === 'undefined' || document.getElementById('nv-preview-bar')) return;
+  const bar = document.createElement('div');
+  bar.id = 'nv-preview-bar';
+  bar.setAttribute('role', 'status');
+  bar.style.cssText = 'position:sticky;top:0;z-index:1000;display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:#16181D;color:#FFFFFF;font:500 15px/1.4 system-ui,sans-serif';
+  const text = document.createElement('span');
+  text.textContent = 'Preview of your changes. Only you can see this until you publish.';
+  const exit = document.createElement('a');
+  const live = new URL(location.href);
+  live.searchParams.set('preview', '0');
+  exit.href = live.pathname + live.search + live.hash;
+  exit.textContent = 'Exit preview';
+  exit.style.cssText = 'color:#FFFFFF;text-decoration:underline;text-underline-offset:3px;font-weight:600';
+  bar.append(text, exit);
+  const place = () => document.body.prepend(bar);
+  if (document.body) place();
+  else document.addEventListener('DOMContentLoaded', place, { once: true });
 }
 
 export function supabaseConfig() {
@@ -94,7 +132,10 @@ let cache;
 export async function getContent() {
   if (cache) return cache;
   const preview = readPreview();
-  if (preview) return (cache = prepareContent(preview) ?? seed);
+  if (preview) {
+    showPreviewBar();
+    return (cache = prepareContent(preview) ?? seed);
+  }
   const cfg = supabaseConfig();
   const remote = cfg ? await readSupabase(cfg) : null;
   cache = prepareContent(remote) ?? prepareContent(readDemo()) ?? seed;
