@@ -1,0 +1,16 @@
+import"./content-DMltnjbj.js";import{b as y,l as S,k as m,d as j,e as t,u as h,f as p,c as H,o as L}from"./common-C7IcCfBe.js";function x(i){var o;const a=(i.grants||[]).filter(l=>l.featured).length;return(((o=i.home)==null?void 0:o.stats)||[]).map(l=>{let d=l.value;return l.auto&&l.id==="nsf"&&a&&(d=String(a)),`<div class="stat"><div class="stat-v">${t(d)}</div><div class="stat-l">${t(l.label)}</div></div>`}).join("")}function T(i){let a=t(i.research||"");const s=h("dimolab/research.html#s-areas");return(i.researchLinks||[]).forEach(o=>{const l=t(o);a=a.replace(l,`<a href="${t(h(s))}">${l}</a>`)}),a}function A(i){var u,b;const a=i.person||{},s=i.home||{},o=S(i),l=new Set(s.hidden||[]),d=s.sectionOrder||[],r=e=>`style="--order:${Math.max(0,d.indexOf(e))}"`,n=e=>!l.has(e),g=[...[...(((u=i.news)==null?void 0:u.highlights)||[]).filter(e=>m(e,"home","highlights")),...(((b=i.news)==null?void 0:b.press)||[]).filter(e=>m(e,"home",null))].map(e=>({text:[e.title||e.text,e.date||e.year].filter(Boolean).join(", "),href:e.href,pinned:!0})),...s.latest||[]].filter(e=>j(e.text)),f=g.filter(e=>m(e,"home")).concat(g.filter(e=>!m(e,"home"))).slice(0,o.homeLatest),c=s.selectedWork||{},w=(a.nameLines&&a.nameLines.length?a.nameLines:[a.name]).map(t).join("<br>"),k=t(s.dimoLine||"").replace(t(s.dimoLinkText||"\0"),`<a href="${t(h(s.dimoHref))}">${t(s.dimoLinkText)}</a>`),v=(s.buttons||[]).filter(e=>e.label&&e.href).map(e=>`<a class="btn ${e.primary?"btn-primary":"btn-outline"}"${p(e.href)}>${t(e.label)}</a>`).join(""),$=a.portrait||{};return`<div class="home-grid wrap">
+${n("photo")?`<figure class="h-photo" ${r("photo")}><img src="${t(h($.src))}" alt="${t($.alt)}" style="${H($,"50% 12%")}" width="600" height="800" fetchpriority="high"></figure>`:""}
+<div class="h-copy">
+${n("name")?`<div class="h-top" ${r("name")}><h1 class="h-name">${w}</h1>
+<p class="h-title">${t(a.titleLine1)}<br>${t(a.titleLine2)}</p>
+${a.tagline?`<p class="h-tag">${t(a.tagline)}</p>`:""}</div>`:""}
+${n("dimo")&&s.dimoLine?`<div class="h-dimo" ${r("dimo")}><p class="d1">${k}</p>${s.dimoSub?`<p class="d2">${t(s.dimoSub)}</p>`:""}</div>`:""}
+${n("numbers")?`<div class="h-stats stats" ${r("numbers")}>${x(i)}</div>`:""}
+${n("buttons")&&v?`<div class="h-buttons" ${r("buttons")}>${v}</div>`:""}
+</div>
+<div class="h-glance">
+${n("research")&&s.research?`<div class="g-cell g-research" ${r("research")}><h2 class="g-label">${t(s.researchLabel||"Research")}</h2><p class="g-big">${T(s)}</p></div>`:""}
+${n("work")&&c.title?`<div class="g-cell g-work" ${r("work")}><h2 class="g-label">${t(s.workLabel||"Selected work")}</h2><a class="g-big g-work-title"${p(c.href)}>${t(c.title)}</a><p class="g-small"><em>${t(c.venue)}</em>, ${t(c.year)}. <a class="g-all" href="${t(h("dimolab/publications.html"))}">${t(s.allPapersLabel||"All papers")}</a></p></div>`:""}
+${n("latest")&&f.length?`<div class="g-cell g-latest" ${r("latest")}><h2 class="g-label">${t(s.latestLabel||"Latest")}</h2>${f.map(e=>e.href?`<a class="g-news"${p(e.href)}>${L(e.text)}</a>`:`<p class="g-news">${L(e.text)}</p>`).join("")}</div>`:""}
+</div>
+</div>`}y({active:"Home"}).then(i=>{const a=document.getElementById("main");a.innerHTML=A(i),a.classList.add("home")});
