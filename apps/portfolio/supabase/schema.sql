@@ -188,8 +188,15 @@ language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  wait_days int := 30;
+  raw text;
 begin
-  if exists (select 1 from public.join_requests where lower(email) = lower(new.email) and at > now() - interval '30 days') then
+  -- Days between two requests from the same email: the professor sets this in the editor
+  -- (Join the lab, Rules). Read from the published content, kept between 1 and 365.
+  select content #>> '{lab,join,form,daysBetween}' into raw from public.site_content where id = 'published';
+  if raw ~ '^[0-9]{1,3}$' then wait_days := greatest(1, least(365, raw::int)); end if;
+  if exists (select 1 from public.join_requests where lower(email) = lower(new.email) and at > now() - make_interval(days => wait_days)) then
     raise exception 'We already have a recent request from this email.';
   end if;
   if (select count(*) from public.join_requests where at > now() - interval '1 minute') >= 10 then

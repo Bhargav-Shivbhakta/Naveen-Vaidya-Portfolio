@@ -1,0 +1,57 @@
+-- Checks that the Row Level Security rules in schema.sql do what docs/security/README.md says.
+-- Run after supabase-stand-ins.sql and schema.sql. Any failed check stops with an error.
+\set ON_ERROR_STOP 1
+
+insert into public.site_content (id, content) values
+  ('published', '{"lab":{"join":{"form":{"daysBetween":"2"}}}}'),
+  ('draft', '{"note":"draft only"}')
+on conflict (id) do update set content = excluded.content;
+
+create or replace function pg_temp.expect_error(sql text, what text) returns void language plpgsql as $$
+begin
+  execute sql;
+  raise exception 'FAILED: % was allowed', what;
+exception when others then
+  if sqlerrm like 'FAILED:%' then raise; end if;
+end $$;
+
+create or replace function pg_temp.check(ok boolean, what text) returns void language plpgsql as $$
+begin
+  if not coalesce(ok, false) then raise exception 'FAILED: %', what; end if;
+end $$;
+
+-- A visitor
+set role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', false);
+select pg_temp.check((select count(*) = 1 from public.site_content where id = 'published'), 'visitor reads the published site');
+select pg_temp.check((select count(*) = 0 from public.site_content where id = 'draft'), 'visitor cannot read the draft');
+select pg_temp.expect_error($$update public.site_content set content = '{}' where id = 'published'$$, 'visitor changing the site');
+select pg_temp.expect_error($$select count(*) from public.messages$$, 'visitor reading messages');
+select pg_temp.expect_error($$select count(*) from public.settings$$, 'visitor reading settings');
+insert into public.messages (topic, name, email, subject, body) values ('t', 'A', 'a@example.org', 's', 'A test message that is long enough.');
+insert into public.join_requests (id, path, name, email) values (gen_random_uuid(), 'ug', 'Student', 'student@example.org');
+select pg_temp.expect_error($$insert into public.join_requests (id, path, name, email) values (gen_random_uuid(), 'ug', 'Student', 'STUDENT@example.org')$$, 'a second request from the same email within the days he set');
+select pg_temp.expect_error($$insert into public.join_requests (id, path, name, email, link) values (gen_random_uuid(), 'ug', 'X', 'x@example.org', 'javascript:alert(1)')$$, 'a link that is not https');
+select pg_temp.expect_error($$insert into public.join_requests (id, path, name, email) values (gen_random_uuid(), 'boss', 'X', 'y@example.org')$$, 'an unknown path');
+reset role;
+
+-- Someone signed in who is not the owner
+set role authenticated;
+select set_config('request.jwt.claims', '{"role":"authenticated","email":"someone@example.org"}', false);
+select pg_temp.check((select count(*) = 0 from public.messages), 'a stranger sees no messages');
+select pg_temp.check((select count(*) = 0 from public.join_requests), 'a stranger sees no join requests');
+select pg_temp.check((select count(*) = 0 from public.site_content where id = 'draft'), 'a stranger cannot read the draft');
+update public.site_content set content = '{"changed":true}' where id = 'published';
+reset role;
+select pg_temp.check((select not (content ? 'changed') from public.site_content where id = 'published'), 'a stranger cannot change the site');
+
+-- The owner, whatever the capital letters in his email
+set role authenticated;
+select set_config('request.jwt.claims', '{"role":"authenticated","email":"NVaidya@SDSU.edu"}', false);
+select pg_temp.check((select count(*) = 1 from public.messages), 'the owner reads messages');
+select pg_temp.check((select count(*) = 1 from public.join_requests), 'the owner reads join requests');
+update public.site_content set content = jsonb_set(content, '{edited}', 'true') where id = 'published';
+reset role;
+select pg_temp.check((select content ? 'edited' from public.site_content where id = 'published'), 'the owner changes the site');
+
+select 'All database security checks passed' as result;

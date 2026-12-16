@@ -1,6 +1,6 @@
 # Writing rules
 
-Every word on the portfolio and DiMoLab sites should sound like one person: Naveen Vaidya. The full version lives in the Claude doc "Website writing rules". The admin writing check enforces the first five checklist items.
+Every word on the personal and DiMoLab sites should sound like one person, Dr. Naveen K. Vaidya, writing plainly. The editor's writing check and `npm run check:writing` enforce the rules that a machine can check. The rest are for people and AI tools to follow.
 
 ## Voice
 
@@ -18,11 +18,18 @@ Also avoid: "not X but Y", lists of three for rhythm, rhetorical questions, big 
 
 ## Punctuation
 
+- No colons or semicolons in sentences. Write two sentences instead.
 - No em dashes or spaced dashes in sentences.
 - No hyphenated phrases in sentences. Rewrite them in plain words.
 - Keep hyphens and dashes that belong to names or facts: COVID-19, SARS-CoV-2, paper titles, people's names, grant numbers, phone numbers, the University of Missouri–Kansas City, year ranges like 2020–2023.
 - Curly apostrophes and quotes (’ “ ”).
 - No Oxford comma. No full stop at the end of headings, labels, buttons or fragment captions.
+
+## What never goes on a public page
+
+- Notes about how the site works, such as "this updates by itself", "added automatically", "coming soon" or "edit this in the admin".
+- Placeholders, sample text or test entries.
+- Apologies, filler or the same idea said twice. Each sentence adds something new, and no word is repeated close together.
 
 ## Facts
 

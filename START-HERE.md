@@ -30,12 +30,12 @@ Pick the part you need.
 Open Terminal (Mac) or PowerShell (Windows) and run
 
 ```
-git clone https://github.com/Bhargav-Shivbhakta/Naveen-Vaidya-Portfolio.git
+git clone https://github.com/DiMoLab/Naveen-Vaidya-Portfolio.git
 cd Naveen-Vaidya-Portfolio
 git checkout feat/live-site
 ```
 
-The newest work sits on the `feat/live-site` branch until pull request #2 is merged. After the merge, skip the last line.
+Before your copy exists (step B1), use Bhargav's address, `https://github.com/Bhargav-Shivbhakta/Naveen-Vaidya-Portfolio.git`, instead. Skip the last line once his work is merged into `main`.
 
 ### A3. Start the site
 
@@ -68,12 +68,17 @@ This is the safe place to explore. Nothing you do here can break the real site.
 
 You do each step once. Steps B1 to B4 happen in your own accounts, so only you hold the passwords. Nobody else needs them, and they never go into the code.
 
-### B1. Decide who owns the repository on GitHub
+### B1. Put a copy of the repository in your GitHub account
 
-The site address comes from the GitHub account that owns the repository.
+The site address comes from the GitHub account that owns the repository. For the DiMoLab account it is `https://dimolab.github.io/Naveen-Vaidya-Portfolio/`.
 
-- **Stay as it is.** The site lives at `https://bhargav-shivbhakta.github.io/Naveen-Vaidya-Portfolio/`. Bhargav keeps control of GitHub settings.
-- **Move it to your account (recommended for the long run).** Bhargav opens **Settings**, then **General**, then **Transfer ownership** at the bottom, and enters your GitHub user name. The site then lives at `https://<your user name>.github.io/Naveen-Vaidya-Portfolio/`. Keep the name `Naveen-Vaidya-Portfolio`. If the name changes, the line `const base = process.env.BASE ?? '/Naveen-Vaidya-Portfolio/';` in `apps/portfolio/vite.config.js` has to change to match.
+1. Sign in to GitHub as **DiMoLab** and open **github.com/new/import**.
+2. Paste the address of Bhargav's repository, `https://github.com/Bhargav-Shivbhakta/Naveen-Vaidya-Portfolio`.
+3. Set **Owner** to DiMoLab and **Repository name** to `Naveen-Vaidya-Portfolio`, with the same capital letters, and choose **Public**.
+4. Press **Begin import** and wait until it says it is done.
+5. Open **Settings**, **Collaborators**, **Add people**, and add Bhargav with **Write** access so he can keep maintaining the code.
+
+Keep the name `Naveen-Vaidya-Portfolio`. If it ever changes, the line `const base = process.env.BASE ?? '/Naveen-Vaidya-Portfolio/';` in `apps/portfolio/vite.config.js` must change to match.
 
 A custom address such as a university domain is possible later. Ask SDSU IT for the DNS record and add it under **Settings**, **Pages**, **Custom domain**.
 
@@ -104,13 +109,15 @@ Never paste the **service_role** key or the database password anywhere, in GitHu
 1. In GitHub, open **Settings**, then **Pages**.
 2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
 
-### B5. Merge the pull request
+### B5. Build and publish the site
 
-1. Open **Pull requests**, then #2.
-2. Wait for the green check. It means the site was built and all tests passed.
-3. Press **Merge pull request**.
+Bhargav merges his latest work into `main` before you import, so your copy starts complete.
 
-GitHub then builds the site with your keys and publishes it. Watch it under **Actions**. It takes about five minutes. The workflow runs again by itself on every later change to `main`.
+1. Open **Actions** in your repository. If GitHub asks, press **I understand my workflows, go ahead and enable them**.
+2. Open **Build, test and deploy**, press **Run workflow**, keep the branch on **main**, and press **Run workflow** again.
+3. Wait for the green check, about five minutes. It checks the rules, the writing, the database security and every page before it publishes.
+
+After this, every change to `main` builds and publishes by itself.
 
 ### B6. Check it works
 
@@ -152,6 +159,12 @@ History keeps every published change. For an extra copy, open Supabase, **Table 
 
 ---
 
+## Using an AI tool to change the code
+
+If you or a helper ask an AI tool (Claude, ChatGPT, Copilot or another) to change the website's code, tell it to read `AGENTS.md` first. Many tools do this by themselves. That file holds the rules that keep the site safe and editable, and GitHub checks them again on every change. A change that breaks a rule gets a red cross under **Actions** and cannot go live until it is fixed.
+
+For everyday changes to words, photos, people, papers and pages, you never need an AI tool or code. Use the editor.
+
 ## If something goes wrong
 
 | What you see | What to do |
@@ -169,4 +182,5 @@ History keeps every published change. For an extra copy, open Supabase, **Table 
 - Rules for changes are in [CONTRIBUTING.md](CONTRIBUTING.md). Security reporting is in [SECURITY.md](SECURITY.md).
 - `npm test` runs the browser tests. Run `npx playwright install chromium` once before the first time.
 - `npm run check:writing` checks the site text against the writing rules in [docs/content/writing-rules.md](docs/content/writing-rules.md).
+- `npm run check:rules` checks for secrets, broken content and missing safeguards. The rules themselves are in [AGENTS.md](AGENTS.md).
 - Facts that still need the professor's confirmation are listed in [docs/content](docs/content).

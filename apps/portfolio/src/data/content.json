@@ -2172,7 +2172,7 @@
       },
       "areas": {
         "heading": "Research areas",
-        "lead": "Every disease and question in our published papers. Each count grows as new papers arrive.",
+        "lead": "",
         "countLabel": "{n} papers",
         "countLabelOne": "1 paper",
         "groups": [
@@ -2513,7 +2513,7 @@
       },
       "boldName": "N. K. Vaidya",
       "submittedHeading": "Submitted or in revision",
-      "submittedNote": "Not yet published. Each one moves to its year once it is out.",
+      "submittedNote": "",
       "submittedJump": "Submitted",
       "submittedCount": ", plus {n} submitted"
     },

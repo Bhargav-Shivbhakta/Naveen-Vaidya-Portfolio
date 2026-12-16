@@ -18,7 +18,7 @@ export const PAGES = [
 ];
 
 /** Admin screens (hash routes) that need a signed in owner. */
-export const ADMIN_SCREENS = ['dashboard', 'messages', 'page/home', 'page/about', 'page/teaching', 'news', 'page/contact', 'page/lab-home', 'page/lab-research', 'page/lab-publications', 'page/lab-people', 'page/lab-news', 'page/lab-join', 'page/lab-site', 'join-requests', 'publications', 'photos', 'cv', 'history', 'themes', 'lists'];
+export const ADMIN_SCREENS = ['dashboard', 'messages', 'page/home', 'page/about', 'page/teaching', 'news', 'page/contact', 'page/lab-home', 'page/lab-research', 'page/lab-publications', 'page/lab-people', 'page/lab-news', 'page/lab-join', 'page/lab-site', 'join-requests', 'publications', 'photos', 'cv', 'history', 'themes', 'lists', 'pages'];
 
 /**
  * Serve Google Fonts as empty files (they are blocked on this machine), and record console errors.

@@ -41,6 +41,12 @@ const ROUTES = {
   pages: { screen: pages, nav: '#/pages', title: 'Pages' },
 };
 
+// The editor never runs inside another site's frame, so nobody can trick a click on it.
+if (window.top !== window.self) {
+  document.documentElement.innerHTML = '';
+  throw new Error('The editor cannot be shown inside another page.');
+}
+
 const root = document.getElementById('app');
 
 function parseHash() {

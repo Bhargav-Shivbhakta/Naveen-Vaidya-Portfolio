@@ -30,12 +30,16 @@ jobs:
           cache: npm
           cache-dependency-path: apps/portfolio/package-lock.json
       - run: npm ci
+      - name: Repository rules (secrets, content shape, migrations, safeguards)
+        run: npm run check:rules
       - run: npx playwright install --with-deps chromium
       - name: Build
         run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      - name: Writing rules on every public page
+        run: npm run check:writing
       - name: Test
         run: npm test
       - uses: actions/upload-pages-artifact@v3
@@ -43,9 +47,37 @@ jobs:
         with:
           path: apps/portfolio/dist
 
+  # The real schema.sql on a plain Postgres, with small stand-ins for Supabase, checked
+  # against the security rules in docs/security/README.md.
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: apps/portfolio/supabase
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stand-ins for Supabase
+        run: psql -v ON_ERROR_STOP=1 -q -f tests/supabase-stand-ins.sql
+      - name: Run schema.sql, twice, as the owner would after an update
+        run: psql -v ON_ERROR_STOP=1 -q -f schema.sql && psql -v ON_ERROR_STOP=1 -q -f schema.sql
+      - name: Security checks
+        run: psql -v ON_ERROR_STOP=1 -q -f tests/security-test.sql
+
   deploy:
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/live-site')
-    needs: build
+    needs: [build, database]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

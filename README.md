@@ -1,60 +1,54 @@
-# Naveen K. Vaidya: portfolio, DiMoLab site and lab app
+# Dr. Naveen K. Vaidya: personal site, DiMoLab site and website editor
 
-This repository holds three connected products for Prof. Naveen K. Vaidya, Department of Mathematics and Statistics, San Diego State University:
+The websites of Dr. Naveen K. Vaidya, Professor of Mathematics and Statistics at San Diego State University, and of his SDSU Disease Modeling Lab (DiMoLab), with an editor where he changes everything himself.
 
-| Product   | What it is                                                                                         | Folder           |
-| --------- | -------------------------------------------------------------------------------------------------- | ---------------- |
-| Portfolio | His personal site: Home, About, Teaching, News, Contact, and the editor where he updates it all | `apps/portfolio` |
-| Lab site  | The public site of the SDSU Disease Modeling Lab (DiMoLab). Its research page lives in the portfolio app for now | `apps/lab-site`  |
-| Lab app   | The members only app: invites, messages, schedule and handbook                                      | `apps/lab-app`   |
+| Part | Address | What it is |
+| --- | --- | --- |
+| Personal site | `/` | Home, About, Teaching, News, Contact |
+| DiMoLab site | `/dimolab/` | Lab, Research, Publications, People, News, Join the lab |
+| His own pages | `/page.html?p=…`, `/dimolab/page.html?p=…` | Pages he adds in the editor, built from blocks |
+| Editor | `/admin/` | Every word, photo, link, list, section, block, page and theme |
 
-The platform is built to be reused by other SDSU labs. Each lab’s data is kept separate.
+**New here?** Read [START-HERE.md](START-HERE.md). It goes from a fresh copy to a live site, step by step, without writing code.
 
-New here? Read [START-HERE.md](START-HERE.md) first. It takes you from a fresh copy to a live site, step by step.
+**Using an AI tool to change the site?** It must read [AGENTS.md](AGENTS.md) first. Claude, Copilot, Cursor and Gemini are pointed there by `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursorrules` and `GEMINI.md`.
 
-## Status
+## How it works
 
-The portfolio and the website editor are built in `apps/portfolio` and run in demo mode until Supabase is connected. The DiMoLab research page is in the same app. The lab app is out of scope for now. See [docs/README.md](docs/README.md).
+- A static site, built with Vite from plain JavaScript and CSS, and hosted on GitHub Pages.
+- Supabase holds the live content, drafts, History, contact messages, join requests, CVs, photos and paper PDFs. Row Level Security lets visitors read the published site and send forms, and lets only the owner do anything else.
+- Until the Supabase keys are added, the editor runs in demo mode and saves in the browser.
+- GitHub Actions checks every change (repository rules, writing rules, database security rules and browser tests at three screen sizes) and publishes the site.
 
-## Stack
-
-- Vite, plain JavaScript and CSS: a static multi page site, hosted on GitHub Pages
-- Supabase: database, sign in (Google or an email link), contact messages and photo storage, protected by Row Level Security
-- Demo mode: until the Supabase keys exist, the editor saves everything in the browser
-- Playwright and axe for tests, run by GitHub Actions on every pull request
-
-Decisions are recorded in [docs/decisions](docs/decisions). [0003](docs/decisions/0003-static-site-and-supabase.md) replaces the earlier Next.js and Firebase plan.
-
-## Repository layout
+## Folders
 
 ```
-apps/
-  portfolio/     Personal site, DiMoLab research page and the website editor (/admin/)
-    supabase/    Database schema, security rules and the setup guide
-    tests/       Playwright tests
-  lab-site/      DiMoLab public site (later)
-  lab-app/       Members only lab app (later)
-packages/        Shared code for later apps
+apps/portfolio/          The whole site and the editor
+  src/                   Page scripts, styles, editor, content and shared code
+  supabase/              Database schema, its security test and the setup guide
+  tests/                 Browser tests and the rules and writing checks
 docs/
-  design/        Design rules and links to the design canvas
-  security/      Security guardrails and release checklist
-  decisions/     Architecture decision records
-  content/       Writing rules, content sources and the long term plan
+  design/                Design rules for every page and the editor
+  content/               Writing rules, content sources and what still needs confirming
+  security/              How the site is protected, and what to do when something goes wrong
+  decisions/             Why things are the way they are
+AGENTS.md                Rules for AI tools and anyone changing the code
+START-HERE.md            Setup and everyday use, for the owner
 ```
 
-## Run it on your computer
+## Commands
+
+Run these in `apps/portfolio`. You need Node.js 20 or newer.
 
 ```
-cd apps/portfolio
-npm ci
-npm run dev        # http://localhost:5173/Naveen-Vaidya-Portfolio/
-npm run build      # static site in dist/
-npm test           # Playwright tests against a production build
-npm run check:writing
+npm ci                   # install, once
+npm run dev              # the site at http://localhost:5173/Naveen-Vaidya-Portfolio/
+npm run build            # the static site in dist/
+npm test                 # browser and accessibility tests
+npm run check:writing    # writing rules on every public page
+npm run check:rules      # secrets, content shape, migrations and safeguards
 ```
 
-To connect Supabase, follow [apps/portfolio/supabase/README.md](apps/portfolio/supabase/README.md).
+## Contributing
 
-## Working on this repository
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Report security issues as described in [SECURITY.md](SECURITY.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). Report security problems as described in [SECURITY.md](SECURITY.md).

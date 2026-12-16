@@ -1,4 +1,4 @@
-// Store API for the admin (see CONTRACT.md).
+// Store API for the editor: Supabase, or demo mode in the browser. See AGENTS.md before changing it.
 // mode 'supabase' when VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set, else 'demo' (browser localStorage).
 import { seedContent, prepareContent } from './content.js';
 
