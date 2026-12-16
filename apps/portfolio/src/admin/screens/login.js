@@ -63,6 +63,7 @@ export default {
           h('button', { type: 'button', class: 'login-btn', onclick: async () => { await store.signOut(); app.user = null; navigate('#/login'); } }, 'Sign out'));
         return;
       }
+      if (store.mode === 'demo') { passwordForm(); return; }
       const google = h('button', { type: 'button', class: 'login-btn' }, googleIcon(), 'Continue with Google');
       const sdsu = h('button', { type: 'button', class: 'login-btn red' }, lockIcon(), 'Continue with SDSU account');
       google.addEventListener('click', async () => {
@@ -86,7 +87,29 @@ export default {
       });
       box.append(google, sdsu,
         h('div', { class: 'login-note' }, 'On a new device you will get a one time code by email. You stay signed in for 30 days on your own computer and phone.'));
-      if (store.mode === 'demo') box.append(h('p', { class: 'f-hint', style: { marginTop: '16px' } }, 'Demo mode: both buttons sign you in at once as Naveen Vaidya.'));
+    };
+
+    const passwordForm = () => {
+      const email = textField({ label: 'Email', value: '', type: 'email', autocomplete: 'username' });
+      const pass = textField({ label: 'Password', value: '', type: 'password', autocomplete: 'current-password' });
+      const err = h('p', { class: 'note note-warn', role: 'alert', hidden: true });
+      const send = h('button', { type: 'submit', class: 'login-btn red' }, lockIcon(), 'Sign in');
+      const form = h('form', { class: 'fields', novalidate: true }, email, pass, err, send);
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        err.hidden = true;
+        try {
+          const u = await store.signIn('password', email.control.value, pass.control.value);
+          app.user = u;
+          showDone(u);
+        } catch (x) {
+          err.textContent = x.message;
+          err.hidden = false;
+          pass.control.select();
+        }
+      });
+      box.append(form, h('p', { class: 'f-hint', style: { marginTop: '16px' } }, 'Preview version. Changes you make here stay in this browser and are not shown to visitors.'));
+      email.control.focus();
     };
 
     const emailForm = () => {

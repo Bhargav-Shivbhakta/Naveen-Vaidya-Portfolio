@@ -57,7 +57,7 @@ To stop the site, press `Ctrl` and `C` together in Terminal.
 
 Without the Supabase keys from Part B the editor runs in demo mode, shown by a yellow banner.
 
-- Press **Continue with Google**. In demo mode this signs you in straight away, with no real Google account.
+- Sign in with the preview details Bhargav sends you. They only open the demo, and they stop working once Supabase is connected in Part B, when you sign in with Google or your SDSU email instead.
 - Every change stays in that one browser on that one computer. Nobody else sees it, and contact messages or join requests are not delivered anywhere.
 
 This is the safe place to explore. Nothing you do here can break the real site.

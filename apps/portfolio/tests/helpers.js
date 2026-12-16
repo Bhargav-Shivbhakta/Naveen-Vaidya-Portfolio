@@ -41,7 +41,9 @@ export async function ready(page) {
 /** Sign in to the editor in demo mode. */
 export async function signIn(page) {
   await page.goto('admin/');
-  await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await page.getByLabel('Email').fill('nvaidya@sdsu.edu');
+  await page.getByLabel('Password').fill('DiMoLab2026');
+  await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/Good (morning|afternoon|evening)|Welcome back/);
   await page.goto('admin/#/dashboard');
   await expect(page.locator('#view h1')).toBeVisible();

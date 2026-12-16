@@ -379,8 +379,15 @@ const backend = mode === 'supabase' ? supa : demo;
  * Sign in. Demo mode signs in at once as Naveen Vaidya.
  * Supabase: 'google' starts Google OAuth; 'sdsu' and 'email' send a sign in link to `email`.
  */
-export async function signIn(method = 'google', email = OWNER_EMAIL_DEFAULT) {
+// Demo mode only. A gate for showing the editor before Supabase is connected, not real security:
+// it ships in the public code, and demo edits stay in the visitor's own browser anyway.
+export const DEMO_LOGIN = { email: 'nvaidya@sdsu.edu', password: 'DiMoLab2026' };
+
+export async function signIn(method = 'google', email = OWNER_EMAIL_DEFAULT, password = '') {
   if (mode === 'demo') {
+    if (method === 'password' && (email.trim().toLowerCase() !== DEMO_LOGIN.email || password !== DEMO_LOGIN.password)) {
+      throw new Error('That email and password do not match. Check both and try again.');
+    }
     const user = { email: OWNER_EMAIL_DEFAULT, name: 'Naveen Vaidya', method };
     lsSet(KEYS.user, user);
     emit('auth');
