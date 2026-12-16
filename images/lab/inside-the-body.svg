@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 190" role="img" aria-label="A person with virus traveling to the brain and a hidden reservoir in the body, and a chart where the virus in the blood falls after treatment starts"><style>
+@keyframes catch{0%,100%{fill:#A6192E}40%{fill:#D9D3C7}55%{fill:#B9BEC6}75%{fill:#A6192E}}
+.n{fill:#B9BEC6}.n.on{fill:#A6192E;animation:catch 7s ease-in-out infinite}
+.l{stroke:#DEDAD1;stroke-width:1.4}.l.on{stroke:#E7A7B1}
+@keyframes orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.orb{transform-box:view-box;transform-origin:50% 50%;animation:orbit 18s linear infinite}
+@keyframes cellon{0%,100%{fill:#F3C9CF}45%,60%{fill:#FFFFFF}}
+.cell{fill:#FFFFFF;stroke:#C9C3B6;stroke-width:1.5}.cell.on{fill:#F3C9CF;animation:cellon 7s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.pt{animation:blink 4s ease-in-out infinite}
+@keyframes draw{0%{stroke-dashoffset:900}40%,100%{stroke-dashoffset:0}}
+.fit{stroke-dasharray:900;stroke-dashoffset:0;animation:draw 7s ease-in-out infinite}
+@keyframes travel{0%{offset-distance:0%}100%{offset-distance:100%}}
+.pulse{offset-path:path("M 60 60 H 1220 V 250 H 60");animation:travel 12s linear infinite}
+@keyframes flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.6)}}
+.wing{transform-box:fill-box;transform-origin:bottom center;animation:flap .35s ease-in-out infinite}
+
+
+@keyframes halo{0%,100%{opacity:.15}50%{opacity:.45}}
+.halo{animation:halo 2.6s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{transform-box:view-box;animation:spin 24s linear infinite}
+@keyframes uline{from{stroke-dashoffset:220}to{stroke-dashoffset:0}}
+.uline{stroke-dasharray:220;stroke-dashoffset:0;animation:uline 1.2s cubic-bezier(.2,.7,.2,1) .6s both}
+@keyframes ripple{0%{r:5;opacity:.9}100%{r:22;opacity:0}}
+.ripple{animation:ripple 3.2s ease-out infinite}
+@keyframes grow{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.85)}}
+.bar{transform-box:fill-box;transform-origin:bottom;animation:grow 4s ease-in-out infinite}
+@keyframes arc{0%{stroke-dashoffset:700}50%,100%{stroke-dashoffset:0}}
+.arc{stroke-dasharray:700;animation:arc 6s ease-in-out infinite}
+@keyframes pulse2{0%{r:6;opacity:.9}100%{r:20;opacity:0}}
+.pulse2{animation:pulse2 2.6s ease-out infinite}
+@keyframes vtravel{0%{offset-distance:0%;opacity:0}10%{opacity:1}90%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.hv{offset-rotate:0deg;animation:vtravel 3.9s linear infinite}
+@keyframes hon{0%,100%{fill:#A6192E}50%{fill:#F3C9CF}}
+.house{fill:#FFFFFF;stroke:#8E949E;stroke-width:1.5}.house.on{fill:#A6192E;stroke:#A6192E;animation:hon 5s ease-in-out infinite}
+@keyframes fall{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(18px);opacity:0}}
+.drop{animation:fall 1.4s linear infinite}
+@keyframes hum{0%,100%{transform:translate(0,0)}50%{transform:translate(-10px,-8px)}}
+.mos{animation:hum 3s ease-in-out infinite}
+@keyframes rise{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.7)}}
+.temp{transform-box:fill-box;transform-origin:bottom;animation:rise 4s ease-in-out infinite}
+@keyframes dash{to{stroke-dashoffset:-20}}
+.flow{stroke-dasharray:4 6;animation:dash 1s linear infinite}
+@keyframes fore{0%{stroke-dashoffset:120}60%,100%{stroke-dashoffset:0}}
+.fore{animation:fore 6s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.hv,.house.on,.drop,.mos,.temp,.flow,.fore,.halo,.spin,.uline,.ripple,.bar,.arc,.pulse2{animation:none}.hv{offset-distance:60%}}
+@media (prefers-reduced-motion: reduce){.n.on,.orb,.cell.on,.pt,.fit,.pulse,.wing{animation:none}}
+</style><defs><radialGradient id="b1bg" cx="30%" cy="20%" r="90%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1ECE3"/></radialGradient>
+<radialGradient id="b1vg" cx="35%" cy="35%"><stop offset="0" stop-color="#E2576A"/><stop offset="1" stop-color="#8E1426"/></radialGradient>
+<linearGradient id="b1area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6192E" stop-opacity=".28"/><stop offset="1" stop-color="#A6192E" stop-opacity="0"/></linearGradient>
+<filter id="b1sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#16181D" flood-opacity=".14"/></filter>
+<filter id="b1glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4"/></filter><linearGradient id="b1skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECE6DC"/></linearGradient><radialGradient id="b1brain" cx="40%" cy="35%"><stop offset="0" stop-color="#F7C6CE"/><stop offset="1" stop-color="#E58A99"/></radialGradient></defs><rect width="440" height="190" rx="10" fill="url(#b1bg)"/><g filter="url(#b1sh)"><path d="M38 190 C 38 120, 58 92, 92 92 C 126 92, 146 120, 146 190 Z" fill="url(#b1skin)" stroke="#C9C3B6" stroke-width="1.5"/><circle cx="92" cy="50" r="30" fill="url(#b1skin)" stroke="#C9C3B6" stroke-width="1.5"/></g>
+<path d="M74 48 c0 -12 10 -18 18 -14 c8 -6 20 -2 20 8 c8 4 6 16 -2 18 c-2 8 -12 10 -18 6 c-8 4 -18 -2 -18 -10 c-4 -2 -4 -6 0 -8z" fill="url(#b1brain)"/>
+<path d="M84 42 q6 -4 10 2 M96 38 q6 2 4 8 M82 54 q8 2 12 -2 M100 52 q4 4 8 0" stroke="#C9677A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<path d="M 92 150 C 96 128, 76 104, 92 70" fill="none" stroke="#A6192E" stroke-width="3" stroke-linecap="round" opacity=".25"/>
+<g class="hv" style="offset-path: path('M 92 150 C 96 128, 76 104, 92 70')" transform="translate(0 0)"><line x1="5.0" y1="0.0" x2="9.0" y2="0.0" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="9.5" cy="0.0" r="1.6" fill="#A6192E"/><line x1="3.5" y1="3.5" x2="6.4" y2="6.4" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="6.7" cy="6.7" r="1.6" fill="#A6192E"/><line x1="0.0" y1="5.0" x2="0.0" y2="9.0" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="0.0" cy="9.5" r="1.6" fill="#A6192E"/><line x1="-3.5" y1="3.5" x2="-6.4" y2="6.4" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="-6.7" cy="6.7" r="1.6" fill="#A6192E"/><line x1="-5.0" y1="0.0" x2="-9.0" y2="0.0" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="-9.5" cy="0.0" r="1.6" fill="#A6192E"/><line x1="-3.5" y1="-3.5" x2="-6.4" y2="-6.4" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="-6.7" cy="-6.7" r="1.6" fill="#A6192E"/><line x1="-0.0" y1="-5.0" x2="-0.0" y2="-9.0" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="-0.0" cy="-9.5" r="1.6" fill="#A6192E"/><line x1="3.5" y1="-3.5" x2="6.4" y2="-6.4" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="6.7" cy="-6.7" r="1.6" fill="#A6192E"/><circle r="5" fill="url(#b1vg)"/></g><g class="hv" style="offset-path: path('M 92 150 C 96 128, 76 104, 92 70'); animation-delay: -1.3s" transform="translate(0 0)"><line x1="5.0" y1="0.0" x2="9.0" y2="0.0" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="9.5" cy="0.0" r="1.6" fill="#A6192E"/><line x1="3.5" y1="3.5" x2="6.4" y2="6.4" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="6.7" cy="6.7" r="1.6" fill="#A6192E"/><line x1="0.0" y1="5.0" x2="0.0" y2="9.0" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="0.0" cy="9.5" r="1.6" fill="#A6192E"/><line x1="-3.5" y1="3.5" x2="-6.4" y2="6.4" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="-6.7" cy="6.7" r="1.6" fill="#A6192E"/><line x1="-5.0" y1="0.0" x2="-9.0" y2="0.0" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="-9.5" cy="0.0" r="1.6" fill="#A6192E"/><line x1="-3.5" y1="-3.5" x2="-6.4" y2="-6.4" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="-6.7" cy="-6.7" r="1.6" fill="#A6192E"/><line x1="-0.0" y1="-5.0" x2="-0.0" y2="-9.0" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="-0.0" cy="-9.5" r="1.6" fill="#A6192E"/><line x1="3.5" y1="-3.5" x2="6.4" y2="-6.4" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="6.7" cy="-6.7" r="1.6" fill="#A6192E"/><circle r="5" fill="url(#b1vg)"/></g><g class="hv" style="offset-path: path('M 92 150 C 96 128, 76 104, 92 70'); animation-delay: -2.6s" transform="translate(0 0)"><line x1="5.0" y1="0.0" x2="9.0" y2="0.0" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="9.5" cy="0.0" r="1.6" fill="#A6192E"/><line x1="3.5" y1="3.5" x2="6.4" y2="6.4" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="6.7" cy="6.7" r="1.6" fill="#A6192E"/><line x1="0.0" y1="5.0" x2="0.0" y2="9.0" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="0.0" cy="9.5" r="1.6" fill="#A6192E"/><line x1="-3.5" y1="3.5" x2="-6.4" y2="6.4" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="-6.7" cy="6.7" r="1.6" fill="#A6192E"/><line x1="-5.0" y1="0.0" x2="-9.0" y2="0.0" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="-9.5" cy="0.0" r="1.6" fill="#A6192E"/><line x1="-3.5" y1="-3.5" x2="-6.4" y2="-6.4" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="-6.7" cy="-6.7" r="1.6" fill="#A6192E"/><line x1="-0.0" y1="-5.0" x2="-0.0" y2="-9.0" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="-0.0" cy="-9.5" r="1.6" fill="#A6192E"/><line x1="3.5" y1="-3.5" x2="6.4" y2="-6.4" stroke="#A6192E" stroke-width="2" stroke-linecap="round"/><circle cx="6.7" cy="-6.7" r="1.6" fill="#A6192E"/><circle r="5" fill="url(#b1vg)"/></g>
+<circle cx="116" cy="146" r="17" fill="#FFFFFF" stroke="#8E949E" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="110" cy="142" r="4" fill="#B9BEC6"/><circle cx="121" cy="148" r="4" fill="#B9BEC6"/><circle cx="113" cy="152" r="3" fill="#B9BEC6"/>
+<text x="128" y="34" font-size="13" font-weight="600" fill="#16181D" text-anchor="start" font-family="IBM Plex Sans, sans-serif">brain</text><text x="136" y="124" font-size="13" font-weight="600" fill="#16181D" text-anchor="start" font-family="IBM Plex Sans, sans-serif">hidden</text><text x="136" y="138" font-size="13" font-weight="600" fill="#16181D" text-anchor="start" font-family="IBM Plex Sans, sans-serif">virus</text>
+<g transform="translate(186 0)"><rect x="0" y="14" width="244" height="166" rx="10" fill="#FFFFFF" filter="url(#b1sh)"/>
+<path d="M16 150 C 40 144, 58 66, 86 46 C 102 36, 112 40, 120 50 C 140 96, 166 136, 232 146 L232 150 Z" fill="url(#b1area)"/>
+<path class="fit" d="M16 150 C 40 144, 58 66, 86 46 C 102 36, 112 40, 120 50 C 140 96, 166 136, 232 146" fill="none" stroke="#A6192E" stroke-width="3" stroke-linecap="round"/>
+<line x1="16" y1="150" x2="232" y2="150" stroke="#C9C3B6"/>
+<line x1="116" y1="32" x2="116" y2="150" stroke="#16181D" stroke-width="1.5" stroke-dasharray="4 4"/>
+<g transform="translate(116 28) rotate(-30)"><rect x="-11" y="-5" width="22" height="10" rx="5" fill="#FFFFFF" stroke="#16181D" stroke-width="1.5"/><path d="M0 -5 h6 a5 5 0 0 1 0 10 h-6z" fill="#A6192E"/></g>
+<text x="130" y="32" font-size="13" font-weight="600" fill="#16181D" text-anchor="start" font-family="IBM Plex Sans, sans-serif">treatment starts</text><text x="16" y="170" font-size="13" font-weight="500" fill="#3F444C" text-anchor="start" font-family="IBM Plex Sans, sans-serif">virus in the blood, over time</text></g></svg>
