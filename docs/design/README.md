@@ -58,7 +58,7 @@ The dark footer on DiMoLab pages stays dark in every theme on purpose.
 
 | Page | Sections, top to bottom |
 | --- | --- |
-| Home | Portrait, name and title, DiMoLab line, buttons, research line, selected work, latest news, five figures. All on one screen. Blocks go below it |
+| Home | Portrait, name and title, DiMoLab line, buttons, and research line, selected work and latest news beside them, then the five figures in one row across the page. All on one screen. Blocks go below it |
 | About | Introduction with photo, areas of expertise, positions and education (tabs), recognition with honors, mentoring and service (tabs), outside work with community |
 | Teaching | Introduction, teaching in numbers (each number opens its own panel of students or courses), how I teach, research funding |
 | News | Introduction, lead story, highlights, in the press, talks |

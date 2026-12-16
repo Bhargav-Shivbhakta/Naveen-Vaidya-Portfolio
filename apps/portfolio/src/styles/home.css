@@ -38,7 +38,7 @@ a.g-work-title { display: block; line-height: 1.75rem; margin-bottom: 6px; }
   html[data-layout="1"] .home-grid {
     display: grid; column-gap: 24px; padding-bottom: 24px;
     grid-template-columns: calc((100% - 264px) / 12 * 4 + 72px) minmax(0, 1fr) 340px;
-    grid-template-rows: 1fr auto auto auto 1fr;
+    grid-template-rows: 1fr auto auto auto auto 1fr;
     min-height: 600px;
   }
   html[data-layout="1"] .h-copy { display: contents; }
@@ -47,8 +47,9 @@ a.g-work-title { display: block; line-height: 1.75rem; margin-bottom: 6px; }
   html[data-layout="1"] .h-top { grid-column: 2; grid-row: 2; align-self: end; margin-left: 12px; margin-top: 28px; }
   html[data-layout="1"] .h-dimo { grid-column: 2; grid-row: 3; margin-left: 12px; }
   html[data-layout="1"] .h-buttons { grid-column: 2; grid-row: 4; margin-left: 12px; align-self: start; }
-  html[data-layout="1"] .h-glance { grid-column: 3; grid-row: 2; align-self: end; padding-top: 4px; padding-bottom: 24px; margin-left: 12px; margin-top: 28px; }
-  html[data-layout="1"] .h-stats { grid-column: 3; grid-row: 3 / 5; align-self: start; margin-left: 37px; }
+  html[data-layout="1"] .h-glance { grid-column: 3; grid-row: 2 / 5; align-self: center; padding-top: 4px; padding-bottom: 8px; margin-left: 12px; margin-top: 28px; }
+  /* The five figures in one row across the page, under the name and buttons. */
+  html[data-layout="1"] .h-stats { grid-column: 2 / 4; grid-row: 5; align-self: start; margin: 36px 0 0 12px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
   html[data-layout="1"] .h-title { margin-top: 32px; }
 }
 @media (min-width: 1100px) and (max-width: 1279px) {
