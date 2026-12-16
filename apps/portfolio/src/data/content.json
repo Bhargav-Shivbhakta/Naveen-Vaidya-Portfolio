@@ -4261,5 +4261,18 @@
       "status": "Submitted",
       "theme": "covid"
     }
+  ],
+  "terms": [
+    {
+      "id": "minn",
+      "term": "MINN",
+      "name": "Math-model Informed Neural Network",
+      "description": "A method that estimates the basic reproduction number (R0) of an infectious disease by combining machine learning with a mechanistic disease model. A neural network represents the linearized infection subsystem, so R0 can be computed without solving the full model. It was tested on models that are uniform or vary in space, time or both, with direct, environmental and vector-borne transmission, and matched established analytical and numerical results.",
+      "paper": "P. Lenz, G. Gan, F.-B. Wang, N. K. Vaidya. Math-model informed neural network (MINN) for reproduction number of infectious diseases. Journal of Computational and Applied Mathematics 493, 118135 (2026).",
+      "doi": "10.1016/j.cam.2026.118135",
+      "related": [
+        "G. Gan, N. K. Vaidya. Alternating Optimization (AO) Framework for Training Math-model Informed Neural Network (MINN) of Infectious Diseases. Submitted."
+      ]
+    }
   ]
 }

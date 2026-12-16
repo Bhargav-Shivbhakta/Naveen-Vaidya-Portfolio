@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
+import { discovery } from './tools/discovery.js';
 
 // GitHub Pages serves the repo at /Naveen-Vaidya-Portfolio/. Set BASE=/ for a custom domain.
 const base = process.env.BASE ?? '/Naveen-Vaidya-Portfolio/';
@@ -50,7 +51,7 @@ const securityHeaders = {
 
 export default defineConfig({
   base,
-  plugins: [securityHeaders],
+  plugins: [securityHeaders, discovery({ base })],
   // Multi page site: unknown paths are 404s, as on GitHub Pages, instead of falling back to index.html.
   appType: 'mpa',
   build: {

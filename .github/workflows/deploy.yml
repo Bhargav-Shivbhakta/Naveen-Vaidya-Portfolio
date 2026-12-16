@@ -5,6 +5,10 @@ on:
     branches: [main, feat/live-site]
   pull_request:
   workflow_dispatch:
+  # Every Monday: rebuild from the live content, so llms.txt, the sitemap and the search data follow
+  # his edits. The visit also keeps a free Supabase project from pausing.
+  schedule:
+    - cron: '17 9 * * 1'
 
 permissions:
   contents: read
