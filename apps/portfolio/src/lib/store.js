@@ -1,6 +1,6 @@
 // Store API for the admin (see CONTRACT.md).
 // mode 'supabase' when VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set, else 'demo' (browser localStorage).
-import { seedContent } from './content.js';
+import { seedContent, prepareContent } from './content.js';
 
 const URL_ENV = import.meta.env.VITE_SUPABASE_URL;
 const KEY_ENV = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -430,12 +430,12 @@ export async function isOwner() {
 /* --------------------------------------------------------------- content */
 
 async function published() {
-  return (await backend.getContent('published')) ?? seedContent();
+  return prepareContent(await backend.getContent('published')) ?? seedContent();
 }
 
 /** Full content object: the draft, else the published copy, else content.json. */
 export async function loadDraft() {
-  return (await backend.getContent('draft')) ?? (await published());
+  return prepareContent(await backend.getContent('draft')) ?? (await published());
 }
 
 /** The live copy that visitors see. */

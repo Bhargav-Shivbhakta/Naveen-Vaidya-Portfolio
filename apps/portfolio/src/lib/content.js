@@ -44,14 +44,60 @@ async function readSupabase(cfg) {
   }
 }
 
+/* ------------------------------------------------------------ upgrades
+ * Saved content (in Supabase or a demo browser) can be older than the code.
+ * prepareContent() makes it safe to use with the current code, in two steps.
+ *
+ * 1. Migrations. When a field is renamed, moved or reshaped, raise "version" in
+ *    content.json and add a function here that turns version N into N + 1.
+ *    Never rename a field without one: the professor's saved text would be lost.
+ * 2. Defaults. Any object key that the saved copy lacks is filled from content.json.
+ *    Lists (arrays) are the professor's own data and are never merged or reordered,
+ *    so a new field inside list items must have a safe default where it is read.
+ */
+export const MIGRATIONS = {
+  // 1: (c) => { c.example = c.oldExample; delete c.oldExample; return c; },
+};
+
+function isPlainObject(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+
+/** Fill keys missing from saved with values from defaults. Saved values always win. */
+export function withDefaults(saved, defaults) {
+  if (!isPlainObject(saved) || !isPlainObject(defaults)) return saved === undefined ? structuredClone(defaults) : saved;
+  const out = { ...saved };
+  for (const [k, v] of Object.entries(defaults)) {
+    if (!(k in out)) out[k] = structuredClone(v);
+    else if (isPlainObject(out[k]) && isPlainObject(v)) out[k] = withDefaults(out[k], v);
+  }
+  return out;
+}
+
+/** Bring any saved content up to the shape the current code expects. */
+export function prepareContent(saved) {
+  if (!isPlainObject(saved)) return null;
+  let c = structuredClone(saved);
+  const target = seed.version ?? 1;
+  let v = Number(c.version) || 1;
+  while (v < target) {
+    const step = MIGRATIONS[v];
+    if (step) c = step(c) ?? c;
+    v += 1;
+  }
+  c = withDefaults(c, seed);
+  c.version = target;
+  return c;
+}
+
 let cache;
 export async function getContent() {
   if (cache) return cache;
   const preview = readPreview();
-  if (preview) return (cache = preview);
+  if (preview) return (cache = prepareContent(preview) ?? seed);
   const cfg = supabaseConfig();
   const remote = cfg ? await readSupabase(cfg) : null;
-  cache = remote ?? readDemo() ?? seed;
+  cache = prepareContent(remote) ?? prepareContent(readDemo()) ?? seed;
   return cache;
 }
 
