@@ -86,7 +86,7 @@ Your copy is at **github.com/DiMoLab/Naveen-Vaidya-Portfolio**. Give Bhargav acc
 Follow [apps/portfolio/supabase/README.md](apps/portfolio/supabase/README.md) from step 1 to step 6. It takes about 20 minutes and is free with no payment card. In **Authentication**, **URL Configuration**:
 
 - **Site URL**: `https://nvaidya.sdsu.edu/admin/`
-- **Redirect URLs**: both editor addresses, `https://nvaidya.sdsu.edu/admin/` and `https://dimolab.github.io/Naveen-Vaidya-Portfolio/admin/`
+- **Redirect URLs**: both editor addresses with two stars at the end, `https://nvaidya.sdsu.edu/admin/**` and `https://dimolab.github.io/Naveen-Vaidya-Portfolio/admin/**`
 
 Running `schema.sql` creates everything both sites need: the live and draft copies with History, the Messages inbox, the Join requests inbox, and folders for photos and paper PDFs. The owner email is `nvaidya@sdsu.edu`. Only that address can change the site or read messages and requests.
 

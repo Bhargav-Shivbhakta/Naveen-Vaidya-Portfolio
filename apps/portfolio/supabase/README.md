@@ -49,7 +49,7 @@ Use `editor_email_2` and so on for more people, and `delete from public.settings
 3. Open **Authentication**, then **Users**, press **Add user**, choose **Send invitation** and enter the owner email. Accept the invitation from your inbox.
 4. Open **Authentication**, then **URL Configuration**:
    - **Site URL**: `https://nvaidya.sdsu.edu/admin/`
-   - **Redirect URLs**: add both editor addresses, `https://nvaidya.sdsu.edu/admin/` and `https://dimolab.github.io/Naveen-Vaidya-Portfolio/admin/`, and `http://localhost:5173/**` if someone works on the site on their computer. The sign in link then brings you back to whichever copy of the editor you started from.
+   - **Redirect URLs**: add both editor addresses with two stars at the end, `https://nvaidya.sdsu.edu/admin/**` and `https://dimolab.github.io/Naveen-Vaidya-Portfolio/admin/**`. The stars matter, because the sign in link comes back to `admin/#/dashboard`. Also add `http://localhost:5173/**` if someone works on the site on their computer. The sign in link then brings you back to whichever copy of the editor you started from.
 
 ## 5. Turn on Continue with Google
 
