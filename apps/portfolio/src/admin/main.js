@@ -157,6 +157,11 @@ async function render() {
   if (app.user && store.mode === 'supabase') owner = await store.isOwner();
   if (seq !== renderSeq) return;
 
+  // Arrived from a password link: choose the new password first.
+  if (app.user && store.wantsNewPassword() && !route.bare) {
+    history.replaceState(null, '', '#/login');
+    return render();
+  }
   if (!route.bare && !owner) {
     if (location.hash !== '#/login') { history.replaceState(null, '', '#/login'); }
     return render();

@@ -49,6 +49,37 @@ export default {
       setTimeout(() => { if (location.hash === '#/login' || location.hash === '') navigate('#/dashboard'); }, 1200);
     };
 
+    const newPasswordForm = () => {
+      const pass = textField({ label: 'New password', value: '', type: 'password', autocomplete: 'new-password', hint: 'At least 10 characters. A short sentence is easy to remember.' });
+      const again = textField({ label: 'The same password again', value: '', type: 'password', autocomplete: 'new-password' });
+      const err = h('p', { class: 'note note-warn', role: 'alert', hidden: true });
+      const save = h('button', { type: 'submit', class: 'login-btn red' }, lockIcon(), 'Save my password');
+      const form = h('form', { class: 'fields', novalidate: true }, pass, again, err, save);
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        err.hidden = true;
+        const pw = pass.control.value;
+        const msg = pw.length < 10 ? 'Please use at least 10 characters.' : pw !== again.control.value ? 'The two passwords are not the same.' : '';
+        if (msg) { err.textContent = msg; err.hidden = false; pass.control.focus(); return; }
+        save.disabled = true;
+        try {
+          await store.setPassword(pw);
+          toast('Password saved. Next time, sign in with your email and this password.');
+          if (owner) showDone(user); else signedOutForm();
+        } catch (x) {
+          save.disabled = false;
+          err.textContent = x.message || 'The password could not be saved. Ask for a new link and try again.';
+          err.hidden = false;
+        }
+      });
+      box.replaceChildren(h('h1', null, 'Choose a password'), h('p', null, 'Signed in as ' + user.email + '. Choose the password you will use from now on.'), form);
+      pass.control.focus();
+    };
+
+    if (user && store.mode === 'supabase' && store.wantsNewPassword()) {
+      newPasswordForm();
+      return;
+    }
     if (user && owner) {
       showDone(user);
       return;
@@ -64,31 +95,63 @@ export default {
         return;
       }
       if (store.mode === 'demo') { passwordForm(); return; }
-      const google = h('button', { type: 'button', class: 'login-btn' }, googleIcon(), 'Continue with Google');
-      const sdsu = h('button', { type: 'button', class: 'login-btn red' }, lockIcon(), 'Continue with email');
-      google.addEventListener('click', async () => {
+      livePasswordForm();
+    };
+
+    const livePasswordForm = () => {
+      const email = textField({ label: 'Email', value: '', type: 'email', autocomplete: 'username' });
+      const pass = textField({ label: 'Password', value: '', type: 'password', autocomplete: 'current-password' });
+      const err = h('p', { class: 'note note-warn', role: 'alert', hidden: true });
+      const send = h('button', { type: 'submit', class: 'login-btn red' }, lockIcon(), 'Sign in');
+      const form = h('form', { class: 'fields', novalidate: true }, email, pass, err, send);
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        err.hidden = true;
+        send.disabled = true;
         try {
-          google.disabled = true;
-          const u = await store.signIn('google');
-          if (u) { app.user = u; showDone(u); }
-        } catch (e) {
-          google.disabled = false;
-          toast(e.message || 'Google sign in did not start.', { kind: 'err' });
-        }
-      });
-      sdsu.addEventListener('click', async () => {
-        if (store.mode === 'demo') {
-          const u = await store.signIn('sdsu');
+          const u = await store.signIn('password', email.control.value, pass.control.value);
           app.user = u;
-          showDone(u);
-          return;
+          if (await store.isOwner()) showDone(u);
+          else location.reload(); // shows that this account is not an owner or editor
+        } catch (x) {
+          send.disabled = false;
+          err.textContent = x.message;
+          err.hidden = false;
+          pass.control.select();
         }
-        emailForm();
       });
-      google.hidden = true; // shown once Supabase says Google is turned on
+      const google = h('button', { type: 'button', class: 'login-btn', hidden: true }, googleIcon(), 'Continue with Google');
+      google.addEventListener('click', async () => {
+        try { google.disabled = true; await store.signIn('google'); } catch (x) { google.disabled = false; toast(x.message || 'Google sign in did not start.', { kind: 'err' }); }
+      });
       store.googleEnabled().then((on) => { google.hidden = !on; });
-      box.append(google, sdsu,
-        h('div', { class: 'login-note' }, 'On a new device you will get a one time code by email. You stay signed in for 30 days on your own computer and phone.'));
+      box.append(form,
+        h('p', { style: { margin: '18px 0 0' } }, h('button', { type: 'button', class: 'btn-link', onclick: resetForm }, 'First time here, or forgot your password?')),
+        h('p', { style: { margin: '8px 0 18px' } }, h('button', { type: 'button', class: 'btn-link', onclick: emailForm }, 'Email me a sign in link instead')),
+        google);
+      email.control.focus();
+    };
+
+    const resetForm = () => {
+      const email = textField({ label: 'Your email', value: '', type: 'email', autocomplete: 'email' });
+      const send = h('button', { type: 'submit', class: 'login-btn red' }, 'Email me a password link');
+      const form = h('form', { class: 'fields' }, email, send,
+        h('button', { type: 'button', class: 'btn-link', onclick: signedOutForm }, 'Back'));
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        send.disabled = true;
+        try {
+          await store.sendPasswordReset(email.control.value);
+          box.replaceChildren(h('h1', null, 'Check your email'),
+            h('p', { role: 'status' }, 'If ' + email.control.value.trim() + ' can sign in here, a link to choose a password is on its way. Open it in this browser.'),
+            h('button', { type: 'button', class: 'btn-link', onclick: signedOutForm }, 'Back to sign in'));
+        } catch (x) {
+          send.disabled = false;
+          toast(x.message || 'Could not send the link.', { kind: 'err' });
+        }
+      });
+      box.replaceChildren(h('h1', null, 'Set your password'), h('p', null, 'We will email you a link. Open it, then choose your password.'), form);
+      email.control.focus();
     };
 
     const passwordForm = () => {

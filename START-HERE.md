@@ -133,7 +133,7 @@ Keep `cv.pdf`, because the site links to it. The old pages (`DiMoLab.html`, `pub
 RohanCP can take up to 15 minutes to show changes. On campus you can see them at once at `https://rohancp.sdsu.edu:88`.
 
 1. Open `https://nvaidya.sdsu.edu/admin/`. The yellow demo banner should be gone.
-2. Sign in with your SDSU email and open the link that arrives by email.
+2. The first time, press **First time here, or forgot your password?**, enter your email, open the link that arrives in the same browser, and choose a password. After that, sign in with your email and password. The same link resets a forgotten password.
 3. Change one word on the Home page and press **Publish changes**.
 4. Open the site in a private window. The new word should be there.
 5. Send a message from the Contact page and a test request from Join the lab. Both should show up in the editor.
