@@ -608,10 +608,10 @@ export function photoField(objPath, srcKey, label, ctx) {
           o[srcKey] = '';
           delete o[srcKey + '800']; delete o[srcKey + '400'];
           if (srcKey === 'src') { delete o.zoom; o.focus = '50% 50%'; }
-        }, ctx.note, { immediate: true });
+        }, ctx.note, { immediate: true, quiet: true });
         draw(); drawButtons(); err.hidden = true;
         toast(person() ? 'Photo removed. Visitors see the initials until you add a new one.' : 'Photo removed.', { action: 'Undo', onAction: () => {
-          edit((d) => { const o = getPath(d, objPath); if (o) Object.assign(o, before); }, ctx.note, { immediate: true });
+          edit((d) => { const o = getPath(d, objPath); if (o) Object.assign(o, before); }, ctx.note, { immediate: true, quiet: true });
           draw(); drawButtons(); err.hidden = !!String(at(objPath)?.alt || '').trim() || !at(objPath)?.[srcKey];
         } });
       } }, 'Remove photo') : null].filter(Boolean));

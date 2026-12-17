@@ -122,6 +122,8 @@ test('a photo can be removed and comes back with Undo; a person without one show
   await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
   await expect(field.locator('img')).toHaveCount(1);
   await expect(field.getByRole('button', { name: 'Remove photo' })).toBeVisible();
+});
+
 test('Publications and Join the lab take his own sections, and their optional parts hide', async ({ page }) => {
   await withCopy(page, (c) => {
     const blk = { id: 'blk-own1', type: 'text', heading: 'A section of his own', paragraphs: ['Words he added himself.'] };
