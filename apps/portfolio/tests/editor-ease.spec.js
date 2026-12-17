@@ -114,3 +114,12 @@ test('papers submitted counts by itself in the editor, as on the website', async
   await page.goto('admin/#/page/lab-research?section=hero');
   await expect(page.locator('.pe-panel')).not.toContainText('Nothing to count this from yet');
 });
+
+test('a number he typed shows what the lists count, and his number stays', async ({ page }) => {
+  await signIn(page);
+  await page.goto('admin/#/page/home?section=numbers');
+  const note = page.locator('.count-note').filter({ hasText: 'talks listed in News' });
+  await expect(note).toContainText(/Counted from your lists: \d+ talks listed in News\. Visitors see the number you typed, 70\+\./);
+  await page.goto('admin/#/page/news?section=talks');
+  await expect(page.locator('.count-note').first()).toContainText(/Counted from your list: \d+ talks listed below\. Visitors see the number you typed, 70\+\./);
+});

@@ -636,3 +636,5 @@ html.a-big .pe-wrap.with-preview { grid-template-columns: minmax(440px, 1.25fr) 
 .room-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .room-chip[aria-pressed="true"] { background: #2f5aa8; color: #fff; border-color: #2f5aa8; }
 @media (prefers-reduced-motion: reduce) { .room-box { transition: none; } }
+.numrow .count-note { grid-column: 1 / -1; margin: 0; }
+.count-note { color: #2f4f86; }

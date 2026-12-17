@@ -36,6 +36,8 @@ jobs:
       - run: npm ci
       - name: Repository rules (secrets, content shape, migrations, safeguards)
         run: npm run check:rules
+      - name: Email alert function (no mail is sent)
+        run: npm run check:notify
       - run: npx playwright install --with-deps chromium
       # The tests build their own copy in demo mode, so they never touch the real database.
       - name: Test

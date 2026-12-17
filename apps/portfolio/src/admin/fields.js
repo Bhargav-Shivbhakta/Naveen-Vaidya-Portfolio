@@ -6,7 +6,7 @@ import { h, textField, switchBtn, fileButton, asset, nextId, toast, getPath, hum
 import { app, edit } from './app.js';
 import { uploadPhotoSet } from '../lib/store.js';
 import { isPinList, pinPanel, getPin, pinActive, itemTitle } from './pins.js';
-import { autoRule, autoValue } from './auto.js';
+import { autoRule, autoValue, countedNote, countFor } from './auto.js';
 
 /* ----------------------------------------------------------------- labels */
 
@@ -317,6 +317,14 @@ export function renderNode(path, key, ctx, opts = {}) {
       hint: HINTS[key] || (key === 'seeAll' || tokens.length ? 'Keep the words in curly brackets, like ' + (tokens[0] || '{n}') + ', exactly as they are. The website fills in the real number or name there.' : null),
     });
     if (tokens.length) wrap.append(warn);
+    const total = countFor(path, app.draft);
+    if (total) {
+      const note = h('span', { class: 'f-hint count-note', role: 'status' });
+      const show = (v) => { note.textContent = 'Counted from your list: ' + total.n + ' ' + total.what + '. ' + (String(v || '').trim() ? 'Visitors see the number you typed, ' + String(v).trim() + '.' : 'Leave it empty to show nothing here.'); };
+      show(value);
+      wrap.querySelector('input, textarea')?.addEventListener('input', (e) => show(e.target.value));
+      wrap.append(note);
+    }
     if (/^lab\.home\.reach\.(places\.\d+\.name|home\.name)$|^lab\.people\.list\.\d+\.country$|^lab\.home\.reach\.hide\.\d+$/.test(path)) {
       const note = h('span', { class: 'f-hint place-note', role: 'status' });
       const show = (v) => {
@@ -484,11 +492,11 @@ function numbersEditor(path, label, ctx) {
   const list = at(path);
   list.forEach((n, i) => {
     const p = join(path, i);
-    const rule = autoRule(n);
+    const rule = autoRule(n, path);
     const isAuto = n.auto === true && !!rule;
     const valId = nextId('nv');
     const val = h('input', { id: valId, class: 'input input-num', type: 'text', 'aria-label': 'Number for ' + (n.label || 'this figure'), readOnly: isAuto });
-    val.value = isAuto ? autoValue(n, app.draft) : n.value;
+    val.value = isAuto ? autoValue(n, app.draft, path) : n.value;
     val.addEventListener('input', () => put(join(p, 'value'), val.value, ctx));
     const lab = h('input', { class: 'input', type: 'text', 'aria-label': 'Label for ' + (n.label || 'this figure') });
     lab.value = n.label || '';
@@ -502,15 +510,27 @@ function numbersEditor(path, label, ctx) {
         edit((d) => {
           const item = getPath(d, p);
           item.auto = on;
-          if (on) item.value = autoValue(item, d);
+          if (on) item.value = autoValue(item, d, path);
         }, ctx.note);
         val.readOnly = on;
-        val.value = on ? autoValue(n, app.draft) : getPath(app.draft, p).value;
+        val.value = on ? autoValue(n, app.draft, path) : getPath(app.draft, p).value;
         mode.textContent = on ? 'Counts by itself' : 'Typed by you';
+        showCount();
       },
     });
+    // When he types his own number, show what the lists add up to, so he can see both. His number wins.
+    const counted = h('span', { class: 'f-hint count-note', role: 'status' });
+    const showCount = () => {
+      const c = countedNote(n, app.draft, path);
+      const typed = String(getPath(app.draft, p)?.value ?? '').trim();
+      const on = getPath(app.draft, p)?.auto === true;
+      counted.hidden = !c || on;
+      if (c && !on) counted.textContent = 'Counted from your lists: ' + c.n + ' ' + c.what + '. ' + (typed ? 'Visitors see the number you typed, ' + typed + '.' : 'Type a number, or switch on Counts by itself.');
+    };
+    val.addEventListener('input', showCount);
+    showCount();
     const row = h('div', { class: 'numrow' }, val, lab,
-      h('div', null, h('label', { class: 'switch-row' }, sw, mode), rule ? null : h('span', { class: 'f-hint', id: modeId + '-why' }, 'Nothing to count this from yet')));
+      h('div', null, h('label', { class: 'switch-row' }, sw, mode), rule ? null : h('span', { class: 'f-hint', id: modeId + '-why' }, 'Nothing to count this from yet')), counted);
     if ('sub' in n) {
       const sub = textField({ label: 'Small line under it', value: n.sub || '', check: true, oninput: (v) => put(join(p, 'sub'), v, ctx) });
       sub.classList.add('sub-field');
@@ -518,7 +538,7 @@ function numbersEditor(path, label, ctx) {
     }
     wrap.append(row);
   });
-  wrap.append(h('p', { class: 'a-help', style: { margin: '16px 0 0' } }, 'Counting by itself means the number goes up when you add a paper or a grant. Switch it off to type your own.'));
+  wrap.append(h('p', { class: 'a-help', style: { margin: '16px 0 0' } }, 'Counting by itself means the number goes up when you add a paper, a talk or a person. Switch it off to type your own, for example when your CV has more than the website lists. Your number is then what visitors see.'));
   return wrap;
 }
 

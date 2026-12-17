@@ -13,13 +13,51 @@ export const AUTO_RULES = {
   honors: { label: 'Counts your honors', run: (c) => String((c.about?.honors || []).length) },
 };
 
-export function autoRule(stat) {
-  return stat && AUTO_RULES[stat.id] ? AUTO_RULES[stat.id] : null;
+// People in the lab now, the same way the People page decides it.
+const year = () => new Date().getFullYear();
+const ended = (end) => { const m = String(end || '').match(/\d{4}/); return !!m && Number(m[0]) <= year(); };
+const labPeople = (c) => (c.lab?.people?.list || []).filter((r) => r && String(r.name || '').trim());
+const currentMembers = (c) => labPeople(c).filter((r) => r.group !== 'alum' && !ended(r.end)).length;
+const rows = (c, k) => (c.teaching?.panels?.[k]?.rows || []).filter((r) => r && String(r.name || '').trim());
+const graduated = (r) => /graduat/i.test(String(r.status || ''));
+
+/** Rules that depend on which list the number sits in, because the same id can mean different things. */
+const LIST_RULES = {
+  'home.stats': {
+    talks: { label: 'Counts the talks listed in News', what: 'talks listed in News', run: (c) => String((c.news?.talks || []).filter((t) => t && String(t.title || t.venue || '').trim()).length) },
+    members: { label: 'Counts current members in People', what: 'current members in People', run: (c) => String(currentMembers(c)) },
+    phd: { label: 'Counts graduated PhD students in Teaching', what: 'graduated PhD students in Teaching', run: (c) => String(rows(c, 'phd').filter(graduated).length) },
+  },
+  'teaching.numbers': {
+    phd: { label: 'Counts the PhD students listed', what: 'PhD students listed below', run: (c) => String(rows(c, 'phd').length) },
+    ms: { label: 'Counts the master’s students listed', what: 'master’s students listed below', run: (c) => String(rows(c, 'ms').length) },
+    ug: { label: 'Counts the undergraduates listed', what: 'undergraduates listed below', run: (c) => String(rows(c, 'ug').length) },
+    aw: { label: 'Counts the awards listed', what: 'awards listed below', run: (c) => String(rows(c, 'aw').length) },
+    all: { label: 'Adds up the students listed', what: 'students listed below', run: (c) => String(rows(c, 'phd').length + rows(c, 'ms').length + rows(c, 'ug').length) },
+  },
+};
+
+export function autoRule(stat, listPath) {
+  if (!stat) return null;
+  return LIST_RULES[listPath]?.[stat.id] || AUTO_RULES[stat.id] || null;
 }
 
-export function autoValue(stat, content) {
-  const r = autoRule(stat);
+export function autoValue(stat, content, listPath) {
+  const r = autoRule(stat, listPath);
   return r ? r.run(content) : null;
+}
+
+/** "11 talks listed in News", for the note beside a number he typed himself. */
+export function countedNote(stat, content, listPath) {
+  const r = autoRule(stat, listPath);
+  if (!r) return null;
+  return { n: r.run(content), what: r.what || String(r.label).replace(/^(Counts|Adds up) (your )?/i, '') };
+}
+
+/** The count behind a typed total that is not in a numbers list, such as Talks total in News. */
+export function countFor(path, content) {
+  if (path === 'news.talksTotal') return { n: String((content.news?.talks || []).filter((t) => t && String(t.title || t.venue || '').trim()).length), what: 'talks listed below' };
+  return null;
 }
 
 const STAT_LISTS = ['home.stats', 'lab.research.hero.numbers', 'teaching.numbers'];
@@ -31,7 +69,7 @@ export function syncAuto(content) {
     if (!Array.isArray(arr)) continue;
     for (const s of arr) {
       if (s && s.auto === true) {
-        const v = autoValue(s, content);
+        const v = autoValue(s, content, p);
         if (v != null && s.value !== v) s.value = v;
       }
     }
