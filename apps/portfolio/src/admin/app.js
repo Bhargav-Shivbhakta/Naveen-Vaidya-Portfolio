@@ -38,11 +38,15 @@ export function pendingChanges() {
 
 let timer = null;
 let pendingNote = null;
+let pendingQuiet = false;
 let flushing = Promise.resolve();
+let undoToast = null;
 
-/** Change the draft. mutator(draft) edits it in place. Saved automatically shortly after. */
-export function edit(mutator, note = 'Edited the draft', { immediate = false } = {}) {
+/** Change the draft. mutator(draft) edits it in place. Saved automatically shortly after.
+ *  After each save a message offers Undo for 10 seconds. quiet: the caller shows its own Undo. */
+export function edit(mutator, note = 'Edited the draft', { immediate = false, quiet = false } = {}) {
   if (pendingNote && pendingNote !== note) flush();
+  pendingQuiet = quiet;
   mutator(app.draft);
   syncAuto(app.draft);
   pendingNote = note;
@@ -57,12 +61,15 @@ export function flush() {
   clearTimeout(timer);
   if (!pendingNote) return flushing;
   const note = pendingNote;
+  const quiet = pendingQuiet;
   pendingNote = null;
+  pendingQuiet = false;
   const snapshot = clone(app.draft);
   flushing = flushing.then(async () => {
     try {
       await store.saveDraft(snapshot, note);
       app.lastSaved = new Date();
+      if (!quiet) offerUndo();
     } catch (e) {
       toast(e.message || 'Could not save the draft.', { kind: 'err' });
     } finally {
@@ -71,6 +78,22 @@ export function flush() {
     }
   });
   return flushing;
+}
+
+/** One message at a time: Saved, with Undo for the change just saved (it groups a run of typing). */
+async function offerUndo() {
+  let top;
+  try { top = (await store.listHistory())[0]; } catch { return; }
+  if (!top || top.state !== 'Draft') return;
+  undoToast?.remove();
+  undoToast = toast('Saved as a draft.', {
+    action: 'Undo',
+    timeout: 10000,
+    onAction: async () => {
+      await undoEntry(top.id);
+      toast('Undone.');
+    },
+  });
 }
 
 async function trackPublish(run, okText) {

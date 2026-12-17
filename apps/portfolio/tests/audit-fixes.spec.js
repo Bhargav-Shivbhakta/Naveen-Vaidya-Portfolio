@@ -108,3 +108,60 @@ test('the editor has Words on buttons, and logos ask for no description', async 
   await page.goto('admin/#/page/contact?section=university');
   await expect(page.locator('#view')).not.toContainText('Add a short description before this photo goes live');
 });
+
+test('a photo can be removed and comes back with Undo; a person without one shows initials', async ({ page }) => {
+  const who = seed.lab.people.list.find((p) => p.photo?.src && !p.end && p.group !== 'alum');
+  await signIn(page);
+  await page.goto('admin/#/page/lab-people?section=list');
+  await page.locator('#view').getByText(who.name).first().click();
+  const field = page.locator('.photo-field').filter({ visible: true }).first();
+  await field.getByRole('button', { name: 'Remove photo' }).click();
+  const ini = who.name.split(/[\s.]+/).filter(Boolean);
+  await expect(field.locator('.ph-ini')).toHaveText(ini[0][0] + ini.at(-1)[0]);
+  await expect(field).toContainText('visitors see these initials');
+  await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
+  await expect(field.locator('img')).toHaveCount(1);
+  await expect(field.getByRole('button', { name: 'Remove photo' })).toBeVisible();
+});
+
+test('Publications and Join the lab take his own sections, and their optional parts hide', async ({ page }) => {
+  await withCopy(page, (c) => {
+    const blk = { id: 'blk-own1', type: 'text', heading: 'A section of his own', paragraphs: ['Words he added himself.'] };
+    c.lab.publications.blocks = [blk];
+    c.lab.publications.hidden = ['submitted'];
+    c.lab.join.blocks = [{ ...blk, id: 'blk-own2' }];
+    c.lab.join.hidden = ['intro'];
+  });
+  const errors = await watch(page);
+  await page.goto('dimolab/publications.html');
+  await ready(page);
+  await expect(page.locator('.lab-own')).toContainText('A section of his own');
+  await expect(page.locator('#y-submitted')).toHaveCount(0);
+  await page.goto('dimolab/join.html');
+  await ready(page);
+  await expect(page.locator('.jn-intro')).toHaveCount(0);
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('#jform')).toBeVisible();
+  await expect(page.locator('.lab-own')).toContainText('A section of his own');
+  expect(errors).toEqual([]);
+});
+
+test('the editor offers Add a section on Publications and Join the lab', async ({ page }) => {
+  await signIn(page);
+  for (const id of ['lab-publications', 'lab-join']) {
+    await page.goto(`admin/#/page/${id}`);
+    await expect(page.locator('#view')).toContainText(/Add a section|Add a block/);
+  }
+});
+
+test('every saved change offers Undo for a few seconds', async ({ page }) => {
+  await signIn(page);
+  await page.goto('admin/#/page/site-words');
+  const box = page.getByLabel('CV button at the top');
+  await box.fill('My CV');
+  const t = page.locator('.toast', { hasText: 'Saved as a draft' });
+  await expect(t).toBeVisible();
+  await t.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.locator('.toast', { hasText: 'Undone' })).toBeVisible();
+  await expect(page.getByLabel('CV button at the top')).toHaveValue(seed.settings.words.downloadCv);
+});

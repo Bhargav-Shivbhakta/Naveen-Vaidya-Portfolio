@@ -254,9 +254,9 @@ export default {
             p.doi ? h('a', { class: 'btn btn-sm', href: 'https://doi.org/' + p.doi, target: '_blank', rel: 'noopener' }, 'Open the journal page') : null,
             h('button', { type: 'button', class: 'btn btn-sm btn-danger', onclick: () => {
               const old = JSON.parse(JSON.stringify(p));
-              edit((d) => d.publications.splice(i, 1), 'Publications: removed “' + String(old.title).slice(0, 50) + '”', { immediate: true });
+              edit((d) => d.publications.splice(i, 1), 'Publications: removed “' + String(old.title).slice(0, 50) + '”', { immediate: true, quiet: true });
               current = null; drawList(); drawSide();
-              toast('Paper removed from your draft.', { action: 'Undo', onAction: () => { edit((d) => d.publications.splice(i, 0, old), 'Publications: put back “' + String(old.title).slice(0, 50) + '”', { immediate: true }); current = i; drawList(); drawSide(); } });
+              toast('Paper removed from your draft.', { action: 'Undo', onAction: () => { edit((d) => d.publications.splice(i, 0, old), 'Publications: put back “' + String(old.title).slice(0, 50) + '”', { immediate: true, quiet: true }); current = i; drawList(); drawSide(); } });
             } }, 'Remove this paper')));
         side.querySelectorAll('textarea, input').forEach((el) => el.addEventListener('input', () => drawListSoon()));
       } else {
