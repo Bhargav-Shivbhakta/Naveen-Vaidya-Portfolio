@@ -1,6 +1,7 @@
 // Builds editable fields from the content JSON, so nothing on a page is missed.
 import { blockExample } from '../lib/blocks-def.js';
 import { CV_SOURCES, newCvSection } from './cv-full.js';
+import { findPlace } from '../lib/places.js';
 import { h, textField, switchBtn, fileButton, asset, nextId, toast, getPath, humanize, slug } from './ui.js';
 import { app, edit } from './app.js';
 import { uploadPhotoSet } from '../lib/store.js';
@@ -96,6 +97,26 @@ const HINTS = {
   pdf: 'Optional. Upload or link a PDF, and the paper shows a Download PDF link.',
 };
 const PATH_LABELS = [
+  [/^lab\.home\.reach\.auto$/, 'What puts a dot on the map by itself'],
+  [/^lab\.home\.reach\.auto\.talks$/, 'Places of talks (from News, Talks)'],
+  [/^lab\.home\.reach\.auto\.collaborators$/, 'Where collaborators work (from People, Who we work with)'],
+  [/^lab\.home\.reach\.auto\.students$/, 'Students’ home countries (from People, Home country)'],
+  [/^lab\.home\.reach\.auto\.alumni$/, 'Where alumni work now (from People, Where they are now)'],
+  [/^lab\.home\.reach\.auto\.partners$/, 'Partners listed below'],
+  [/^lab\.home\.reach\.summary$/, 'Totals line above the map'],
+  [/^lab\.home\.reach\.summary\.talks$/, 'Talks total ({n} is the number of countries)'],
+  [/^lab\.home\.reach\.summary\.collaborators$/, 'Collaborators total (leave empty to hide)'],
+  [/^lab\.home\.reach\.summary\.students$/, 'Students total ({n} is the number of countries)'],
+  [/^lab\.home\.reach\.summary\.alumni$/, 'Alumni total ({n} is the number of countries)'],
+  [/^lab\.home\.reach\.summary\.partners$/, 'Partners total (leave empty to hide)'],
+  [/^lab\.home\.reach\.hide$/, 'Places to leave off the map'],
+  [/^lab\.home\.reach\.maxLabels$/, 'How many places get a name on the map'],
+  [/^lab\.home\.reach\.listMax$/, 'How many places are listed beside the map'],
+  [/^lab\.home\.reach\.moreLabel$/, 'Line after the list ({n} is how many more)'],
+  [/^lab\.home\.reach\.places$/, 'Places you add yourself'],
+  [/^lab\.home\.reach\.(places\.\d+|home)\.lat$/, 'Latitude (leave empty, it is found from the name)'],
+  [/^lab\.home\.reach\.(places\.\d+|home)\.lon$/, 'Longitude (leave empty, it is found from the name)'],
+  [/^lab\.people\.list\.\d+\.country$/, 'Home country'],
   [/^cv\.sections$/, 'Sections, in the order they appear in your CV'],
   [/^cv\.sections\.\d+(\.parts\.\d+)*\.title$/, 'Heading'],
   [/^cv\.sections\.\d+(\.parts\.\d+)*\.text$/, 'Paragraph under the heading (optional)'],
@@ -296,6 +317,18 @@ export function renderNode(path, key, ctx, opts = {}) {
       hint: HINTS[key] || (key === 'seeAll' || tokens.length ? 'Keep the words in curly brackets, like ' + (tokens[0] || '{n}') + ', exactly as they are. The website fills in the real number or name there.' : null),
     });
     if (tokens.length) wrap.append(warn);
+    if (/^lab\.home\.reach\.(places\.\d+\.name|home\.name)$|^lab\.people\.list\.\d+\.country$|^lab\.home\.reach\.hide\.\d+$/.test(path)) {
+      const note = h('span', { class: 'f-hint place-note', role: 'status' });
+      const show = (v) => {
+        const p = findPlace(v);
+        note.textContent = !String(v || '').trim() ? (/country$/.test(path) ? 'Type a country, such as Nepal. It adds this person to the map.' : 'Type a city and country, such as Pokhara, Nepal.')
+          : p ? 'On the map at ' + p.name + (p.city ? ', ' + p.country : '') + '.' : 'Not found on the map. Try the city and country, such as Pokhara, Nepal.';
+        note.classList.toggle('bad', !!String(v || '').trim() && !p);
+      };
+      show(value);
+      wrap.querySelector('input, textarea')?.addEventListener('input', (e) => show(e.target.value));
+      wrap.append(note);
+    }
     return wrap;
   }
   if (typeof value === 'number') {

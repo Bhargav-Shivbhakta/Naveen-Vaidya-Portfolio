@@ -620,3 +620,5 @@ html.a-big .pe-wrap.with-preview { grid-template-columns: minmax(440px, 1.25fr) 
 @media (max-width: 600px) {
   .a-head-actions { grid-template-columns: minmax(0, 1fr); }
 }
+.place-note { display: block; margin-top: 6px; }
+.place-note.bad { color: var(--a-red); }

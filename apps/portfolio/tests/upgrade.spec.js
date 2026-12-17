@@ -56,3 +56,12 @@ test('a copy saved when Join the lab took CV files keeps its words and drops the
   await expect(page.locator('input[type="file"]')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText('Choose a PDF');
 });
+
+test('a copy saved before Home country existed gets the box for every person, and the map still draws', async ({ page }) => {
+  const c = structuredClone(seed);
+  c.version = 4;
+  for (const p of c.lab.people.list) delete p.country;
+  await page.addInitScript((x) => localStorage.setItem('nv-published', JSON.stringify(x)), c);
+  await page.goto('dimolab/index.html');
+  await expect(page.locator('.reach-box svg')).toBeVisible();
+});

@@ -491,3 +491,7 @@ html { scroll-padding-top: calc(var(--header-h, 72px) + 16px); }
   .lab-h1, .lh-hero h1 { font-size: 36px; overflow-wrap: anywhere; }
   h2, h3 { overflow-wrap: anywhere; }
 }
+
+.reach-sum { margin: -36px 0 28px; font-size: 18px; color: var(--soft); }
+.places .c { font-weight: 400; color: var(--soft); }
+.places .more { color: var(--soft); font-size: 15px; }

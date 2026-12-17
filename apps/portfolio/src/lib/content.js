@@ -121,6 +121,12 @@ export const MIGRATIONS = {
     }
     return c;
   },
+  // Version 4 to 5: each person gets a Home country, so the map shows where students come from.
+  4: (c) => {
+    const list = c.lab?.people?.list;
+    if (Array.isArray(list)) for (const p of list) if (p && typeof p === 'object' && !('country' in p)) p.country = '';
+    return c;
+  },
   // Version 3 to 4: Join the lab no longer takes a CV file. Applicants can share a link to it instead.
   3: (c) => {
     const f = c.lab?.join?.form;
