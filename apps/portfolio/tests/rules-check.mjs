@@ -84,6 +84,11 @@ for (const f of files.filter((x) => /^apps\/portfolio\/src\/site\/.*\.js$/.test(
   for (const m of text.matchAll(/(href|src)="\$\{(?!esc\()([^}]{0,60})/g)) fail('Rule 7, security', f, `${m[1]}="\${${m[2]}…}" must use esc(), and links must also pass through url() or linkAttrs().`);
 }
 
+/* The Apache settings for RohanCP keep hidden files private. */
+const ht = existsSync(resolve(app, 'public/.htaccess')) ? read('apps/portfolio/public/.htaccess') : '';
+if (!/<FilesMatch "\^\\\.">\s*Require all denied/.test(ht)) fail('Rule 7, security', 'public/.htaccess', 'The Apache settings must keep hidden files such as .git and .env from being served.');
+if (!/Options -Indexes/.test(ht)) fail('Rule 7, security', 'public/.htaccess', 'The Apache settings must keep folder listings off.');
+
 /* Tests stay complete. */
 for (const f of files.filter((x) => /^apps\/portfolio\/tests\/.*\.spec\.js$/.test(x))) {
   if (/\b(test|describe)\.only\(/.test(read(f))) fail('Tests', f, 'Remove .only(, it skips every other test.');

@@ -13,7 +13,7 @@ The repository holds two websites and one editor.
 Pick the part you need.
 
 - **Part A** shows the sites on your own computer in about 10 minutes. Nothing goes online.
-- **Part B** puts the sites online, with the editor saving for every visitor. Plan about one hour, once.
+- **Part B** puts the sites online at nvaidya.sdsu.edu, with the editor saving for every visitor. Plan about one hour, once.
 - **Part C** covers everyday use after that.
 
 ---
@@ -64,72 +64,71 @@ This is the safe place to explore. Nothing you do here can break the real site.
 
 ---
 
-## Part B. Put it online
+## Part B. Put it online at nvaidya.sdsu.edu
 
-You do each step once. Steps B1 to B4 happen in your own accounts, so only you hold the passwords. Nobody else needs them, and they never go into the code.
+The website lives on RohanCP, SDSU's web hosting, in the `public_html` folder that holds the current site. GitHub keeps the code and builds a ready-to-upload folder. Supabase keeps the content you edit in the editor, so editing never needs an upload.
 
-### B1. Put a copy of the repository in your GitHub account
+You do each step once. Passwords stay in your own accounts. Nobody else needs them, and they never go into the code.
 
-The site address comes from the GitHub account that owns the repository. For the DiMoLab account it is `https://dimolab.github.io/Naveen-Vaidya-Portfolio/`.
+### B1. Your copy on GitHub
 
-1. Sign in to GitHub as **DiMoLab** and open **github.com/new/import**.
-2. Paste the address of Bhargav's repository, `https://github.com/Bhargav-Shivbhakta/Naveen-Vaidya-Portfolio`.
-3. Set **Owner** to DiMoLab and **Repository name** to `Naveen-Vaidya-Portfolio`, with the same capital letters, and choose **Public**.
-4. Press **Begin import** and wait until it says it is done.
-5. Open **Settings**, **Collaborators**, **Add people**, and add Bhargav with **Write** access so he can keep maintaining the code.
-
-Keep the name `Naveen-Vaidya-Portfolio`. If it ever changes, the line `const base = process.env.BASE ?? '/Naveen-Vaidya-Portfolio/';` in `apps/portfolio/vite.config.js` must change to match.
-
-A custom address such as a university domain is possible later. Ask SDSU IT for the DNS record and add it under **Settings**, **Pages**, **Custom domain**.
+Your copy is at **github.com/DiMoLab/Naveen-Vaidya-Portfolio**. Give Bhargav access so he can keep maintaining it: **Settings**, **Collaborators**, **Add people**, `Bhargav-Shivbhakta`, **Write**.
 
 ### B2. Create the online database
 
-Follow [apps/portfolio/supabase/README.md](apps/portfolio/supabase/README.md) from step 1 to step 6. It takes about 20 minutes and is free with no payment card.
+Follow [apps/portfolio/supabase/README.md](apps/portfolio/supabase/README.md) from step 1 to step 6. It takes about 20 minutes and is free with no payment card. Two settings use the RohanCP address.
 
-Running `schema.sql` in step 2 of that guide creates everything both sites need.
+- **Authentication**, **URL Configuration**, **Site URL**: `https://nvaidya.sdsu.edu/admin/`
+- **Redirect URLs**: the same address
 
-- The live and draft copies of every page, with History and Undo
-- The Messages inbox for the Contact page
-- The Join requests inbox, with private CV storage and a limit of one request per email every 30 days
-- Public folders for photos and paper PDFs
-
-The owner email is set to `nvaidya@sdsu.edu`. Only that address can change the site or read messages, requests and CVs.
+Running `schema.sql` creates everything both sites need: the live and draft copies with History, the Messages inbox, the Join requests inbox with private CV storage, and folders for photos and paper PDFs. The owner email is `nvaidya@sdsu.edu`. Only that address can change the site or read messages, requests and CVs.
 
 ### B3. Add the two public keys to GitHub
 
-This is step 6 of the Supabase guide. In GitHub, open **Settings**, **Secrets and variables**, **Actions** and add
+In GitHub, open **Settings**, **Secrets and variables**, **Actions**, **New repository secret**, and add
 
 - `VITE_SUPABASE_URL` with the Project URL
 - `VITE_SUPABASE_ANON_KEY` with the **anon public** key
 
-Never paste the **service_role** key or the database password anywhere, in GitHub, in a file or in an email. They open every lock.
+Never paste the **service_role** key or the database password anywhere.
 
-### B4. Turn on GitHub Pages
+### B4. Build the website folder
 
-1. In GitHub, open **Settings**, then **Pages**.
-2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+1. Open **Actions**. If GitHub asks, press **I understand my workflows, go ahead and enable them**.
+2. Open **Build, test and deploy**, press **Run workflow**, keep **main**, and press **Run workflow** again.
+3. Wait about five minutes for the green check. It checks the rules, the writing, the database security and every page, then builds the folder.
 
-### B5. Build and publish the site
+The folder is then always at this link:
 
-Bhargav merges his latest work into `main` before you import, so your copy starts complete.
+**https://github.com/DiMoLab/Naveen-Vaidya-Portfolio/releases/download/website/nvaidya-website.zip**
 
-1. Open **Actions** in your repository. If GitHub asks, press **I understand my workflows, go ahead and enable them**.
-2. Open **Build, test and deploy**, press **Run workflow**, keep the branch on **main**, and press **Run workflow** again.
-3. Wait for the green check, about five minutes. It checks the rules, the writing, the database security and every page before it publishes.
+### B5. Back up the current website
 
-After this, every change to `main` builds and publishes by itself.
+1. Sign in at **rohancp.sdsu.edu** and open **File Manager**.
+2. Press **Settings** at the top right, tick **Show Hidden Files**, and press **Save**.
+3. Open `public_html`, press **Select All**, then **Compress**, choose **Zip Archive**, and name it `old-site-backup.zip`.
+4. Select `old-site-backup.zip`, press **Download**, and keep it safe. Then delete it from `public_html`.
 
-### B6. Check it works
+### B6. Upload the new website
 
-1. Open `https://<owner>.github.io/Naveen-Vaidya-Portfolio/admin/`. The yellow demo banner should be gone.
-2. Sign in with Google or with your SDSU email.
+1. Download `nvaidya-website.zip` from the link in B4.
+2. In File Manager, open `public_html` and press **Upload**. Choose `nvaidya-website.zip` and wait for 100 percent.
+3. Back in `public_html`, select `nvaidya-website.zip`, press **Extract**, keep the folder as `/public_html`, and press **Extract Files**. Allow it to replace existing files.
+4. Delete `nvaidya-website.zip` from `public_html`.
+
+Keep `cv.pdf`, because the site links to it. The old pages (`DiMoLab.html`, `publication.html`, `research.html`, `people.html` and `join.html`) can stay. Visitors who open them are sent to the new pages, so old links and search results keep working.
+
+### B7. Check it works
+
+RohanCP can take up to 15 minutes to show changes. On campus you can see them at once at `https://rohancp.sdsu.edu:88`.
+
+1. Open `https://nvaidya.sdsu.edu/admin/`. The yellow demo banner should be gone.
+2. Sign in with your SDSU email and open the link that arrives by email.
 3. Change one word on the Home page and press **Publish changes**.
-4. Open the public site in a private window. The new word should be there.
+4. Open the site in a private window. The new word should be there.
 5. Send a message from the Contact page and a test request from Join the lab. Both should show up in the editor.
 
 If all five work, the sites are live and yours.
-
----
 
 ## Part C. Everyday use
 
@@ -148,6 +147,16 @@ Everything happens in the editor at `/admin/`. You never need Terminal again.
 | Undo a mistake | History, then **Undo** next to the change |
 
 **Preview** shows the draft before anyone else sees it. Nothing goes public until you press **Publish changes**.
+
+### When the code changes
+
+Words, photos, people, papers, pages and themes change in the editor and show at once, with no upload. Only changes to the code (by Bhargav, by you through an AI tool, or by anyone else) need an upload.
+
+1. The change is merged into `main` on GitHub, and **Actions** shows a green check.
+2. Download `nvaidya-website.zip` from the same link as in B4. It is always the newest version.
+3. Upload and extract it in `public_html` as in B6.
+
+Uploading once a month also refreshes `llms.txt` and the sitemap, which describe your work to search engines and AI tools.
 
 ### Keeping the free database awake
 
@@ -174,7 +183,8 @@ For everyday changes to words, photos, people, papers and pages, you never need 
 | The editor still shows the yellow demo banner online | The keys in B3 are missing or misspelled. Fix them, then open **Actions**, the build workflow, **Run workflow** |
 | Sign in sends you to a blank page | In Supabase, **Authentication**, **URL Configuration**, the Site URL must match your `/admin/` address exactly |
 | "…which is not the owner of this website" | You signed in with an address other than the owner email. See step 3 of the Supabase guide |
-| The site shows a 404 page | Pages is not set to GitHub Actions (B4), or the first build is still running under **Actions** |
+| The site still shows the old pages | Wait 15 minutes for RohanCP, then refresh. Check that you extracted into `public_html` itself, not into a new folder inside it |
+| The link in B4 says Not Found | The first build has not finished. Check **Actions** for the green check |
 | A build shows a red cross | Open it under **Actions** and read the first red line. Send that line to Bhargav |
 
 ## For whoever maintains the code

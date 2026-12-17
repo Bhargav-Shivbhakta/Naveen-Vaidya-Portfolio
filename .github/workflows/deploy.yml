@@ -2,7 +2,7 @@ name: Build, test and deploy
 
 on:
   push:
-    branches: [main, feat/live-site]
+    branches: [main]
   pull_request:
   workflow_dispatch:
   # Every Monday: rebuild from the live content, so llms.txt, the sitemap and the search data follow
@@ -47,7 +47,7 @@ jobs:
       - name: Test
         run: npm test
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/live-site')
+        if: vars.PUBLISH_TO_GITHUB_PAGES == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: apps/portfolio/dist
 
@@ -79,8 +79,45 @@ jobs:
       - name: Security checks
         run: psql -v ON_ERROR_STOP=1 -q -f tests/security-test.sql
 
+  # The ready-to-upload website for RohanCP (nvaidya.sdsu.edu), rebuilt after every change to main
+  # and every Monday. Always at the same link:
+  # https://github.com/<owner>/<repo>/releases/download/website/nvaidya-website.zip
+  website-download:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [build, database]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: apps/portfolio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/portfolio/package-lock.json
+      - run: npm ci
+      - name: Build for nvaidya.sdsu.edu
+        run: npm run build:sdsu
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://nvaidya.sdsu.edu/' }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      - name: Pack the folder
+        run: cd dist-sdsu && zip -qr ../nvaidya-website.zip .
+      - name: Put it at the fixed download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view website >/dev/null 2>&1 || gh release create website --title "Website for nvaidya.sdsu.edu" --notes "Ready to upload to public_html on RohanCP."
+          gh release upload website nvaidya-website.zip --clobber
+          gh release edit website --notes "Ready to upload to public_html on RohanCP. Built from commit ${GITHUB_SHA::7} on $(date -u '+%B %-d, %Y at %H:%M UTC')."
+
+  # GitHub Pages, only when the repository variable PUBLISH_TO_GITHUB_PAGES is set to true.
   deploy:
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/live-site')
+    if: vars.PUBLISH_TO_GITHUB_PAGES == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: [build, database]
     runs-on: ubuntu-latest
     environment:

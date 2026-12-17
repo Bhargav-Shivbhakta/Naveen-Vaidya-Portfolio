@@ -15,7 +15,8 @@ Two public websites and one editor, built as one static site.
 | His own pages | `/page.html?p=…` and `/dimolab/page.html?p=…` | Pages he creates in the editor, built from blocks |
 | Editor | `/admin/` | Where he changes every word, photo, link, list, section, block, page and theme |
 
-- Code lives in `apps/portfolio`. Plain JavaScript and CSS, built with Vite, hosted on GitHub Pages.
+- Code lives in `apps/portfolio`. Plain JavaScript and CSS, built with Vite.
+- The live site is hosted on RohanCP, SDSU's web hosting, at `https://nvaidya.sdsu.edu/`. GitHub Actions builds a ready-to-upload folder after every change to `main` (`nvaidya-website.zip`, under Releases, tag `website`), and the owner uploads it to `public_html`. `apps/portfolio/public/.htaccess` holds the Apache settings: security headers, the 404 page and redirects from the old site's addresses. GitHub Pages is optional, on only when the repository variable `PUBLISH_TO_GITHUB_PAGES` is `true`.
 - Supabase stores the live content, drafts, History, contact messages, join requests, CVs, photos and paper PDFs.
 - Until Supabase keys exist, the editor runs in demo mode and saves in the visitor's own browser.
 
@@ -131,6 +132,7 @@ Run these in `apps/portfolio` and fix every failure:
 
 ```
 npm run build
+npm run build:sdsu         # the same site for nvaidya.sdsu.edu, in dist-sdsu/
 npm test                 # Playwright and accessibility tests at 1440, 768 and 390 pixels
 npm run check:writing    # writing rules on every public page
 npm run check:rules      # secrets, content shape, migrations and other repository rules

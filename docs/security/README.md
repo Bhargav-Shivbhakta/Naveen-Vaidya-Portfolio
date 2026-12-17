@@ -54,6 +54,7 @@ There is one owner. His address is stored in the table `settings` under `owner_e
 - **Embeds are off.** No YouTube or map frames. Videos are links that open in a new tab.
 - **The editor cannot be framed** by another site, which blocks tricks that hide the editor under a fake page.
 - **Referrer policy** `strict-origin-when-cross-origin`, so full addresses are not sent to other sites.
+- **Server settings on RohanCP** in `public/.htaccess`: no folder listings, hidden files such as `.git` or `.env` are never served, `X-Content-Type-Options`, `X-Frame-Options` and `frame-ancestors` so no other site can frame the pages, and a `Permissions-Policy` that turns off the camera, microphone and location.
 - **Uploads in the editor** check type and size before sending, and photos are resized in the browser.
 
 ## Keys and accounts
@@ -111,7 +112,8 @@ Undo the change in History. If the editor cannot be reached, revert the last pul
 - [ ] Supabase project created in the professor's account, with two step sign in on
 - [ ] `schema.sql` run, and `owner_email` correct
 - [ ] Sign ups off, owner invited, Site URL and Redirect URLs set to the live `/admin/` address
-- [ ] Two GitHub secrets added, and the yellow demo banner gone on the live editor
+- [ ] Two GitHub secrets added, the folder built and uploaded to `public_html`, and the yellow demo banner gone on the live editor
+- [ ] A backup of the old `public_html` downloaded and kept
 - [ ] A test message and a test join request reach the editor, and a CV downloads
 - [ ] From a private window, the draft, messages and CVs cannot be reached
 
