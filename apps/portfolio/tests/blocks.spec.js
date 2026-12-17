@@ -69,7 +69,7 @@ test.describe('blocks', () => {
     await page.getByRole('button', { name: '+ Add a block' }).click();
     await page.getByRole('button', { name: /^Cards/ }).click();
     await page.getByRole('textbox', { name: 'Heading', exact: true }).fill('Ways to take part');
-    await page.getByRole('group', { name: /^Cards/ }).getByRole('button', { name: 'Item' }).first().click();
+    await page.getByRole('group', { name: /^Cards/ }).getByRole('button', { name: /^Card 1, empty/ }).first().click();
     await page.getByRole('textbox', { name: 'Title', exact: true }).first().fill('Invite us');
     await page.getByRole('button', { name: 'Move Ways to take part up' }).click();
     await page.getByRole('button', { name: 'Publish changes' }).click();

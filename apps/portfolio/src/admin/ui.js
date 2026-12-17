@@ -140,6 +140,8 @@ export function checkBox({ compact = false, extra, live = false } = {}) {
     const issues = checkText(text);
     if (extra) issues.push(...extra(text));
     clear(box);
+    // Nothing typed yet: nothing to check, so the green box would only be noise.
+    box.hidden = !String(text || '').trim();
     const ok = issues.length === 0;
     box.className = 'check ' + (ok ? 'check-ok' : 'check-warn') + (compact ? ' check-mini' : '');
     box.append(h('div', { class: 'check-title' }, h('span', { class: 'dot ' + (ok ? 'dot-ok' : 'dot-warn'), 'aria-hidden': 'true' }),

@@ -4269,5 +4269,394 @@
         "G. Gan, N. K. Vaidya. Alternating Optimization (AO) Framework for Training Math-model Informed Neural Network (MINN) of Infectious Diseases. Submitted."
       ]
     }
-  ]
+  ],
+  "cv": {
+    "header": {
+      "name": "",
+      "lines": "",
+      "websites": "",
+      "showLogo": false
+    },
+    "sections": [
+      {
+        "id": "cv-1",
+        "title": "Research Interests",
+        "text": "",
+        "from": "",
+        "numbered": true,
+        "byYear": false,
+        "leaveOut": false,
+        "items": [],
+        "parts": []
+      },
+      {
+        "id": "cv-2",
+        "title": "Education",
+        "text": "",
+        "from": "education",
+        "numbered": true,
+        "byYear": false,
+        "leaveOut": false,
+        "items": [],
+        "parts": []
+      },
+      {
+        "id": "cv-3",
+        "title": "Teaching/Research Positions",
+        "text": "",
+        "from": "positions",
+        "numbered": true,
+        "byYear": false,
+        "leaveOut": false,
+        "items": [],
+        "parts": []
+      },
+      {
+        "id": "cv-4",
+        "title": "Professional Growth",
+        "text": "",
+        "from": "",
+        "numbered": true,
+        "byYear": false,
+        "leaveOut": false,
+        "items": [],
+        "parts": []
+      },
+      {
+        "id": "cv-7",
+        "title": "Refereed Journal Articles",
+        "text": "",
+        "from": "",
+        "numbered": true,
+        "byYear": false,
+        "leaveOut": false,
+        "items": [],
+        "parts": [
+          {
+            "id": "cv-5",
+            "title": "Submitted or under review",
+            "text": "",
+            "from": "submitted",
+            "numbered": true,
+            "byYear": false,
+            "leaveOut": false,
+            "items": [],
+            "parts": []
+          },
+          {
+            "id": "cv-6",
+            "title": "Published",
+            "text": "",
+            "from": "publications",
+            "numbered": true,
+            "byYear": true,
+            "leaveOut": false,
+            "items": [],
+            "parts": []
+          }
+        ]
+      },
+      {
+        "id": "cv-8",
+        "title": "Non-refereed Proceedings",
+        "text": "",
+        "from": "",
+        "numbered": true,
+        "byYear": false,
+        "leaveOut": false,
+        "items": [],
+        "parts": []
+      },
+      {
+        "id": "cv-9",
+        "title": "Scholarly Awards/Honors",
+        "text": "",
+        "from": "honors",
+        "numbered": true,
+        "byYear": false,
+        "leaveOut": false,
+        "items": [],
+        "parts": []
+      },
+      {
+        "id": "cv-10",
+        "title": "Research Grants",
+        "text": "",
+        "from": "grants",
+        "numbered": true,
+        "byYear": false,
+        "leaveOut": false,
+        "items": [],
+        "parts": []
+      },
+      {
+        "id": "cv-14",
+        "title": "Professional Presentation Experience",
+        "text": "",
+        "from": "",
+        "numbered": true,
+        "byYear": false,
+        "leaveOut": false,
+        "items": [],
+        "parts": [
+          {
+            "id": "cv-11",
+            "title": "Invited Talks",
+            "text": "",
+            "from": "talks",
+            "numbered": true,
+            "byYear": false,
+            "leaveOut": false,
+            "items": [],
+            "parts": []
+          },
+          {
+            "id": "cv-12",
+            "title": "Other Talks",
+            "text": "",
+            "from": "",
+            "numbered": true,
+            "byYear": false,
+            "leaveOut": false,
+            "items": [],
+            "parts": []
+          },
+          {
+            "id": "cv-13",
+            "title": "Posters",
+            "text": "",
+            "from": "",
+            "numbered": true,
+            "byYear": false,
+            "leaveOut": false,
+            "items": [],
+            "parts": []
+          }
+        ]
+      },
+      {
+        "id": "cv-15",
+        "title": "Media Attention",
+        "text": "",
+        "from": "press",
+        "numbered": true,
+        "byYear": false,
+        "leaveOut": false,
+        "items": [],
+        "parts": []
+      },
+      {
+        "id": "cv-16",
+        "title": "Editorial Services",
+        "text": "",
+        "from": "service",
+        "numbered": true,
+        "byYear": false,
+        "leaveOut": false,
+        "items": [],
+        "parts": []
+      },
+      {
+        "id": "cv-17",
+        "title": "Participation in Professional Associations",
+        "text": "",
+        "from": "",
+        "numbered": true,
+        "byYear": false,
+        "leaveOut": false,
+        "items": [],
+        "parts": []
+      },
+      {
+        "id": "cv-25",
+        "title": "Teaching Effectiveness",
+        "text": "",
+        "from": "",
+        "numbered": true,
+        "byYear": false,
+        "leaveOut": false,
+        "items": [],
+        "parts": [
+          {
+            "id": "cv-18",
+            "title": "Teaching",
+            "text": "",
+            "from": "courses",
+            "numbered": true,
+            "byYear": false,
+            "leaveOut": false,
+            "items": [],
+            "parts": []
+          },
+          {
+            "id": "cv-22",
+            "title": "Student Supervision",
+            "text": "",
+            "from": "",
+            "numbered": true,
+            "byYear": false,
+            "leaveOut": false,
+            "items": [],
+            "parts": [
+              {
+                "id": "cv-19",
+                "title": "PhD students and dissertation committees",
+                "text": "",
+                "from": "phd",
+                "numbered": true,
+                "byYear": false,
+                "leaveOut": false,
+                "items": [],
+                "parts": []
+              },
+              {
+                "id": "cv-20",
+                "title": "MS students",
+                "text": "",
+                "from": "ms",
+                "numbered": true,
+                "byYear": false,
+                "leaveOut": false,
+                "items": [],
+                "parts": []
+              },
+              {
+                "id": "cv-21",
+                "title": "Undergraduate students",
+                "text": "",
+                "from": "ug",
+                "numbered": true,
+                "byYear": false,
+                "leaveOut": false,
+                "items": [],
+                "parts": []
+              }
+            ]
+          },
+          {
+            "id": "cv-23",
+            "title": "Participation in Teaching Training",
+            "text": "",
+            "from": "",
+            "numbered": true,
+            "byYear": false,
+            "leaveOut": false,
+            "items": [],
+            "parts": []
+          },
+          {
+            "id": "cv-24",
+            "title": "Curriculum Development and Teaching Innovations",
+            "text": "",
+            "from": "",
+            "numbered": true,
+            "byYear": false,
+            "leaveOut": false,
+            "items": [],
+            "parts": []
+          }
+        ]
+      },
+      {
+        "id": "cv-34",
+        "title": "Service",
+        "text": "",
+        "from": "",
+        "numbered": true,
+        "byYear": false,
+        "leaveOut": false,
+        "items": [],
+        "parts": [
+          {
+            "id": "cv-26",
+            "title": "For the Department",
+            "text": "",
+            "from": "",
+            "numbered": true,
+            "byYear": false,
+            "leaveOut": false,
+            "items": [],
+            "parts": []
+          },
+          {
+            "id": "cv-27",
+            "title": "For the College",
+            "text": "",
+            "from": "",
+            "numbered": true,
+            "byYear": false,
+            "leaveOut": false,
+            "items": [],
+            "parts": []
+          },
+          {
+            "id": "cv-28",
+            "title": "For the University",
+            "text": "",
+            "from": "",
+            "numbered": true,
+            "byYear": false,
+            "leaveOut": false,
+            "items": [],
+            "parts": []
+          },
+          {
+            "id": "cv-29",
+            "title": "For the Profession",
+            "text": "",
+            "from": "",
+            "numbered": true,
+            "byYear": false,
+            "leaveOut": false,
+            "items": [],
+            "parts": []
+          },
+          {
+            "id": "cv-30",
+            "title": "Positions of Responsibility",
+            "text": "",
+            "from": "",
+            "numbered": true,
+            "byYear": false,
+            "leaveOut": false,
+            "items": [],
+            "parts": []
+          },
+          {
+            "id": "cv-31",
+            "title": "Journal Review Services",
+            "text": "",
+            "from": "",
+            "numbered": false,
+            "byYear": false,
+            "leaveOut": false,
+            "items": [],
+            "parts": []
+          },
+          {
+            "id": "cv-32",
+            "title": "Grant Reviewer",
+            "text": "",
+            "from": "",
+            "numbered": true,
+            "byYear": false,
+            "leaveOut": false,
+            "items": [],
+            "parts": []
+          },
+          {
+            "id": "cv-33",
+            "title": "For the Community",
+            "text": "",
+            "from": "",
+            "numbered": true,
+            "byYear": false,
+            "leaveOut": false,
+            "items": [],
+            "parts": []
+          }
+        ]
+      }
+    ]
+  }
 }

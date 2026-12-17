@@ -1,4 +1,6 @@
 // Builds editable fields from the content JSON, so nothing on a page is missed.
+import { blockExample } from '../lib/blocks-def.js';
+import { CV_SOURCES, newCvSection } from './cv-full.js';
 import { h, textField, switchBtn, fileButton, asset, nextId, toast, getPath, humanize, slug } from './ui.js';
 import { app, edit } from './app.js';
 import { uploadPhotoSet } from '../lib/store.js';
@@ -76,6 +78,7 @@ const CHOICES = [
   [/^lab\.news\.stories\.\d+$/, 'tag', (c) => (c.lab?.news?.tags || []).map((t) => [t.name, t.name])],
   [/^lab\.news\.tags\.\d+$/, 'section', (c) => (c.lab?.news?.sections || []).map((t) => [t.id, t.heading])],
   [/\.blocks\.\d+$/, 'side', () => [['left', 'Left'], ['right', 'Right']]],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*$/, 'from', () => CV_SOURCES.map(([v, l]) => [v, l])],
 ];
 export function choicesFor(path, key, content) {
   const parent = path.split('.').slice(0, -1).join('.');
@@ -93,6 +96,21 @@ const HINTS = {
   pdf: 'Optional. Upload or link a PDF, and the paper shows a Download PDF link.',
 };
 const PATH_LABELS = [
+  [/^cv\.sections$/, 'Sections, in the order they appear in your CV'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.title$/, 'Heading'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.text$/, 'Paragraph under the heading (optional)'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.from$/, 'Fill in by itself from your website'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.numbered$/, 'Number the lines 1, 2, 3'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.byYear$/, 'Group the lines by year, newest first'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.leaveOut$/, 'Leave this out of the CV for now'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.items$/, 'Lines you add yourself'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.items\.\d+\.text$/, 'The line, exactly as it should read in your CV'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.parts$/, 'Parts of this section (A, B, C)'],
+  [/^cv\.header\.name$/, 'Name at the top (empty uses your name from the website)'],
+  [/^cv\.header\.lines$/, 'Address lines under your name, one per line (empty uses your department, college, university, address, phone and email)'],
+  [/^cv\.header\.websites$/, 'Websites, one per line'],
+  [/^cv\.header\.showLogo$/, 'Show the university logo at the top'],
+  [/^lab\.people\.groups$/, 'Groups, in the order they show on the page'],
   [/^contact\.page\.form$/, 'Message rules'],
   [/^contact\.page\.form\.minChars$/, 'Fewest characters in a message'],
   [/^contact\.page\.form\.maxChars$/, 'Most characters in a message'],
@@ -168,7 +186,7 @@ const SINGULAR = {
   stories: 'story', collab: 'person', areas: 'area', skills: 'skill', hours: 'choice', starts: 'start date', msPrograms: 'program', paths: 'path', levels: 'level', thanksButtons: 'button',
 };
 // A list called list holds people on the People page and papers elsewhere.
-const singularFor = (path, key) => (key === 'cards' && /\.blocks\./.test(path) ? 'card' : key === 'rows' && /\.blocks\./.test(path) ? 'row' : key === 'figures' ? 'figure' : key === 'submitted' ? 'paper' : key === 'terms' ? 'term' : key === 'related' ? 'paper' : key === 'photos' ? 'photo' : key === 'buttons' && /\.blocks\./.test(path) ? 'button' : key === 'paragraphs' ? 'paragraph' : key === 'list' && /lab\.people\.list$/.test(path) ? 'person' : key === 'items' && /lab\.people\.collab\.items$/.test(path) ? 'person' : key === 'groups' && /lab\.people/.test(path) ? 'group' : key === 'groups' && /lab\.research\.areas/.test(path) ? 'group' : key === 'items' && /lab\.research\.areas/.test(path) ? 'area' : SINGULAR[key] || 'item');
+const singularFor = (path, key) => (key === 'cards' && /\.blocks\./.test(path) ? 'card' : key === 'rows' && /\.blocks\./.test(path) ? 'row' : key === 'figures' ? 'figure' : key === 'submitted' ? 'paper' : key === 'terms' ? 'term' : key === 'related' ? 'paper' : key === 'photos' ? 'photo' : key === 'buttons' && /\.blocks\./.test(path) ? 'button' : key === 'paragraphs' ? 'paragraph' : key === 'list' && /lab\.people\.list$/.test(path) ? 'person' : key === 'items' && /lab\.people\.collab\.items$/.test(path) ? 'person' : key === 'groups' && /lab\.people/.test(path) ? 'group' : key === 'groups' && /lab\.research\.areas/.test(path) ? 'group' : key === 'sections' && /^cv\./.test(path) ? 'section' : key === 'parts' && /^cv\./.test(path) ? 'part' : key === 'items' && /^cv\./.test(path) ? 'line' : key === 'items' && /lab\.research\.areas/.test(path) ? 'area' : SINGULAR[key] || 'item');
 
 export const labelFor = (key, path = '') => {
   if (/^\d+$/.test(String(key))) return null;
@@ -248,7 +266,7 @@ export function renderNode(path, key, ctx, opts = {}) {
     if (key === 'alt' && !opts.force) return null; // shown with its photo
     if (LINK_KEYS.has(key) || isUrlish(value)) return linkField(path, label, value, ctx);
     return textField({
-      label, value, check: shouldCheck(path, key, value),
+      label, value, check: shouldCheck(path, key, value), placeholder: exampleFor(path),
       multiline: LONG.has(key) || value.length > 70 || value.includes('\n'),
       oninput: (v) => put(path, v, ctx),
       hint: HINTS[key] || (key === 'seeAll' || /\{\w+\}/.test(value) ? 'Words in curly brackets, like {n}, are filled in for you.' : null),
@@ -262,6 +280,7 @@ export function renderNode(path, key, ctx, opts = {}) {
     return h('div', { class: 'switch-row' }, switchBtn({ checked: value, labelledby: id, onchange: (on) => put(path, on, ctx) }), h('span', { id }, label));
   }
   if (Array.isArray(value)) {
+    if (/^cv\.sections\.\d+(\.parts\.\d+)*\.items$/.test(path)) return itemList(path, key, label, ctx);
     if (isStatsList(value) && !/\.blocks\./.test(path)) return numbersEditor(path, label, ctx);
     if (value.every((x) => typeof x === 'string') && !value.some((x) => isPhotoString('', x))) return stringList(path, key, label, ctx);
     return itemList(path, key, label, ctx);
@@ -295,6 +314,15 @@ export function renderObjectInto(container, path, ctx, { keys } = {}) {
   return container;
 }
 
+/** Inside a block, a grey example in an empty box: "For example 65+". Never saved, never on the site. */
+function exampleFor(path) {
+  const m = String(path).match(/^(.*\.blocks\.\d+)\.(.+)$/);
+  if (!m) return undefined;
+  const type = at(m[1])?.type;
+  const ex = type && blockExample(type, m[2]);
+  return ex ? 'For example: ' + ex : undefined;
+}
+
 /* -------------------------------------------------------------- choices */
 
 function selectField(path, label, value, choices, ctx) {
@@ -314,7 +342,7 @@ function selectField(path, label, value, choices, ctx) {
 
 function linkField(path, label, value, ctx) {
   const wrap = textField({
-    label, value, type: 'text', inputmode: 'url', spellcheck: 'false',
+    label, value, type: 'text', inputmode: 'url', spellcheck: 'false', placeholder: exampleFor(path),
     hint: 'A web address (https://…) or a page on your site, such as about.html. Leave it empty to hide the link.',
     oninput: (v) => { put(path, v.trim(), ctx); test.href = resolveLink(v); test.hidden = !v.trim(); },
   });
@@ -353,7 +381,7 @@ export function photoField(objPath, srcKey, label, ctx) {
   const altVal = obj[altKey] ?? '';
   const err = h('div', { class: 'f-error', hidden: !!String(altVal).trim() || !obj[srcKey] }, 'Add a short description before this photo goes live.');
   const alt = textField({
-    label: 'Short description, for people who cannot see the photo', value: altVal, multiline: true, rows: 2, check: true,
+    label: 'Short description, for people who cannot see the photo', value: altVal, multiline: true, rows: 2, check: true, placeholder: exampleFor(join(objPath, 'alt')),
     oninput: (v) => { put(join(objPath, altKey), v, ctx); err.hidden = !!v.trim() || !at(objPath)?.[srcKey]; },
   });
   const pathParam = encodeURIComponent(objPath + (srcKey !== 'src' ? ':' + srcKey : ''));
@@ -448,7 +476,7 @@ function stringList(path, key, label, ctx) {
     const items = h('div', { class: 'items' });
     arr.forEach((s, i) => {
       const f = textField({
-        label: humanize(one) + ' ' + (i + 1), value: s, check: shouldCheck(path, key, s), multiline: LONG.has(key) || s.length > 70,
+        label: humanize(one) + ' ' + (i + 1), value: s, check: shouldCheck(path, key, s), multiline: LONG.has(key) || s.length > 70, placeholder: exampleFor(join(path, i)),
         oninput: (v) => put(join(path, i), v, ctx),
       });
       const tools = h('div', { style: { display: 'flex', paddingTop: '30px' } },
@@ -493,11 +521,30 @@ export function itemList(path, key, label, ctx, { addAtTop } = {}) {
   const topFirst = addAtTop ?? ['honors', 'positions', 'education', 'talks', 'press', 'highlights', 'latest', 'grants', 'courses', 'mentoring', 'rows', 'service'].includes(key);
   if (!expandedState.has(path)) expandedState.set(path, new Set());
   const open = expandedState.get(path);
+  let filter = '';
+  const One = one.charAt(0).toUpperCase() + one.slice(1);
+  // A row is named by what is in it. An empty row says so, so he knows to open it and fill it in.
+  const rowTitle = (item, i) => {
+    const t = item && typeof item === 'object' && item.value && item.label ? item.value + ' ' + item.label : itemTitle(item);
+    return t && t !== 'Item' ? t : One + ' ' + (i + 1) + ', empty. Open it to fill it in';
+  };
 
   const draw = (focusSel) => {
     wrap.replaceChildren(h('div', { class: 'f-label', id: lblId }, label, h('span', { class: 'a-muted', style: { fontWeight: 400 } }, ' (' + (at(path) || []).length + ')')));
     const arr = at(path) || [];
+    // Long lists get a search box, so one person or paper is found without scrolling.
+    if (arr.length > 8) {
+      const findId = nextId('find');
+      const find = h('input', { id: findId, class: 'input list-find', type: 'search', value: filter, placeholder: 'Type a name or word', autocomplete: 'off' });
+      find.addEventListener('input', () => {
+        filter = find.value;
+        const q = filter.trim().toLowerCase();
+        wrap.querySelectorAll('.items > .item').forEach((el) => { el.hidden = !!q && !el.dataset.title.includes(q); });
+      });
+      wrap.append(h('div', { class: 'list-find-row' }, h('label', { for: findId, class: 'a-small' }, 'Find in this list'), find));
+    }
     const items = h('div', { class: 'items' });
+    const q = filter.trim().toLowerCase();
     arr.forEach((item, i) => {
       const p = join(path, i);
       const bodyId = nextId('ib');
@@ -507,18 +554,23 @@ export function itemList(path, key, label, ctx, { addAtTop } = {}) {
         item && item.major ? h('span', { class: 'pill pill-major' }, 'Major') : null,
         item && item.featured === true ? h('span', { class: 'pill pill-live' }, 'Featured') : null);
       const toggle = h('button', { type: 'button', class: 'item-toggle', 'aria-expanded': String(isOpen), 'aria-controls': bodyId, dataset: { i } },
-        h('span', { class: 'chev', 'aria-hidden': 'true' }, '›'), h('span', { class: 'ttl' }, itemTitle(item) || 'New ' + one), tags);
+        h('span', { class: 'chev', 'aria-hidden': 'true' }, '›'), h('span', { class: 'ttl' }, rowTitle(item, i)), tags);
       toggle.addEventListener('click', () => { if (open.has(i)) open.delete(i); else open.add(i); draw('[data-i="' + i + '"]'); });
-      const head = h('div', { class: 'item-head' }, toggle,
+      const grip = h('span', { class: 'drag-grip', title: 'Drag to move', 'aria-hidden': 'true' }, '⠿');
+      grip.addEventListener('pointerdown', (e) => startDrag(e, i));
+      const head = h('div', { class: 'item-head' }, arr.length > 1 ? grip : null, toggle,
+        arr.length > 2 ? h('button', { type: 'button', class: 'btn btn-sm move-to', 'aria-label': 'Move to: ' + (itemTitle(item) || one), onclick: () => moveMenu(i) }, 'Move to') : null,
         h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Move up: ' + itemTitle(item), disabled: i === 0, onclick: () => move(i, -1) }, '↑'),
         h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Move down: ' + itemTitle(item), disabled: i === arr.length - 1, onclick: () => move(i, 1) }, '↓'));
-      const box = h('div', { class: 'item' }, head);
+      const title = (itemTitle(item) || '').toLowerCase();
+      const box = h('div', { class: 'item', dataset: { title, i } }, head);
+      if (q && !title.includes(q)) box.hidden = true;
       if (isOpen) {
         const body = h('div', { class: 'item-body', id: bodyId });
         const fields = h('div', { class: 'fields' });
         if (item && typeof item === 'object') renderObjectInto(fields, p, ctx);
         // keep the heading in step with edits
-        fields.addEventListener('input', () => { toggle.querySelector('.ttl').textContent = itemTitle(at(p)) || 'New ' + one; });
+        fields.addEventListener('input', () => { toggle.querySelector('.ttl').textContent = rowTitle(at(p), i); });
         body.append(fields);
         if (pinnable) {
           body.append(h('div', { class: 'pin-box' }, pinPanel({
@@ -536,6 +588,91 @@ export function itemList(path, key, label, ctx, { addAtTop } = {}) {
     wrap.append(items, h('button', { type: 'button', class: 'btn btn-sm add-btn', style: { marginTop: '12px' }, onclick: add }, '+ Add ' + one));
     if (focusSel) wrap.querySelector(focusSel)?.focus();
   };
+  /** Put item `from` at position `to` (both counted from 0, in the list before the move). */
+  const moveTo = (from, to) => {
+    const arr = at(path) || [];
+    to = Math.max(0, Math.min(arr.length - 1, to));
+    if (to === from) return;
+    const wasOpen = open.has(from);
+    const title = itemTitle(arr[from]);
+    edit((dr) => { const a = getPath(dr, path); const [x] = a.splice(from, 1); a.splice(to, 0, x); }, ctx.note);
+    open.clear();
+    if (wasOpen) open.add(to);
+    draw();
+    const moved = wrap.querySelectorAll('.items > .item')[to];
+    moved?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    moved?.classList.add('just-moved');
+    setTimeout(() => moved?.classList.remove('just-moved'), 1600);
+    moved?.querySelector('.item-toggle')?.focus({ preventScroll: true });
+    toast('Moved “' + title.slice(0, 50) + '” to place ' + (to + 1) + ' of ' + arr.length + '.', {
+      action: 'Undo',
+      onAction: () => { edit((dr) => { const a = getPath(dr, path); const [x] = a.splice(to, 1); a.splice(from, 0, x); }, ctx.note); open.clear(); draw(); },
+    });
+  };
+
+  /** A picker: To the top, After <each other item>, To the bottom. */
+  const moveMenu = (i) => {
+    const arr = at(path) || [];
+    const box = wrap.querySelectorAll('.items > .item')[i];
+    if (!box || box.querySelector('.move-panel')) { box?.querySelector('.move-panel select')?.focus(); return; }
+    const selId = nextId('mv');
+    const sel = h('select', { id: selId, class: 'input' },
+      h('option', { value: '' }, 'Choose a place'),
+      i > 0 ? h('option', { value: '0' }, 'To the top of the list') : null,
+      arr.map((x, j) => (j === i || j === i - 1 ? null : h('option', { value: String(j < i ? j + 1 : j) }, 'After ' + (itemTitle(x) || 'item ' + (j + 1))))),
+      i < arr.length - 1 ? h('option', { value: String(arr.length - 1) }, 'To the bottom of the list') : null);
+    const go = h('button', { type: 'button', class: 'btn btn-sm btn-primary' }, 'Move here');
+    const cancel = h('button', { type: 'button', class: 'btn btn-sm' }, 'Cancel');
+    const panel = h('div', { class: 'move-panel' }, h('label', { for: selId, class: 'f-label' }, 'Where should “' + (itemTitle(arr[i]) || one) + '” go?'), sel, h('div', { class: 'move-actions' }, go, cancel));
+    go.addEventListener('click', () => { if (sel.value !== '') moveTo(i, Number(sel.value)); else sel.focus(); });
+    sel.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } if (e.key === 'Escape') cancel.click(); });
+    cancel.addEventListener('click', () => { panel.remove(); box.querySelector('.move-to')?.focus(); });
+    box.querySelector('.item-head').after(panel);
+    sel.focus();
+  };
+
+  /** Drag by the ⠿ handle, with a mouse, a pen or a finger. */
+  const startDrag = (e, from) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    const rows = [...wrap.querySelectorAll('.items > .item')];
+    const me = rows[from];
+    const grip = e.currentTarget;
+    grip.setPointerCapture?.(e.pointerId);
+    me.classList.add('dragging');
+    let to = from;
+    let scrollTimer = null;
+    const mark = (y) => {
+      to = from;
+      let best = Infinity;
+      rows.forEach((r, j) => {
+        if (r.hidden) return;
+        const b = r.getBoundingClientRect();
+        const d = Math.abs(y - (b.top + b.height / 2));
+        if (d < best) { best = d; to = j; }
+      });
+      rows.forEach((r, j) => { r.classList.toggle('drop-before', j === to && to < from); r.classList.toggle('drop-after', j === to && to > from); });
+    };
+    const onMove = (ev) => {
+      mark(ev.clientY);
+      clearInterval(scrollTimer);
+      const edge = 80;
+      if (ev.clientY < edge) scrollTimer = setInterval(() => { window.scrollBy(0, -18); mark(ev.clientY); }, 30);
+      else if (ev.clientY > window.innerHeight - edge) scrollTimer = setInterval(() => { window.scrollBy(0, 18); mark(ev.clientY); }, 30);
+    };
+    const onUp = () => {
+      clearInterval(scrollTimer);
+      grip.removeEventListener('pointermove', onMove);
+      grip.removeEventListener('pointerup', onUp);
+      grip.removeEventListener('pointercancel', onUp);
+      rows.forEach((r) => r.classList.remove('dragging', 'drop-before', 'drop-after'));
+      moveTo(from, to);
+    };
+    grip.addEventListener('pointermove', onMove);
+    grip.addEventListener('pointerup', onUp);
+    grip.addEventListener('pointercancel', onUp);
+  };
+
   const shiftOpen = (fn) => { const next = new Set([...open].map(fn).filter((x) => x >= 0)); open.clear(); next.forEach((x) => open.add(x)); };
   const move = (i, d) => {
     edit((dr) => { const a = getPath(dr, path); [a[i], a[i + d]] = [a[i + d], a[i]]; }, ctx.note);
@@ -557,7 +694,9 @@ export function itemList(path, key, label, ctx, { addAtTop } = {}) {
   const add = () => {
     const arr = at(path) || [];
     const proto = arr.find((x) => x && typeof x === 'object');
-    const fresh = proto ? emptyLike(proto) : { title: '', text: '' };
+    const cvSec = /^cv\.sections(\.\d+\.parts)*$/.test(path);
+    const cvLine = /^cv\.sections\.\d+(\.parts\.\d+)*\.items$/.test(path);
+    const fresh = cvSec ? newCvSection() : cvLine ? { text: '' } : proto ? emptyLike(proto) : { title: '', text: '' };
     if ('id' in fresh) fresh.id = slug(one) + '-' + Date.now().toString(36);
     if (Array.isArray(proto?.pinned)) fresh.pinned = [];
     const idx = topFirst ? 0 : arr.length;

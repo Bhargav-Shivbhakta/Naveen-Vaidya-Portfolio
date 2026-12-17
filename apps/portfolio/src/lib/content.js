@@ -15,6 +15,8 @@ const PREVIEW_ON = 'nv-preview-on';
 export function isPreview() {
   try {
     const q = new URLSearchParams(location.search).get('preview');
+    // The editor's live preview frame: show the draft here only, without changing the rest of the tab.
+    if (q === 'live') return window.top !== window.self;
     if (q === '0') sessionStorage.removeItem(PREVIEW_ON);
     else if (q !== null) sessionStorage.setItem(PREVIEW_ON, '1');
     return sessionStorage.getItem(PREVIEW_ON) === '1';
@@ -36,6 +38,7 @@ function readPreview() {
 /** A bar across the top of every page while previewing, with a way out. */
 function showPreviewBar() {
   if (typeof document === 'undefined' || document.getElementById('nv-preview-bar')) return;
+  if (window.top !== window.self) return; // inside the editor's live preview
   const bar = document.createElement('div');
   bar.id = 'nv-preview-bar';
   bar.setAttribute('role', 'status');

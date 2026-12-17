@@ -283,3 +283,9 @@ html[data-reduce-motion="true"] *, html[data-reduce-motion="true"] *::before, ht
 
 /* Photo fixes chosen in the editor (brightness, richer colors) */
 img[style*="--fix"] { filter: var(--fix); }
+
+/* The header bar stays pinned at the top while the page scrolls. Its holder must not box it in,
+   or position: sticky has no room to stick. */
+#site-header { display: contents; }
+/* Links to a part of the page land below the pinned header. */
+html { scroll-padding-top: calc(var(--header-h, 72px) + 16px); }

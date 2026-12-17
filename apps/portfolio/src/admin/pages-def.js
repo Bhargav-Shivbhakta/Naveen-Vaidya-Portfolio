@@ -109,9 +109,9 @@ export const PAGES = {
   'lab-people': {
     name: 'People', file: 'dimolab/people.html', blocksPath: 'lab.people.blocks', orderPath: 'lab.people.sectionOrder', hiddenPath: 'lab.people.hidden', roots: ['lab.people'],
     sections: [
-      { id: 'hero', name: 'Top of the page', sub: 'Title, count and face wall', paths: ['lab.people.hero', 'lab.people.groups'], fixed: true, help: 'The count and faces update by themselves from the people list.' },
+      { id: 'hero', name: 'Top of the page', sub: 'Title, count and face wall', paths: ['lab.people.hero'], fixed: true, help: 'The count and faces update by themselves from the people list.' },
       { id: 'list', name: 'Everyone', sub: 'Members and alumni, with dates', paths: ['lab.people.list'], fixed: true, help: 'Add each person once. Give an end date and they move from Current members to All alumni on that day. Switch on Show in Where our alumni went and fill Where they are now to feature them.' },
-      { id: 'members', name: 'Current members', sub: 'Heading and the director card', paths: ['lab.people.members', 'lab.people.director'] },
+      { id: 'members', name: 'Current members', sub: 'Groups, their order, and the director card', paths: ['lab.people.groups', 'lab.people.members', 'lab.people.director'], help: 'Current members show in groups, in the order of the Groups list here. To show Researchers after Master’s students, press Move to next to Researchers and choose After Master’s students. Each person’s group is set on them under Everyone.' },
       { id: 'went', name: 'Where our alumni went', sub: 'Heading and link', paths: ['lab.people.went'] },
       { id: 'alumni', name: 'All alumni', sub: 'Heading', paths: ['lab.people.alumni'] },
       { id: 'collab', name: 'Who we work with', sub: 'Mentors and coauthors', paths: ['lab.people.collab'] },

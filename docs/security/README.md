@@ -52,7 +52,7 @@ There is one owner. His address is stored in the table `settings` under `owner_e
   - Scripts come only from the site itself. No inline scripts and no `eval`.
   - Styles come from the site and Google Fonts, and fonts from Google Fonts.
   - Connections go only to Supabase, Crossref (Check for new papers), Google Fonts, `api.github.com` (the Dashboard checks for the newest website folder) and `nvaidya.sdsu.edu` (the Dashboard reads `version.json` there). `.htaccess` lets any site read `version.json`, which holds only a commit number and a date.
-  - No frames, no plugins, and forms post only to the site.
+  - No plugins, and forms post only to the site. Frames show only the site's own pages, for the editor's live preview (`frame-src 'self'`). Outside sites can never be framed, and `npm run check:rules` fails if one is added.
   - To allow a new outside service, add its exact host there, explain why in the pull request, and add it to this list.
 - **Embeds are off.** No YouTube or map frames. Videos are links that open in a new tab.
 - **The editor cannot be framed** by another site, which blocks tricks that hide the editor under a fake page.

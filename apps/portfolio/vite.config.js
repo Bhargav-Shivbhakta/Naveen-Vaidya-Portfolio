@@ -34,7 +34,8 @@ const CSP = [
   "img-src 'self' data: blob: https:",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.crossref.org https://fonts.googleapis.com https://fonts.gstatic.com https://api.github.com https://nvaidya.sdsu.edu",
   "media-src 'self' https:",
-  "frame-src 'none'",
+  // Only the site's own pages may be framed: the editor's live preview. Outside embeds stay off.
+  "frame-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

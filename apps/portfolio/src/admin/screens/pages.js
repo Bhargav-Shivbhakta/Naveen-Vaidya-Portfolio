@@ -26,7 +26,7 @@ export default {
     let title = '';
     let site = 'personal';
 
-    const list = h('section', { class: 'a-card', 'aria-labelledby': 'pg-list-h' });
+    const list = h('section', { class: 'a-card a-pad', 'aria-labelledby': 'pg-list-h' });
     const drawList = () => {
       list.replaceChildren(h('h2', { id: 'pg-list-h', class: 'a-h2-serif', style: { marginTop: 0 } }, 'Your pages'));
       const all = pages();
@@ -72,7 +72,7 @@ export default {
 
     const titleField = textField({ label: 'Page title', value: '', placeholder: 'For example Outreach', oninput: (v) => { title = v; } });
     const siteLbl = nextId('site');
-    const add = h('form', { class: 'a-card fields', 'aria-labelledby': 'pg-add-h', novalidate: true },
+    const add = h('form', { class: 'a-card a-pad fields', 'aria-labelledby': 'pg-add-h', novalidate: true },
       h('h2', { id: 'pg-add-h', class: 'a-h2-serif', style: { marginTop: 0 } }, 'Add a page'),
       titleField,
       h('div', { class: 'f' }, h('span', { class: 'f-label', id: siteLbl }, 'Which site'),

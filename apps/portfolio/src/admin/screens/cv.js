@@ -1,7 +1,45 @@
 // CV (AdminCV): built from the site content. Pick a length, adjust each section, download Word or PDF.
-import { h, nextId, radioGroup, switchBtn, toast } from '../ui.js';
+import { h, nextId, radioGroup, switchBtn, toast, asset } from '../ui.js';
 import { app, edit } from '../app.js';
-import { CV_SECTIONS, PRESETS, MODES, cvSettings, estimate, printCv, downloadWord } from '../cv-build.js';
+import { CV_SECTIONS, PRESETS, MODES, cvSettings, estimate, printCv, downloadWord, printHtml, downloadHtmlAsWord } from '../cv-build.js';
+import { buildFullCvHtml, estimateFull } from '../cv-full.js';
+import { itemList, renderObjectInto } from '../fields.js';
+
+const FULL = 3;
+const isFull = (s) => s.preset === FULL && !s.custom;
+const logoUrl = (c) => { const src = c.person?.logo; return src ? new URL(asset(src), location.href).href : ''; };
+const fullHtml = (c, s, word) => buildFullCvHtml(c, s, { forWord: word, logoUrl: logoUrl(c) });
+
+/** Show a document in a new tab without printing, so he can read it first. */
+function openHtml(html) {
+  const w = window.open('', '_blank');
+  if (!w) return false;
+  w.document.open(); w.document.write(html); w.document.close(); w.focus();
+  return true;
+}
+
+/** The full CV, section by section: the top of the page, then every section with its parts and lines. */
+function fullEditor(c, filePages) {
+  const ctx = { note: 'CV' };
+  const top = h('section', { class: 'a-card a-pad', 'aria-labelledby': 'cv-top-h', style: { marginBottom: '24px' } },
+    h('h2', { id: 'cv-top-h', class: 'a-h2', style: { marginTop: 0 } }, 'Top of the CV'),
+    h('p', { class: 'a-help' }, 'Leave a box empty to use what the website already has. To change the department, college or university everywhere, use Contact, University and logo.'),
+    renderObjectInto(h('div', { class: 'fields' }), 'cv.header', ctx));
+  const guide = h('details', { class: 'guide-box', open: true },
+    h('summary', null, 'How to fill in your CV'),
+    h('ol', null,
+      h('li', null, 'Open a section. Its heading is printed in capitals in the CV.'),
+      h('li', null, 'If the section can fill in by itself from the website, choose where from. Papers, talks, students, classes, grants and awards then stay up to date with no typing.'),
+      h('li', null, 'Under Lines you add yourself, press Add line and type the line exactly as it should read. Each line is numbered for you.'),
+      h('li', null, 'Use Parts of this section for A, B, C parts, such as Invited Talks, Other Talks and Posters.'),
+      h('li', null, 'Move sections and lines with Move to or the arrows. Press Read it in a new tab to see the result, then Download PDF or Download Word.')),
+    h('p', { class: 'a-small a-muted', style: { margin: '10px 0 0' } }, 'Sections with nothing in them are left out of the CV by themselves. Your CV is now about ', h('span', { 'data-testid': 'cv-pages' }, filePages), '.'));
+  const secs = h('section', { class: 'a-card a-pad', 'aria-labelledby': 'cv-secs-h' },
+    h('h2', { id: 'cv-secs-h', class: 'a-h2', style: { marginTop: 0 } }, 'Sections of your full CV'),
+    guide,
+    itemList('cv.sections', 'sections', 'Sections, in the order they appear in your CV', ctx));
+  return h('div', { class: 'cv-full' }, top, secs);
+}
 
 export default {
   async render(view) {
@@ -15,6 +53,7 @@ export default {
       const c = app.draft;
       const s = cvSettings(c);
       const est = estimate(c, s);
+      if (isFull(s)) est.pages = estimateFull(c);
       const pageWord = est.pages === 1 ? 'page' : 'pages';
 
       const noteEl = h('p', { role: 'status', class: 'note', hidden: !note, style: { margin: '0 0 20px' } }, note);
@@ -65,15 +104,22 @@ export default {
           h('div', null, h('div', { class: 'a-eyebrow' }, 'Library'), h('h1', { class: 'a-h1' }, 'CV'),
             h('p', { class: 'a-lede', style: { maxWidth: '720px' } }, 'Built from everything already on your site, so it is always up to date. Pick a length, adjust what goes in, and download.')),
           h('div', { class: 'a-head-actions' },
-            h('button', { type: 'button', class: 'btn', onclick: () => { downloadWord(app.draft, cvSettings(app.draft)); say('Your ' + filePages + ' CV is ready as a Word file you can edit.'); } }, 'Download Word'),
+            isFull(s) ? h('button', { type: 'button', class: 'btn', onclick: () => { if (!openHtml(fullHtml(app.draft, cvSettings(app.draft), false))) toast('Your browser blocked the new tab. Allow pop ups for this site and try again.', { kind: 'err' }); } }, 'Read it in a new tab') : null,
+            h('button', { type: 'button', class: 'btn', onclick: () => {
+              const st = cvSettings(app.draft);
+              if (isFull(st)) downloadHtmlAsWord(fullHtml(app.draft, st, true), app.draft.person?.name); else downloadWord(app.draft, st);
+              say('Your ' + filePages + ' CV is ready as a Word file you can edit.');
+            } }, 'Download Word'),
             h('button', { type: 'button', class: 'btn btn-primary', onclick: () => {
-              if (printCv(app.draft, cvSettings(app.draft))) say('Your ' + filePages + ' CV is open in a new tab. Choose Save as PDF in the print window.');
+              const st = cvSettings(app.draft);
+              if (isFull(st) ? printHtml(fullHtml(app.draft, st, false)) : printCv(app.draft, st)) say('Your ' + filePages + ' CV is open in a new tab. Choose Save as PDF in the print window.');
               else toast('Your browser blocked the new tab. Allow pop ups for this site and try again.', { kind: 'err' });
             } }, 'Download PDF'))),
         noteEl,
         h('h2', { id: presetLbl, class: 'sr-only' }, 'Length'),
         presets,
-        h('div', { class: 'cv-layout' },
+        isFull(s) ? fullEditor(c, filePages) : null,
+        isFull(s) ? null : h('div', { class: 'cv-layout' },
           table,
           h('section', { class: 'cv-side', 'aria-labelledby': 'cv-prev' },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px' } },

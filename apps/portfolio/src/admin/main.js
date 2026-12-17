@@ -17,13 +17,16 @@ import lists from './screens/lists.js';
 import joinRequests from './screens/join-requests.js';
 import pages from './screens/pages.js';
 
+// The side menu. Groups with fold: true open and close, and remember how he left them.
+// The group holding the page he is on always opens.
 const NAV = [
-  ['', [['Dashboard', '#/dashboard'], ['Messages', '#/messages', 'badge']]],
-  ['Your pages', [['Home', '#/page/home'], ['About', '#/page/about'], ['Teaching', '#/page/teaching'], ['News', '#/news'], ['Contact page', '#/page/contact'], ['New pages', '#/pages']]],
-  ['DiMoLab', [['Lab', '#/page/lab-home'], ['Research', '#/page/lab-research'], ['Publications page', '#/page/lab-publications'], ['People', '#/page/lab-people'], ['Lab news', '#/page/lab-news'], ['Join the lab', '#/page/lab-join'], ['Join requests', '#/join-requests'], ['Header and footer', '#/page/lab-site']]],
-  ['Library', [['Publications', '#/publications'], ['Photos', '#/photos'], ['CV', '#/cv'], ['History', '#/history']]],
-  ['Look and feel', [['Themes', '#/themes'], ['Lists and pins', '#/lists']]],
+  ['', [['Dashboard', '#/dashboard'], ['Messages', '#/messages', 'badge'], ['Join requests', '#/join-requests']]],
+  ['Personal website', [['Home', '#/page/home'], ['About', '#/page/about'], ['Teaching', '#/page/teaching'], ['News', '#/news'], ['Contact', '#/page/contact']], { fold: true }],
+  ['DiMoLab website', [['Lab home', '#/page/lab-home'], ['Research', '#/page/lab-research'], ['Publications page', '#/page/lab-publications'], ['People', '#/page/lab-people'], ['Lab news', '#/page/lab-news'], ['Join the lab', '#/page/lab-join'], ['Header and footer', '#/page/lab-site']], { fold: true }],
+  ['Add and keep', [['Pages you made', '#/pages'], ['Papers', '#/publications'], ['Photos', '#/photos'], ['CV', '#/cv'], ['History and undo', '#/history']], { fold: true }],
+  ['Look and feel', [['Themes', '#/themes'], ['Lists and pins', '#/lists']], { fold: true }],
 ];
+const FOLD_KEY = 'nv-nav-closed';
 
 const ROUTES = {
   login: { screen: login, bare: true, title: 'Sign in' },
@@ -69,10 +72,29 @@ let shell = null;
 function navEl(activeHash, onPick) {
   const nav = h('nav', { class: 'a-nav', 'aria-label': 'Website editor' },
     h('div', { class: 'a-nav-brand' }, h('img', { src: asset('images/sdsu-logo-reversed.png'), alt: '' }), h('span', null, 'Website editor')));
-  for (const [group, items] of NAV) {
+  let closed = [];
+  try { closed = JSON.parse(localStorage.getItem(FOLD_KEY) || '[]'); } catch { closed = []; }
+  for (const [group, items, opts = {}] of NAV) {
     const gid = group ? 'nav-' + group.replace(/\W+/g, '-').toLowerCase() : null;
-    if (group) nav.append(h('div', { class: 'a-nav-group', id: gid }, group));
-    const ul = h('ul', { 'aria-labelledby': gid });
+    const ul = h('ul', { 'aria-labelledby': gid, id: gid ? gid + '-list' : null });
+    if (group && opts.fold) {
+      const here = items.some(([, href]) => href === activeHash);
+      const open = here || !closed.includes(group);
+      const btn = h('button', { type: 'button', class: 'a-nav-group a-nav-fold', id: gid, 'aria-expanded': String(open), 'aria-controls': gid + '-list' },
+        h('span', { class: 'chev', 'aria-hidden': 'true' }, '›'), h('span', null, group));
+      ul.hidden = !open;
+      btn.addEventListener('click', () => {
+        const now = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(now));
+        ul.hidden = !now;
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(FOLD_KEY) || '[]'); } catch { list = []; }
+        list = list.filter((g) => g !== group);
+        if (!now) list.push(group);
+        try { localStorage.setItem(FOLD_KEY, JSON.stringify(list)); } catch { /* fine */ }
+      });
+      nav.append(btn);
+    } else if (group) nav.append(h('div', { class: 'a-nav-group', id: gid }, group));
     for (const [label, href, badge] of items) {
       const on = activeHash === href;
       const a = h('a', { class: 'a-nav-item', href, 'aria-current': on ? 'page' : null, onclick: onPick }, h('span', null, label));
@@ -88,10 +110,32 @@ function navEl(activeHash, onPick) {
   }
   nav.append(h('div', { class: 'a-nav-foot' },
     h('div', null, app.user?.name || 'Naveen Vaidya'),
-    h('a', { href: '../index.html', style: { display: 'inline-flex', alignItems: 'center', minHeight: '44px', color: 'rgba(255,255,255,.78)' } }, 'View your website'),
+    h('a', { href: '../index.html', target: '_blank', rel: 'noopener', style: { display: 'inline-flex', alignItems: 'center', minHeight: '44px', color: 'rgba(255,255,255,.78)' } }, 'View your website', h('span', { class: 'sr-only' }, ' (opens in a new tab)')),
+    h('br'),
+    textSizeButton(),
     h('br'),
     h('button', { type: 'button', onclick: async () => { await flush(); await store.signOut(); app.user = null; navigate('#/login'); } }, 'Sign out')));
   return nav;
+}
+
+/** Larger text for the whole editor, remembered on this computer. */
+const BIG_KEY = 'nv-big-text';
+function applyTextSize() {
+  let on = false;
+  try { on = localStorage.getItem(BIG_KEY) === '1'; } catch { /* normal size */ }
+  document.documentElement.classList.toggle('a-big', on);
+  return on;
+}
+applyTextSize();
+function textSizeButton() {
+  const on = document.documentElement.classList.contains('a-big');
+  const b = h('button', { type: 'button', 'aria-pressed': String(on) }, on ? 'Normal text size' : 'Larger text');
+  b.addEventListener('click', () => {
+    try { localStorage.setItem(BIG_KEY, on ? '0' : '1'); } catch { /* fine */ }
+    applyTextSize();
+    render();
+  });
+  return b;
 }
 
 function updateBadge() {

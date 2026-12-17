@@ -71,7 +71,9 @@ walk(content, '');
 
 /* Rule 7. Security safeguards stay in place. */
 const vite = read('apps/portfolio/vite.config.js');
-for (const need of ["script-src 'self'", "object-src 'none'", "frame-src 'none'", "base-uri 'self'"]) if (!vite.includes(need)) fail('Rule 7, security', 'vite.config.js', `The Content Security Policy must keep ${need}.`);
+// Frames: only the site's own pages (the editor's live preview). Never an outside site.
+if (!/"frame-src '(none|self)'"/.test(vite)) fail('Rule 7, security', 'vite.config.js', "The Content Security Policy must keep frame-src 'none' or 'self', with no outside sites.");
+for (const need of ["script-src 'self'", "object-src 'none'", "base-uri 'self'"]) if (!vite.includes(need)) fail('Rule 7, security', 'vite.config.js', `The Content Security Policy must keep ${need}.`);
 if (/unsafe-eval/.test(vite)) fail('Rule 7, security', 'vite.config.js', "The Content Security Policy must never allow 'unsafe-eval'.");
 const common = read('apps/portfolio/src/site/common.js');
 if (!/SAFE_SCHEME/.test(common)) fail('Rule 7, security', 'src/site/common.js', 'url() must keep its list of safe link schemes, so javascript: links stay blocked.');

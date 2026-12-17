@@ -3,7 +3,8 @@ import { h, getPath, toast } from '../ui.js';
 import { app, edit, publishAll, openPreview } from '../app.js';
 import { pageDef, orderedSections, isFixed } from '../pages-def.js';
 import { renderNode, renderObjectInto, labelFor, itemList } from '../fields.js';
-import { BLOCK_KINDS, newBlock } from '../../lib/blocks-def.js';
+import { BLOCK_KINDS, BLOCK_GUIDES, newBlock } from '../../lib/blocks-def.js';
+import { livePreview } from '../live-preview.js';
 
 const selected = {};
 const ADD = '__add';
@@ -117,13 +118,33 @@ export default {
 
     const drawPicker = () => {
       panel.append(h('h2', { id: 'pe-sec-h', class: 'a-h2-serif', tabindex: '-1' }, 'Add a block'),
-        h('p', { class: 'a-help' }, 'Pick what you want to add. It goes at the end of the page, and you can move it with the arrows.'),
-        h('div', { class: 'blk-kinds' }, ...BLOCK_KINDS.map((k) => h('button', { type: 'button', class: 'blk-kind', onclick: () => addBlock(k.type) }, h('span', { class: 'n' }, k.name), h('span', { class: 's' }, k.about)))));
+        h('p', { class: 'a-help' }, 'Each picture shows roughly what the block looks like on the page. Pick one. It goes at the end of the page, and you can move it up or down afterwards.'),
+        h('div', { class: 'blk-kinds' }, ...BLOCK_KINDS.map((k) => h('button', { type: 'button', class: 'blk-kind', onclick: () => addBlock(k.type) }, sketch(k.type), h('span', { class: 'n' }, k.name), h('span', { class: 's' }, k.about)))));
     };
+
+    // The live preview beside the editor. He can hide it, and the choice is remembered.
+    let showPreview = true;
+    try { showPreview = localStorage.getItem('nv-live-preview') !== 'off'; } catch { /* keep it on */ }
+    let preview = null;
+    const wrap = h('div', { class: 'pe-wrap' });
+    const previewBtn = h('button', { type: 'button', class: 'btn', 'aria-pressed': 'false' });
+    const setPreviewOn = (on) => {
+      showPreview = on;
+      try { localStorage.setItem('nv-live-preview', on ? 'on' : 'off'); } catch { /* fine */ }
+      previewBtn.textContent = on ? 'Hide live preview' : 'Show live preview';
+      previewBtn.setAttribute('aria-pressed', String(on));
+      wrap.classList.toggle('with-preview', on);
+      if (on && !preview && def.file) { preview = livePreview(def.file); wrap.append(preview.el); preview.show(selected[pageId]); }
+      if (!on && preview) { preview.destroy(); preview.el.remove(); preview = null; }
+    };
+    previewBtn.addEventListener('click', () => setPreviewOn(!showPreview));
+    const unwatch = () => { if (!document.body.contains(wrap)) { preview?.destroy(); obs.disconnect(); } };
+    const obs = new MutationObserver(unwatch);
 
     const drawPanel = () => {
       const secs = orderedSections(pageId, app.draft);
       panel.replaceChildren();
+      preview?.show(selected[pageId]);
       if (selected[pageId] === ADD) { drawPicker(); return; }
       const s = secs.find((x) => x.id === selected[pageId]);
       if (!s) {
@@ -133,8 +154,9 @@ export default {
       }
       const note = def.name + ': ' + s.name;
       const ctx = { note };
+      const blockType = s.block ? getPath(app.draft, s.paths[0])?.type : null;
       panel.append(h('h2', { id: 'pe-sec-h', class: 'a-h2-serif' }, s.name),
-        h('p', { class: 'a-help' }, s.help || 'Change any of these and press Publish changes.'));
+        blockType ? guideBox(blockType) : h('p', { class: 'a-help' }, s.help || 'Change any of these. The live preview shows the result, and visitors see it after you press Publish changes.'));
       if (hiddenList().includes(s.id)) panel.append(h('p', { class: 'note note-warn' }, 'This section is hidden on your website. Press Show in the list to bring it back.'));
       const fields = h('div', { class: 'fields' });
       if (s.block) {
@@ -175,18 +197,51 @@ export default {
           h('h1', { class: 'a-h1' }, def.name),
           h('p', { class: 'a-lede' }, def.blocksPath ? 'Every word, number, photo and button on this page is here. Move sections up or down, hide one, or add a block.' : 'Every word, number, photo and button on this page is here. Move sections up or down, or hide one.')),
         h('div', { class: 'a-head-actions' },
-          h('button', { type: 'button', class: 'btn', onclick: () => openPreview(def.file) }, 'Preview'),
+          previewBtn,
+          h('button', { type: 'button', class: 'btn', onclick: () => openPreview(def.file) }, 'Open preview in a new tab'),
           h('button', { type: 'button', class: 'btn btn-primary', onclick: () => publishAll(def.name + ': published changes') }, 'Publish changes'))),
       pageId === 'news' ? h('p', { class: 'a-help' }, 'To add a news item with a photo, use ', h('a', { href: '#/news?new=1' }, 'Add a news item'), '.') : null,
       pageId === 'lab-publications' ? h('p', { class: 'a-help' }, 'To add papers, attach PDFs or check Crossref for new ones, go to ', h('a', { href: '#/publications' }, 'Publications'), '.') : null,
       pageId === 'lab-join' ? h('p', { class: 'a-help' }, 'Requests people send arrive in ', h('a', { href: '#/join-requests' }, 'Join requests'), '.') : null,
-      h('div', { class: 'pe' }, listBox, panel)].filter(Boolean));
+      wrap].filter(Boolean));
+    wrap.append(h('div', { class: 'pe' }, listBox, panel));
     drawList();
     drawPanel();
+    setPreviewOn(showPreview && window.innerWidth >= 1100);
+    obs.observe(view.parentNode || document.body, { childList: true, subtree: true });
     view.refresh = () => { drawList(); drawPanel(); };
     if (params.section) setTimeout(() => panel.querySelector('h2')?.scrollIntoView({ block: 'start' }));
   },
 };
+
+/** How to fill in a block: numbered steps, open until he closes it. */
+function guideBox(type) {
+  const g = BLOCK_GUIDES[type];
+  if (!g) return null;
+  const box = h('details', { class: 'guide-box', open: true },
+    h('summary', null, 'How to fill in this block'),
+    h('ol', null, g.steps.map((t) => h('li', null, t))),
+    h('p', { class: 'a-small a-muted', style: { margin: '10px 0 0' } }, 'The grey words in empty boxes are only examples. They never show on your website. Visitors see your block after you press Publish changes.'));
+  return box;
+}
+
+/** A small picture of what each kind of block looks like. */
+function sketch(type) {
+  const bar = (w, cls = '') => h('i', { class: 'sk-bar ' + cls, style: { width: w } });
+  const box = (cls, ...kids) => h('span', { class: 'sk-' + cls }, ...kids);
+  const parts = {
+    text: [bar('55%', 'hd'), bar('95%'), bar('90%'), bar('70%')],
+    photoText: [box('row', box('photo'), box('col', bar('80%', 'hd'), bar('95%'), bar('85%'), box('btn')))],
+    cards: [bar('45%', 'hd'), box('row', ...[1, 2, 3].map(() => box('card', bar('70%', 'hd'), bar('90%'), bar('60%'))))],
+    list: [bar('40%', 'hd'), ...[1, 2, 3].map(() => box('line', bar('60%'), bar('14%')))],
+    numbers: [bar('45%', 'hd'), box('row', ...['65+', '70+', '44'].map((n) => box('num', h('b', null, n), bar('80%'))))],
+    quote: [h('b', { class: 'sk-q' }, '“'), bar('90%'), bar('75%'), bar('35%', 'hd')],
+    gallery: [bar('35%', 'hd'), box('row', box('photo'), box('photo'), box('photo'))],
+    buttons: [bar('50%', 'hd'), box('row', box('btn'), box('btn', null))],
+    panel: [box('panel', bar('55%', 'hd light'), bar('80%', 'light'), box('btn', null))],
+  };
+  return h('span', { class: 'sk', 'aria-hidden': 'true' }, ...(parts[type] || []));
+}
 
 const NICE = {
   'person.name': 'Name', 'person.titleLine1': 'Title, first line', 'person.titleLine2': 'Title, second line', 'person.tagline': 'Tagline',

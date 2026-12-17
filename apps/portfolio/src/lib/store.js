@@ -117,7 +117,10 @@ export function describeEntry(entry) {
   const b = Object.values(entry.before || {}).map(summarize).filter(Boolean);
   const a = Object.values(entry.after || {}).map(summarize).filter(Boolean);
   const join = (l) => (l.length > 2 ? l.slice(0, 2).join(', ') + ' and ' + (l.length - 2) + ' more' : l.join(', '));
-  return { beforeText: join(b), afterText: join(a), count: Object.keys(entry.after || {}).length };
+  const count = Object.keys(entry.after || {}).length;
+  // Many small changes at once (moving someone in a long list) read better as a count than as a word list.
+  if (count > 3) return { beforeText: '', afterText: '', count };
+  return { beforeText: join(b), afterText: join(a), count };
 }
 
 /* --------------------------------------------------- demo backend (local) */
