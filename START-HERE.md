@@ -191,6 +191,7 @@ For everyday changes to words, photos, people, papers and pages, you never need 
 | `node: command not found` | Install Node.js 20 (step A1), then open a new Terminal window |
 | `npm ci` fails | Make sure you ran `cd apps/portfolio` first |
 | The editor still shows the yellow demo banner online | The keys in B3 are missing or misspelled. Fix them, then open **Actions**, the build workflow, **Run workflow** |
+| The password or sign in link brings you back to Sign in | Use the code in the email instead ("I have a code from a password email"). To stop it happening, replace the Reset Password and Magic Link email templates in Supabase as `apps/portfolio/supabase/README.md` step 4 shows. Supabase's own links only work in the browser that asked for them, and SDSU's email scanner can use them up before you click |
 | Sign in sends you to a blank page | In Supabase, **Authentication**, **URL Configuration**, the Site URL must match your `/admin/` address exactly |
 | "…which is not the owner of this website" | You signed in with an address other than the owner email. See step 3 of the Supabase guide |
 | The site still shows the old pages | Wait 15 minutes for RohanCP, then refresh. Check that you extracted into `public_html` itself, not into a new folder inside it |

@@ -430,9 +430,9 @@ export async function sendPasswordReset(email) {
 }
 
 /** True after arriving from a password link, until a new password is saved. */
-export function wantsNewPassword() {
+export function wantsNewPassword(set = false) {
   try {
-    if (/[?&]reset=1/.test(location.search)) sessionStorage.setItem('nv-reset', '1');
+    if (set || /[?&]reset=1/.test(location.search)) sessionStorage.setItem('nv-reset', '1');
     return sessionStorage.getItem('nv-reset') === '1';
   } catch { return /[?&]reset=1/.test(location.search); }
 }
@@ -451,10 +451,67 @@ export async function signOut() {
   emit('auth');
 }
 
+// Why a sign in or password link did not work, to show on the sign in screen. Empty when it did.
+let linkTrouble = '';
+export function linkProblem() { return linkTrouble; }
+
+/**
+ * Finish a link from an email, whichever kind it is.
+ * token_hash links (our email templates) work in any browser and survive email scanners that
+ * open links before the person does. ?code= links (Supabase's default templates) only work in
+ * the browser that asked for them, and say why when they fail.
+ */
+async function finishEmailLink(c) {
+  const q = new URLSearchParams(location.search);
+  const h = String(location.hash).replace(/^#/, '');
+  const hashQ = new URLSearchParams(h.includes('?') ? h.slice(h.indexOf('?') + 1) : h);
+  const errText = q.get('error_description') || hashQ.get('error_description');
+  const errCode = q.get('error_code') || hashQ.get('error_code') || '';
+  const tokenHash = q.get('token_hash');
+  const type = q.get('type');
+  const clean = (ok = false) => {
+    if (!ok) { try { sessionStorage.removeItem('nv-reset'); } catch { /* ignore */ } }
+    history.replaceState(null, '', location.pathname + '#/login');
+  };
+  if (tokenHash && ['recovery', 'magiclink', 'email', 'signup', 'invite'].includes(type)) {
+    const { error } = await c.auth.verifyOtp({ token_hash: tokenHash, type });
+    if (error) linkTrouble = 'That link has expired or was already used. Ask for a new one below.';
+    else if (type === 'recovery') wantsNewPassword(true);
+    clean(!error);
+    return;
+  }
+  if (errText || errCode) {
+    linkTrouble = /expired|otp_expired|invalid/i.test(errText + ' ' + errCode)
+      ? 'That link has expired or was already used. Ask for a new one below.'
+      : 'That link did not work: ' + errText;
+    clean();
+    return;
+  }
+  if (q.get('code')) {
+    const { data } = await c.auth.getSession();
+    if (!data?.session) {
+      linkTrouble = 'That link must be opened in the browser where you asked for it. Ask for a new one here, or type the code from the email instead.';
+      clean();
+    }
+  }
+}
+
+/** Sign in with the 6 digit code from a password or sign in email. */
+export async function verifyCode(email, code, kind = 'recovery') {
+  if (mode === 'demo') return;
+  const c = await sb();
+  const { error } = await c.auth.verifyOtp({ email: String(email).trim(), token: String(code).replace(/\s+/g, ''), type: kind === 'recovery' ? 'recovery' : 'email' });
+  if (error) throw new Error(/expired|invalid/i.test(error.message) ? 'That code is wrong or has expired. Check it, or ask for a new email.' : error.message);
+  linkTrouble = '';
+  if (kind === 'recovery') wantsNewPassword(true);
+  emit('auth');
+}
+
 /** { email, name } or null */
 export async function currentUser() {
   if (mode === 'demo') return lsGet(KEYS.user);
   const c = await sb();
+  if (/[?&](token_hash|code|error|error_code|error_description)=/.test(location.search + location.hash)) await finishEmailLink(c);
   const { data } = await c.auth.getSession();
   const u = data?.session?.user;
   // After the sign in link, take the one-time code out of the address bar.

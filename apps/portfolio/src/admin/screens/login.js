@@ -89,6 +89,7 @@ export default {
       box.replaceChildren(
         h('h1', null, 'Sign in'),
         h('p', null, 'Use the account the website already knows. Only the owner and the editors he has added can sign in here.'));
+      if (store.mode === 'supabase' && store.linkProblem?.()) box.append(h('p', { class: 'note note-warn', role: 'alert' }, store.linkProblem()));
       if (user && !owner) {
         box.append(h('p', { class: 'note note-warn', role: 'alert' }, 'You are signed in as ' + user.email + ', which is not the owner or an editor of this website. Sign out and use the owner account.'),
           h('button', { type: 'button', class: 'login-btn', onclick: async () => { await store.signOut(); app.user = null; navigate('#/login'); } }, 'Sign out'));
@@ -127,7 +128,8 @@ export default {
       store.googleEnabled().then((on) => { google.hidden = !on; });
       box.append(form,
         h('p', { style: { margin: '18px 0 0' } }, h('button', { type: 'button', class: 'btn-link', onclick: resetForm }, 'First time here, or forgot your password?')),
-        h('p', { style: { margin: '8px 0 18px' } }, h('button', { type: 'button', class: 'btn-link', onclick: emailForm }, 'Email me a sign in link instead')),
+        h('p', { style: { margin: '8px 0 0' } }, h('button', { type: 'button', class: 'btn-link', onclick: emailForm }, 'Email me a sign in link instead')),
+        h('p', { style: { margin: '8px 0 18px' } }, h('button', { type: 'button', class: 'btn-link', onclick: () => { const a = email.control.value.trim(); if (!a) { toast('Type your email first, then press this again.', { kind: 'err' }); email.control.focus(); return; } codeForm(a, 'recovery'); } }, 'I have a code from a password email')),
         google);
       email.control.focus();
     };
@@ -142,9 +144,7 @@ export default {
         send.disabled = true;
         try {
           await store.sendPasswordReset(email.control.value);
-          box.replaceChildren(h('h1', null, 'Check your email'),
-            h('p', { role: 'status' }, 'If ' + email.control.value.trim() + ' can sign in here, a link to choose a password is on its way. Open it in this browser.'),
-            h('button', { type: 'button', class: 'btn-link', onclick: signedOutForm }, 'Back to sign in'));
+          codeForm(email.control.value.trim(), 'recovery');
         } catch (x) {
           send.disabled = false;
           toast(x.message || 'Could not send the link.', { kind: 'err' });
@@ -152,6 +152,39 @@ export default {
       });
       box.replaceChildren(h('h1', null, 'Set your password'), h('p', null, 'We will email you a link. Open it, then choose your password.'), form);
       email.control.focus();
+    };
+
+    // After an email is sent: open its link, or type the code it holds. The code works in any browser.
+    const codeForm = (address, kind) => {
+      const code = textField({ label: 'Code from the email', value: '', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', hint: 'The email has a short code under the link. Type it here if the link does not open the editor.' });
+      const err = h('p', { class: 'note note-warn', role: 'alert', hidden: true });
+      const go = h('button', { type: 'submit', class: 'login-btn red' }, lockIcon(), kind === 'recovery' ? 'Continue to choose a password' : 'Sign in');
+      const form = h('form', { class: 'fields', novalidate: true }, code, err, go);
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        err.hidden = true;
+        if (!/^\d{6,10}$/.test(code.control.value.replace(/\s+/g, ''))) { err.textContent = 'Type the code from the email. It is made of numbers only.'; err.hidden = false; code.control.focus(); return; }
+        go.disabled = true;
+        try {
+          await store.verifyCode(address, code.control.value, kind);
+          app.user = await store.currentUser();
+          if (kind === 'recovery') { navigate('#/login'); location.reload(); return; }
+          if (await store.isOwner()) showDone(app.user); else location.reload();
+        } catch (x) {
+          go.disabled = false;
+          err.textContent = x.message;
+          err.hidden = false;
+          code.control.select();
+        }
+      });
+      box.replaceChildren(h('h1', null, 'Check your email'),
+        h('p', { role: 'status' }, kind === 'recovery'
+          ? 'If ' + address + ' can sign in here, an email to choose a password is on its way. Open its link, or type its code below.'
+          : 'We sent a sign in email to ' + address + '. Open its link, or type its code below.'),
+        form,
+        h('p', { class: 'f-hint', style: { marginTop: '16px' } }, 'No email after a few minutes? Look in junk mail, then ask again.'),
+        h('button', { type: 'button', class: 'btn-link', onclick: signedOutForm }, 'Back to sign in'));
+      code.control.focus();
     };
 
     const passwordForm = () => {
@@ -187,8 +220,7 @@ export default {
         send.disabled = true;
         try {
           await store.signIn('email', email.control.value.trim());
-          box.replaceChildren(h('h1', null, 'Check your email'),
-            h('p', { role: 'status' }, 'We sent a sign in link to ' + email.control.value.trim() + '. Open it on this device to continue.'));
+          codeForm(email.control.value.trim(), 'email');
         } catch (err) {
           send.disabled = false;
           toast(err.message || 'Could not send the link.', { kind: 'err' });
