@@ -50,7 +50,7 @@
 }
 @media (max-width: 860px) {
   .lead-story { grid-template-columns: 1fr; }
-  .hl-grid { grid-template-columns: 1fr; gap: 48px; }
+  .hl-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
 }
 @media (max-width: 600px) {
   .news { padding-top: 36px; padding-bottom: 80px; }

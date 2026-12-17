@@ -78,4 +78,8 @@ test('the live preview shows a change while he types, before publishing', async 
   await expect(frame.locator('img[alt="Alt text written in the test"]')).toHaveCount(1, { timeout: 8000 });
   await page.getByRole('button', { name: 'Phone' }).click();
   await expect(page.locator('.livep-frame')).toHaveCSS('width', '390px');
+  await page.getByLabel('Other screen to preview on').selectOption({ label: 'Folding phone, closed (cover screen), 280 wide' });
+  await expect(page.locator('.livep-frame')).toHaveCSS('width', '280px');
+  await page.getByLabel('Other screen to preview on').selectOption({ label: 'Two-screen phone, both screens (Surface Duo), 1114 wide' });
+  await expect(page.locator('.livep-hinges span')).toHaveCount(1);
 });

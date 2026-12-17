@@ -289,3 +289,14 @@ img[style*="--fix"] { filter: var(--fix); }
 #site-header { display: contents; }
 /* Links to a part of the page land below the pinned header. */
 html { scroll-padding-top: calc(var(--header-h, 72px) + 16px); }
+
+/* Very narrow screens: the cover screen of a folding phone (about 280 pixels) and small phones. */
+@media (max-width: 380px) {
+  :root { --pad: 14px; }
+  .site-header .brand { flex: 0 1 auto; min-width: 0; }
+  .site-header .brand img { height: 28px; max-width: 100%; }
+  .site-footer .f-contact, .site-footer .f-row, .site-footer .f-item, .site-footer a { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .site-footer .f-profiles { grid-template-columns: minmax(0, 1fr); white-space: normal; }
+  h1, h2, h3 { overflow-wrap: anywhere; hyphens: auto; }
+}
+

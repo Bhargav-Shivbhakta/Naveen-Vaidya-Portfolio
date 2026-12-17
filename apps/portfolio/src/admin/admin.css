@@ -595,3 +595,5 @@ html.a-big .pe-wrap.with-preview { grid-template-columns: minmax(440px, 1.25fr) 
 .guide-box ol { margin: 10px 0 0; padding-left: 22px; line-height: 1.6; }
 .guide-box li + li { margin-top: 6px; }
 .input::placeholder, .textarea::placeholder { color: #8A8579; font-style: italic; }
+.livep-more { width: auto; min-height: 40px; padding: 0 10px; font-size: 15px; }
+.livep-hinges span { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: rgba(22, 24, 29, .55); pointer-events: none; }

@@ -50,6 +50,7 @@
   .a-sec { scroll-margin-top: calc(var(--header-h) + 76px); padding-top: 88px; }
 }
 @media (max-width: 899px) {
+  .about-grid { column-gap: 0; }
   .about-photo { grid-column: 1 / -1; grid-row: 2; position: static; margin-bottom: 40px; }
   .about-photo .ph { height: auto; aspect-ratio: 4 / 3; }
   .about-main { grid-column: 1 / -1; grid-row: 3; padding: 0; }

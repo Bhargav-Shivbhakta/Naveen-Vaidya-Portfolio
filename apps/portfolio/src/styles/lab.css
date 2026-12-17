@@ -477,3 +477,17 @@ html[data-reduce-motion="true"] .lab-page *, html[data-reduce-motion="true"] .la
 #lab-header { display: contents; }
 /* Links to a part of the page land below the pinned header. */
 html { scroll-padding-top: calc(var(--header-h, 72px) + 16px); }
+
+/* Very narrow screens: folding phone cover screens and small phones. */
+@media (max-width: 380px) {
+  :root { --pad: 14px; }
+  .lh-brand { gap: 10px; min-width: 0; }
+  .lh-brand .div { display: none; }
+  .lh-brand .uni { height: 22px; }
+  .lh-home { width: 96px; }
+  .lh-menu-btn { padding: 0 10px; gap: 6px; }
+  .ticks.c2 .tick { padding: 12px; }
+  .tick .l, .tick .s { overflow-wrap: anywhere; hyphens: auto; }
+  .lab-h1, .lh-hero h1 { font-size: 36px; overflow-wrap: anywhere; }
+  h2, h3 { overflow-wrap: anywhere; }
+}
