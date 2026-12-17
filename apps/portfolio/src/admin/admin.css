@@ -571,3 +571,27 @@ html.a-big .a-side { width: 330px; }
   .item-head .move-to { margin-left: auto; }
 }
 html.a-big .pe-wrap.with-preview { grid-template-columns: minmax(440px, 1.25fr) minmax(0, 1fr); }
+
+/* Pictures of each kind of block in Add a block */
+.blk-kind .sk { display: flex; flex-direction: column; gap: 6px; height: 104px; margin: 0 0 12px; padding: 12px; border-radius: 6px; background: #F4F2ED; overflow: hidden; }
+.sk-bar { display: block; height: 7px; border-radius: 4px; background: #C9C4BA; flex: none; }
+.sk-bar.hd { height: 11px; background: #6E6A63; }
+.sk-bar.light { background: rgba(255,255,255,.75); }
+.sk-row { display: flex; gap: 8px; flex: 1; min-height: 0; }
+.sk-col { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.sk-photo { flex: 1; min-height: 44px; border-radius: 4px; background: linear-gradient(135deg, #B8C4CF, #8FA3B5); }
+.sk-card { flex: 1; display: flex; flex-direction: column; gap: 5px; padding: 6px; border-radius: 4px; background: #FFFFFF; }
+.sk-line { display: flex; justify-content: space-between; padding: 5px 0; border-top: 1px solid #DDD8CF; }
+.sk-num { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+.sk-num b { font-family: Georgia, serif; font-size: 22px; line-height: 1; color: var(--a-red); }
+.sk-q { font-family: Georgia, serif; font-size: 34px; line-height: .7; color: var(--a-red); }
+.sk-btn { display: block; width: 64px; height: 18px; border-radius: 4px; background: var(--a-red); margin-top: auto; }
+.sk-btn + .sk-btn { background: transparent; border: 2px solid #6E6A63; }
+.sk-panel { flex: 1; display: flex; flex-direction: column; gap: 7px; padding: 10px; border-radius: 6px; background: var(--a-red); }
+.sk-panel .sk-btn { background: #FFFFFF; }
+/* How to fill in this block */
+.guide-box { margin: 4px 0 22px; padding: 14px 18px; border-radius: 8px; background: #FBF4E6; border: 1px solid #EAD9B5; }
+.guide-box summary { cursor: pointer; font-weight: 600; font-size: 17px; min-height: 32px; }
+.guide-box ol { margin: 10px 0 0; padding-left: 22px; line-height: 1.6; }
+.guide-box li + li { margin-top: 6px; }
+.input::placeholder, .textarea::placeholder { color: #8A8579; font-style: italic; }

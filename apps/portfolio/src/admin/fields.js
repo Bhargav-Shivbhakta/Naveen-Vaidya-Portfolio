@@ -1,4 +1,5 @@
 // Builds editable fields from the content JSON, so nothing on a page is missed.
+import { blockExample } from '../lib/blocks-def.js';
 import { h, textField, switchBtn, fileButton, asset, nextId, toast, getPath, humanize, slug } from './ui.js';
 import { app, edit } from './app.js';
 import { uploadPhotoSet } from '../lib/store.js';
@@ -249,7 +250,7 @@ export function renderNode(path, key, ctx, opts = {}) {
     if (key === 'alt' && !opts.force) return null; // shown with its photo
     if (LINK_KEYS.has(key) || isUrlish(value)) return linkField(path, label, value, ctx);
     return textField({
-      label, value, check: shouldCheck(path, key, value),
+      label, value, check: shouldCheck(path, key, value), placeholder: exampleFor(path),
       multiline: LONG.has(key) || value.length > 70 || value.includes('\n'),
       oninput: (v) => put(path, v, ctx),
       hint: HINTS[key] || (key === 'seeAll' || /\{\w+\}/.test(value) ? 'Words in curly brackets, like {n}, are filled in for you.' : null),
@@ -296,6 +297,15 @@ export function renderObjectInto(container, path, ctx, { keys } = {}) {
   return container;
 }
 
+/** Inside a block, a grey example in an empty box: "For example 65+". Never saved, never on the site. */
+function exampleFor(path) {
+  const m = String(path).match(/^(.*\.blocks\.\d+)\.(.+)$/);
+  if (!m) return undefined;
+  const type = at(m[1])?.type;
+  const ex = type && blockExample(type, m[2]);
+  return ex ? 'For example: ' + ex : undefined;
+}
+
 /* -------------------------------------------------------------- choices */
 
 function selectField(path, label, value, choices, ctx) {
@@ -315,7 +325,7 @@ function selectField(path, label, value, choices, ctx) {
 
 function linkField(path, label, value, ctx) {
   const wrap = textField({
-    label, value, type: 'text', inputmode: 'url', spellcheck: 'false',
+    label, value, type: 'text', inputmode: 'url', spellcheck: 'false', placeholder: exampleFor(path),
     hint: 'A web address (https://…) or a page on your site, such as about.html. Leave it empty to hide the link.',
     oninput: (v) => { put(path, v.trim(), ctx); test.href = resolveLink(v); test.hidden = !v.trim(); },
   });
@@ -354,7 +364,7 @@ export function photoField(objPath, srcKey, label, ctx) {
   const altVal = obj[altKey] ?? '';
   const err = h('div', { class: 'f-error', hidden: !!String(altVal).trim() || !obj[srcKey] }, 'Add a short description before this photo goes live.');
   const alt = textField({
-    label: 'Short description, for people who cannot see the photo', value: altVal, multiline: true, rows: 2, check: true,
+    label: 'Short description, for people who cannot see the photo', value: altVal, multiline: true, rows: 2, check: true, placeholder: exampleFor(join(objPath, 'alt')),
     oninput: (v) => { put(join(objPath, altKey), v, ctx); err.hidden = !!v.trim() || !at(objPath)?.[srcKey]; },
   });
   const pathParam = encodeURIComponent(objPath + (srcKey !== 'src' ? ':' + srcKey : ''));
@@ -449,7 +459,7 @@ function stringList(path, key, label, ctx) {
     const items = h('div', { class: 'items' });
     arr.forEach((s, i) => {
       const f = textField({
-        label: humanize(one) + ' ' + (i + 1), value: s, check: shouldCheck(path, key, s), multiline: LONG.has(key) || s.length > 70,
+        label: humanize(one) + ' ' + (i + 1), value: s, check: shouldCheck(path, key, s), multiline: LONG.has(key) || s.length > 70, placeholder: exampleFor(join(path, i)),
         oninput: (v) => put(join(path, i), v, ctx),
       });
       const tools = h('div', { style: { display: 'flex', paddingTop: '30px' } },
@@ -495,6 +505,12 @@ export function itemList(path, key, label, ctx, { addAtTop } = {}) {
   if (!expandedState.has(path)) expandedState.set(path, new Set());
   const open = expandedState.get(path);
   let filter = '';
+  const One = one.charAt(0).toUpperCase() + one.slice(1);
+  // A row is named by what is in it. An empty row says so, so he knows to open it and fill it in.
+  const rowTitle = (item, i) => {
+    const t = item && typeof item === 'object' && item.value && item.label ? item.value + ' ' + item.label : itemTitle(item);
+    return t && t !== 'Item' ? t : One + ' ' + (i + 1) + ', empty. Open it to fill it in';
+  };
 
   const draw = (focusSel) => {
     wrap.replaceChildren(h('div', { class: 'f-label', id: lblId }, label, h('span', { class: 'a-muted', style: { fontWeight: 400 } }, ' (' + (at(path) || []).length + ')')));
@@ -521,7 +537,7 @@ export function itemList(path, key, label, ctx, { addAtTop } = {}) {
         item && item.major ? h('span', { class: 'pill pill-major' }, 'Major') : null,
         item && item.featured === true ? h('span', { class: 'pill pill-live' }, 'Featured') : null);
       const toggle = h('button', { type: 'button', class: 'item-toggle', 'aria-expanded': String(isOpen), 'aria-controls': bodyId, dataset: { i } },
-        h('span', { class: 'chev', 'aria-hidden': 'true' }, '›'), h('span', { class: 'ttl' }, itemTitle(item) || 'New ' + one), tags);
+        h('span', { class: 'chev', 'aria-hidden': 'true' }, '›'), h('span', { class: 'ttl' }, rowTitle(item, i)), tags);
       toggle.addEventListener('click', () => { if (open.has(i)) open.delete(i); else open.add(i); draw('[data-i="' + i + '"]'); });
       const grip = h('span', { class: 'drag-grip', title: 'Drag to move', 'aria-hidden': 'true' }, '⠿');
       grip.addEventListener('pointerdown', (e) => startDrag(e, i));
@@ -537,7 +553,7 @@ export function itemList(path, key, label, ctx, { addAtTop } = {}) {
         const fields = h('div', { class: 'fields' });
         if (item && typeof item === 'object') renderObjectInto(fields, p, ctx);
         // keep the heading in step with edits
-        fields.addEventListener('input', () => { toggle.querySelector('.ttl').textContent = itemTitle(at(p)) || 'New ' + one; });
+        fields.addEventListener('input', () => { toggle.querySelector('.ttl').textContent = rowTitle(at(p), i); });
         body.append(fields);
         if (pinnable) {
           body.append(h('div', { class: 'pin-box' }, pinPanel({

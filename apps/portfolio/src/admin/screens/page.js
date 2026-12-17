@@ -3,7 +3,7 @@ import { h, getPath, toast } from '../ui.js';
 import { app, edit, publishAll, openPreview } from '../app.js';
 import { pageDef, orderedSections, isFixed } from '../pages-def.js';
 import { renderNode, renderObjectInto, labelFor, itemList } from '../fields.js';
-import { BLOCK_KINDS, newBlock } from '../../lib/blocks-def.js';
+import { BLOCK_KINDS, BLOCK_GUIDES, newBlock } from '../../lib/blocks-def.js';
 import { livePreview } from '../live-preview.js';
 
 const selected = {};
@@ -118,8 +118,8 @@ export default {
 
     const drawPicker = () => {
       panel.append(h('h2', { id: 'pe-sec-h', class: 'a-h2-serif', tabindex: '-1' }, 'Add a block'),
-        h('p', { class: 'a-help' }, 'Pick what you want to add. It goes at the end of the page, and you can move it with the arrows.'),
-        h('div', { class: 'blk-kinds' }, ...BLOCK_KINDS.map((k) => h('button', { type: 'button', class: 'blk-kind', onclick: () => addBlock(k.type) }, h('span', { class: 'n' }, k.name), h('span', { class: 's' }, k.about)))));
+        h('p', { class: 'a-help' }, 'Each picture shows roughly what the block looks like on the page. Pick one. It goes at the end of the page, and you can move it up or down afterwards.'),
+        h('div', { class: 'blk-kinds' }, ...BLOCK_KINDS.map((k) => h('button', { type: 'button', class: 'blk-kind', onclick: () => addBlock(k.type) }, sketch(k.type), h('span', { class: 'n' }, k.name), h('span', { class: 's' }, k.about)))));
     };
 
     // The live preview beside the editor. He can hide it, and the choice is remembered.
@@ -154,8 +154,9 @@ export default {
       }
       const note = def.name + ': ' + s.name;
       const ctx = { note };
+      const blockType = s.block ? getPath(app.draft, s.paths[0])?.type : null;
       panel.append(h('h2', { id: 'pe-sec-h', class: 'a-h2-serif' }, s.name),
-        h('p', { class: 'a-help' }, s.help || 'Change any of these and press Publish changes.'));
+        blockType ? guideBox(blockType) : h('p', { class: 'a-help' }, s.help || 'Change any of these. The live preview shows the result, and visitors see it after you press Publish changes.'));
       if (hiddenList().includes(s.id)) panel.append(h('p', { class: 'note note-warn' }, 'This section is hidden on your website. Press Show in the list to bring it back.'));
       const fields = h('div', { class: 'fields' });
       if (s.block) {
@@ -212,6 +213,35 @@ export default {
     if (params.section) setTimeout(() => panel.querySelector('h2')?.scrollIntoView({ block: 'start' }));
   },
 };
+
+/** How to fill in a block: numbered steps, open until he closes it. */
+function guideBox(type) {
+  const g = BLOCK_GUIDES[type];
+  if (!g) return null;
+  const box = h('details', { class: 'guide-box', open: true },
+    h('summary', null, 'How to fill in this block'),
+    h('ol', null, g.steps.map((t) => h('li', null, t))),
+    h('p', { class: 'a-small a-muted', style: { margin: '10px 0 0' } }, 'The grey words in empty boxes are only examples. They never show on your website. Visitors see your block after you press Publish changes.'));
+  return box;
+}
+
+/** A small picture of what each kind of block looks like. */
+function sketch(type) {
+  const bar = (w, cls = '') => h('i', { class: 'sk-bar ' + cls, style: { width: w } });
+  const box = (cls, ...kids) => h('span', { class: 'sk-' + cls }, ...kids);
+  const parts = {
+    text: [bar('55%', 'hd'), bar('95%'), bar('90%'), bar('70%')],
+    photoText: [box('row', box('photo'), box('col', bar('80%', 'hd'), bar('95%'), bar('85%'), box('btn')))],
+    cards: [bar('45%', 'hd'), box('row', ...[1, 2, 3].map(() => box('card', bar('70%', 'hd'), bar('90%'), bar('60%'))))],
+    list: [bar('40%', 'hd'), ...[1, 2, 3].map(() => box('line', bar('60%'), bar('14%')))],
+    numbers: [bar('45%', 'hd'), box('row', ...['65+', '70+', '44'].map((n) => box('num', h('b', null, n), bar('80%'))))],
+    quote: [h('b', { class: 'sk-q' }, '“'), bar('90%'), bar('75%'), bar('35%', 'hd')],
+    gallery: [bar('35%', 'hd'), box('row', box('photo'), box('photo'), box('photo'))],
+    buttons: [bar('50%', 'hd'), box('row', box('btn'), box('btn', null))],
+    panel: [box('panel', bar('55%', 'hd light'), bar('80%', 'light'), box('btn', null))],
+  };
+  return h('span', { class: 'sk', 'aria-hidden': 'true' }, ...(parts[type] || []));
+}
 
 const NICE = {
   'person.name': 'Name', 'person.titleLine1': 'Title, first line', 'person.titleLine2': 'Title, second line', 'person.tagline': 'Tagline',
