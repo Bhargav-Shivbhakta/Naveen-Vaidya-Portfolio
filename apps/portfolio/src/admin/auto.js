@@ -6,6 +6,7 @@ const nsf = (g) => /national science foundation|\bnsf\b/i.test(String(g.funder |
 /** Rules by stat id. Each returns the text to show. */
 export const AUTO_RULES = {
   papers: { label: 'Counts your publications', run: (c) => String((c.publications || []).length) },
+  submitted: { label: 'Counts your submitted papers', run: (c) => String((c.submitted || []).filter((x) => x && String(x.title || '').trim()).length) },
   nsf: { label: 'Counts grants from the National Science Foundation', run: (c) => String((c.grants || []).filter(nsf).length) },
   grants: { label: 'Adds up your grants', run: (c) => shortMoney((c.grants || []).reduce((a, g) => a + (Number(g.amount) || 0), 0)) },
   courses: { label: 'Counts your courses', run: (c) => String((c.teaching?.courses || []).length) },

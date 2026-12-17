@@ -83,3 +83,34 @@ test('the live preview shows a change while he types, before publishing', async 
   await page.getByLabel('Other screen to preview on').selectOption({ label: 'Two-screen phone, both screens (Surface Duo), 1114 wide' });
   await expect(page.locator('.livep-hinges span')).toHaveCount(1);
 });
+
+test('the photo library shows every picture, grouped by page, and finds one by name', async ({ page }) => {
+  await signIn(page);
+  await page.goto('admin/#/photos');
+  const thumbs = page.locator('.ph-lib .thumb');
+  expect(await thumbs.count()).toBeGreaterThan(5);
+  for (const box of await thumbs.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) expect(box).toBeGreaterThan(60);
+  await expect(page.locator('.ph-group').first()).toContainText('Home portrait');
+  await page.getByLabel('Find a photo').fill('Olympe');
+  await expect(page.locator('.ph-lib button')).toHaveCount(1);
+});
+
+test('no stray words on the CV screen, and a missing {n} is caught and can be put back', async ({ page }) => {
+  await signIn(page);
+  await page.goto('admin/#/cv');
+  await page.getByRole('radio', { name: /Full CV/ }).click();
+  await expect(page.locator('#view')).not.toContainText('null');
+  await page.goto('admin/#/page/lab-news?section=hero');
+  const f = page.getByRole('textbox', { name: /Meet line/ });
+  await f.fill('Meet the team.');
+  await expect(page.locator('.token-warn')).toContainText('Keep {names}');
+  await page.getByRole('button', { name: 'Put it back' }).click();
+  await expect(f).toHaveValue(/\{names\}/);
+  await expect(page.locator('.token-warn')).toBeHidden();
+});
+
+test('papers submitted counts by itself in the editor, as on the website', async ({ page }) => {
+  await signIn(page);
+  await page.goto('admin/#/page/lab-research?section=hero');
+  await expect(page.locator('.pe-panel')).not.toContainText('Nothing to count this from yet');
+});

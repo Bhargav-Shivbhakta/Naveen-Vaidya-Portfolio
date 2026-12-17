@@ -214,6 +214,8 @@ const isPaperTitle = (path) => /(keyPapers|selectedWork|publications)/.test(path
 function shouldCheck(path, key, value) {
   if (NO_CHECK.has(key) || LINK_KEYS.has(key) || isUrlish(value)) return false;
   if (key === 'title' && isPaperTitle(path)) return false;
+  if (/^[\w.-]+\.[a-z]{2,4}$/i.test(String(value || '').trim())) return false; // a file name, such as dimolab-publications.bib
+  if (/file$/i.test(key)) return false;
   return true;
 }
 
@@ -269,12 +271,32 @@ export function renderNode(path, key, ctx, opts = {}) {
     }
     if (key === 'alt' && !opts.force) return null; // shown with its photo
     if (LINK_KEYS.has(key) || isUrlish(value)) return linkField(path, label, value, ctx);
-    return textField({
+    // Words in curly brackets, like {n}, are where the website puts a number or a name.
+    // If one goes missing while he types, say so plainly and offer to put it back.
+    const tokens = [...new Set(value.match(/\{\w+\}/g) || [])];
+    const warn = h('div', { class: 'f-error token-warn', role: 'status', hidden: true });
+    const wrap = textField({
       label, value, check: shouldCheck(path, key, value), placeholder: exampleFor(path),
       multiline: LONG.has(key) || value.length > 70 || value.includes('\n'),
-      oninput: (v) => put(path, v, ctx),
-      hint: HINTS[key] || (key === 'seeAll' || /\{\w+\}/.test(value) ? 'Words in curly brackets, like {n}, are filled in for you.' : null),
+      oninput: (v) => {
+        put(path, v, ctx);
+        const gone = tokens.filter((t) => !v.includes(t));
+        warn.hidden = !gone.length;
+        if (gone.length) {
+          warn.replaceChildren(
+            'Keep ' + gone.join(' and ') + ' in this text. The website puts the real ' + (gone.length === 1 ? 'value' : 'values') + ' there. ',
+            h('button', { type: 'button', class: 'btn-link', onclick: () => {
+              const c = wrap.querySelector('input, textarea');
+              c.value = (c.value.trimEnd() + ' ' + gone.join(' ')).trim();
+              c.dispatchEvent(new Event('input', { bubbles: true }));
+              c.focus();
+            } }, 'Put ' + (gone.length === 1 ? 'it' : 'them') + ' back'));
+        }
+      },
+      hint: HINTS[key] || (key === 'seeAll' || tokens.length ? 'Keep the words in curly brackets, like ' + (tokens[0] || '{n}') + ', exactly as they are. The website fills in the real number or name there.' : null),
     });
+    if (tokens.length) wrap.append(warn);
+    return wrap;
   }
   if (typeof value === 'number') {
     return textField({ label, value: String(value), type: 'number', inputmode: 'decimal', oninput: (v) => put(path, v === '' ? 0 : Number(v), ctx), hint: key === 'amount' ? 'Digits only, for example 179990' : null });

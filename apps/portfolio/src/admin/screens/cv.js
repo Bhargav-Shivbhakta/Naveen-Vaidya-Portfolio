@@ -99,7 +99,7 @@ export default {
         switchBtn({ checked: s.useOnSite, labelledby: siteLbl, describedby: siteLbl + '-d', onchange: (on) => save({ useOnSite: on }, on ? 'used on the website' : 'not used on the website') }));
 
       const filePages = est.pages + ' ' + pageWord;
-      view.replaceChildren(
+      view.replaceChildren(...[
         h('div', { class: 'a-head' },
           h('div', null, h('div', { class: 'a-eyebrow' }, 'Library'), h('h1', { class: 'a-h1' }, 'CV'),
             h('p', { class: 'a-lede', style: { maxWidth: '720px' } }, 'Built from everything already on your site, so it is always up to date. Pick a length, adjust what goes in, and download.')),
@@ -131,7 +131,7 @@ export default {
               sel('Style', 'style', [['classic', 'Classic academic'], ['modern', 'Modern']], 'style'),
               sel('Paper', 'paper', [['letter', 'US Letter'], ['a4', 'A4']], 'paper'),
               sel('Your name in papers', 'boldName', [[true, 'In bold'], [false, 'Plain']], 'name in papers'),
-              siteRow))));
+              siteRow)))].filter(Boolean));
       if (focusSel) view.querySelector(focusSel)?.focus();
     };
     draw();

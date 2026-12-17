@@ -93,7 +93,7 @@ export default {
     let draftPaper = null;
 
     const listBox = h('div', { class: 'a-card' });
-    const side = h('section', { class: 'a-card a-pad', 'aria-labelledby': 'pub-ed-h' });
+    const side = h('section', { class: 'a-card a-pad stick-side', 'aria-labelledby': 'pub-ed-h' });
     const countEl = h('span');
 
     const pubs = () => app.draft.publications || (app.draft.publications = []);
