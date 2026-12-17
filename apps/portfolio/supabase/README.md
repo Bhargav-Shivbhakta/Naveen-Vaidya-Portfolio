@@ -89,6 +89,28 @@ VITE_SUPABASE_ANON_KEY=<anon public key>
 4. Open the public site in a private window. The change should be there.
 5. Send yourself a message from the Contact page and check it shows under **Messages**.
 
+## 8. Email alerts for new messages and join requests
+
+The site can email you when someone writes through the Contact page or asks to join the lab. It uses Resend (resend.com, free for up to 3,000 emails a month) and a small Supabase function in `supabase/functions/notify`. Every secret below is typed into Supabase or Resend only, never into this repository.
+
+1. **Make a Resend account** with the address that should get the alerts (for example `nvaidya@sdsu.edu`). Until you verify a domain you own, Resend only delivers to the address the account was made with. To send to more people, add a domain you own in Resend, Domains, then set the secret `ALERT_FROM` to an address at that domain.
+2. In Resend, **API Keys, Create API key**, permission **Sending access**. Copy it.
+3. In Supabase, **Edge Functions, Deploy a new function, Via Editor**. Name it `notify`, paste all of `supabase/functions/notify/index.ts`, and press Deploy.
+4. In Supabase, **Edge Functions, Secrets**, add:
+   - `RESEND_API_KEY`: the Resend key.
+   - `WEBHOOK_SECRET`: a long random text you make up (at least 30 letters and digits).
+   - `ADMIN_URL` (optional): the editor address, such as `https://nvaidya.sdsu.edu/admin/`, so the email has a link.
+5. In Supabase, **Database, Webhooks, Create a new hook**. Name `new-message`, table `messages`, event **Insert**, type **Supabase Edge Functions**, function `notify`, method POST. Under HTTP Headers add `x-webhook-secret` with the same text as `WEBHOOK_SECRET`. Make a second hook the same way, named `new-join-request`, for table `join_requests`.
+6. Choose who gets the alerts in SQL Editor (when there are none, the owner email gets them):
+   ```sql
+   insert into public.settings (key, value) values ('alert_email_1', 'nvaidya@sdsu.edu')
+   on conflict (key) do update set value = excluded.value;
+   ```
+   Up to five, `alert_email_1` to `alert_email_5`.
+7. Send yourself a test message from the Contact page. If no email arrives, open Edge Functions, notify, Logs.
+
+The function refuses any call without the webhook secret, only reacts to new rows, reads the recipients from `settings` (a visitor cannot change who gets the email), and escapes everything the visitor typed.
+
 ## Backups
 
 Supabase keeps daily backups on paid plans. On the free plan, open **Table Editor**, pick `site_content`, and use **Export to CSV** now and then. History in the editor also keeps every published change with Undo.

@@ -123,3 +123,11 @@ Undo the change in History. If the editor cannot be reached, revert the last pul
 ## History of this document
 
 An earlier, much longer draft was written for a planned Firebase and Next.js version with a members only lab app. That plan was replaced (see [decision 0003](../decisions/0003-static-site-and-supabase.md)). The draft and its review log are kept in [archive](archive) for reference. Their threat model still applies in spirit, but their rules are written for a different system.
+
+## Email alerts (`apps/portfolio/supabase/functions/notify`)
+
+- Runs only when called with the `x-webhook-secret` header that matches the `WEBHOOK_SECRET` Supabase secret, compared in constant time.
+- Reacts only to new rows in `messages` and `join_requests`.
+- Recipients come from `settings` (`alert_email_1` to `alert_email_5`, else `owner_email`), never from the visitor's text. At most five.
+- Visitor text is escaped in the email body, newlines are removed from the subject, and reply-to is set only to a valid single address.
+- `RESEND_API_KEY`, `WEBHOOK_SECRET` and the service role key live only in Supabase secrets. `npm run check:notify` tests these rules without sending mail.

@@ -24,7 +24,7 @@ const NAV = [
   ['Personal website', [['Home', '#/page/home'], ['About', '#/page/about'], ['Teaching', '#/page/teaching'], ['News', '#/news'], ['Contact', '#/page/contact']], { fold: true }],
   ['DiMoLab website', [['Lab home', '#/page/lab-home'], ['Research', '#/page/lab-research'], ['Publications page', '#/page/lab-publications'], ['People', '#/page/lab-people'], ['Lab news', '#/page/lab-news'], ['Join the lab', '#/page/lab-join'], ['Header and footer', '#/page/lab-site']], { fold: true }],
   ['Add and keep', [['Pages you made', '#/pages'], ['Papers', '#/publications'], ['Photos', '#/photos'], ['CV', '#/cv'], ['History and undo', '#/history']], { fold: true }],
-  ['Look and feel', [['Themes', '#/themes'], ['Lists and pins', '#/lists']], { fold: true }],
+  ['Look and feel', [['Themes', '#/themes'], ['Lists and pins', '#/lists'], ['Words on buttons', '#/page/site-words']], { fold: true }],
 ];
 const FOLD_KEY = 'nv-nav-closed';
 
@@ -73,7 +73,10 @@ function navEl(activeHash, onPick) {
   const nav = h('nav', { class: 'a-nav', 'aria-label': 'Website editor' },
     h('div', { class: 'a-nav-brand' }, h('img', { src: asset('images/sdsu-logo-reversed.png'), alt: '' }), h('span', null, 'Website editor')));
   let closed = [];
-  try { closed = JSON.parse(localStorage.getItem(FOLD_KEY) || '[]'); } catch { closed = []; }
+  let saved = null;
+  try { saved = localStorage.getItem(FOLD_KEY); closed = JSON.parse(saved || '[]'); } catch { closed = []; }
+  // On a short laptop screen, start with only the current group open, so the whole menu fits.
+  if (saved == null && innerWidth > 899 && innerHeight < 900) closed = NAV.filter(([, , o]) => o?.fold).map(([g]) => g);
   for (const [group, items, opts = {}] of NAV) {
     const gid = group ? 'nav-' + group.replace(/\W+/g, '-').toLowerCase() : null;
     const ul = h('ul', { 'aria-labelledby': gid, id: gid ? gid + '-list' : null });

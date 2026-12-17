@@ -9,8 +9,8 @@ bootLab('page-' + id).then((c) => {
   const page = customPages(c, 'lab').find((p) => p.id === id);
   const main = document.getElementById('main');
   if (!page) {
-    document.title = 'Page not found · SDSU Disease Modeling Lab';
-    main.innerHTML = `<div class="lab-wrap" style="padding-block:96px"><h1 class="lab-h1">Page not found</h1><p><a href="${esc(url('dimolab/index.html'))}">Go to the lab home page</a></p></div>`;
+    document.title = (c.settings?.words?.notFoundTitle || '') + ' · ' + (c.lab?.name || c.lab?.header?.wordmark || 'DiMoLab');
+    main.innerHTML = `<div class="lab-wrap" style="padding-block:96px"><h1 class="lab-h1">${esc(c.settings?.words?.notFoundTitle || '')}</h1><p><a href="${esc(url('dimolab/index.html'))}">${esc(c.settings?.words?.goLabHome || '')}</a></p></div>`;
     return;
   }
   document.title = `${page.title} · ${c.lab?.footer?.name || 'SDSU Disease Modeling Lab'}`;

@@ -61,7 +61,7 @@ export default {
               toast('Request and CV deleted.');
             } }, 'Delete')));
       } else {
-        reader = h('section', { class: 'a-card a-pad' }, h('p', { class: 'a-muted', style: { margin: 0 } }, list.length ? 'Pick a request to read it.' : 'No requests yet. When a student sends the Join the lab form, it shows here with their CV.'));
+        reader = h('section', { class: 'a-card a-pad' }, h('p', { class: 'a-muted', style: { margin: 0 } }, list.length ? 'Pick a request to read it.' : 'No requests yet. When a student sends the Join the lab form, it shows here.'));
       }
 
       view.replaceChildren(

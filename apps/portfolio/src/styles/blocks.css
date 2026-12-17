@@ -89,3 +89,7 @@
   .custom-page { padding-top: 36px; padding-bottom: 80px; }
   .cp-intro { font-size: 19px; line-height: 30px; }
 }
+
+/* The room a section takes, set in the editor. Large is the page's normal width. */
+[data-size="medium"]:not(#s-reach) { max-width: 1040px; }
+[data-size="small"]:not(#s-reach) { max-width: 760px; }

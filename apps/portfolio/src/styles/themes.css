@@ -13,3 +13,13 @@ html[data-theme="aztec-gold"] { --bg: #FFFDF7; --ink: #16181D; --accent: #7A5C00
 html[data-theme="newsprint"] { --bg: #FFFFFF; --ink: #111111; --accent: #111111; --accent-hover: #0D0D0D; --accent-ink: #FFFFFF; --soft: #414141; --muted: #5D5D5D; --rule: #DDDDDD; --line: #A5A5A5; --surface: #F3F3F3; --card: #FFFFFF; --poster: #111111; color-scheme: light; }
 html[data-theme="himalaya"] { --bg: #F3F6F9; --ink: #14202B; --accent: #1F5AA6; --accent-hover: #17447C; --accent-ink: #FFFFFF; --soft: #414B54; --muted: #5B646D; --rule: #D7E0EA; --line: #9EA5AB; --surface: #E8EBEF; --card: #FFFFFF; --poster: #1F5AA6; color-scheme: light; }
 html[data-theme="clinic"] { --bg: #FFFFFF; --ink: #16181D; --accent: #00695C; --accent-hover: #004F45; --accent-ink: #FFFFFF; --soft: #45464A; --muted: #616265; --rule: #DCE7E5; --line: #A6A7A9; --surface: #F3F3F4; --card: #FFFFFF; --poster: #00695C; color-scheme: light; }
+
+/* Dark-background themes: the white university logo, red (not pink) panels with white text,
+   and dark letters on the light tiles of people without a photo. */
+.uni-rev, .c-logo .logo-rev { display: none; }
+html[data-theme="midnight"] .uni-std, html[data-theme="sdsu-red"] .uni-std,
+html[data-theme="midnight"] .c-logo .logo-std, html[data-theme="sdsu-red"] .c-logo .logo-std { display: none; }
+html[data-theme="midnight"] .uni-rev, html[data-theme="sdsu-red"] .uni-rev,
+html[data-theme="midnight"] .c-logo .logo-rev, html[data-theme="sdsu-red"] .c-logo .logo-rev { display: block; }
+html[data-theme="midnight"] .red-panel, html[data-theme="midnight"] .blk-panel { --accent: var(--poster); --accent-ink: #FFFFFF; background: var(--poster); color: #FFFFFF; }
+.face .ini, .mcard .ini { color: #16181D; }

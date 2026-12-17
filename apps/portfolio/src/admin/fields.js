@@ -1,11 +1,13 @@
 // Builds editable fields from the content JSON, so nothing on a page is missed.
 import { blockExample } from '../lib/blocks-def.js';
 import { CV_SOURCES, newCvSection } from './cv-full.js';
+import { findPlace } from '../lib/places.js';
 import { h, textField, switchBtn, fileButton, asset, nextId, toast, getPath, humanize, slug } from './ui.js';
 import { app, edit } from './app.js';
 import { uploadPhotoSet } from '../lib/store.js';
-import { isPinList, pinPanel, getPin, pinActive, itemTitle } from './pins.js';
-import { autoRule, autoValue } from './auto.js';
+import { isPinList, pinPanel, pinActive, itemTitle } from './pins.js';
+import { autoRule, autoValue, countedNote, countFor } from './auto.js';
+import { COUNTS, countValue, countWhat } from '../lib/counts.js';
 
 /* ----------------------------------------------------------------- labels */
 
@@ -41,7 +43,7 @@ const LABELS = {
   page: 'Page text', header: 'Header', hero: 'Top of the page', eyebrow: 'Small line above', chartLabel: 'Chart description for screen readers',
   scale: 'Cards', scaleHeading: 'Heading', themes: 'Themes', themesHeading: 'Heading', keyPapersLabel: 'Key papers label', keyPapers: 'Key papers',
   chip: 'Tag', seeAll: 'See all link text ({n} becomes the count)', fundingHeading: 'Heading', fundingText: 'Text',
-  publicationsHeading: 'Heading', publicationsIntro: 'Introduction', searchPlaceholder: 'Search box hint', bibtexLabel: 'BibTeX button',
+  publicationsHeading: 'Heading', publicationsIntro: 'Introduction', searchPlaceholder: 'Search box hint', searchPlaceholderShort: 'Shorter search box hint, for phones', bibtexLabel: 'BibTeX button',
   nav: 'Menu links', personLabel: 'Name link', expertiseHeading: 'Heading', careerHeading: 'Heading', recognitionHeading: 'Heading',
   outsideHeading: 'Heading', communityHeading: 'Heading', pipeline: 'Students', pipelineTitle: 'Title', pipelineSub: 'Small line',
   went: 'Graduates', wentTitle: 'Title', wentSub: 'Small line', steps: 'Steps', columns: 'Column names', rows: 'Rows', status: 'Status',
@@ -71,6 +73,10 @@ const LABELS = {
 
 // Fields that pick from a list. Each returns [[value, label], ...] or null.
 const CHOICES = [
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+$/, 'type', () => [['text', 'A line of text'], ['url', 'A web address'], ['date', 'A date'], ['email', 'An email address'], ['number', 'A number'], ['select', 'Pick from a list']]],
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+$/, 'inputmode', () => [['', 'Usual keyboard'], ['numeric', 'Numbers only']]],
+  [/\.blocks\.\d+\.figures\.\d+$/, 'count', () => [['', 'No, I type the number'], ...COUNTS.map(([id, what]) => [id, 'Yes: ' + what])]],
+  [/^teaching$/, 'defaultNumber', (c) => (c.teaching?.numbers || []).filter((n) => n && n.id).map((n) => [n.id, [n.value, n.label].filter(Boolean).join(' ') || n.id])],
   [/^lab\.people\.list\.\d+$/, 'group', (c) => [...(c.lab?.people?.groups || []).map((g) => [g.id, g.one]), ['alum', 'Alumni (finished with the lab)']]],
   [/^lab\.people\.list\.\d+$/, 'area', (c) => [['', 'None'], ...(c.lab?.areas || []).map((a) => [a.id, a.name])]],
   [/^(publications|submitted|lab\.research\.projects\.items)\.\d+$/, 'theme', (c) => (c.lab?.areas || []).map((a) => [a.id, a.name])],
@@ -96,6 +102,107 @@ const HINTS = {
   pdf: 'Optional. Upload or link a PDF, and the paper shows a Download PDF link.',
 };
 const PATH_LABELS = [
+  [/^teaching\.panels$/, 'Student lists, one for each figure above'],
+  [/^teaching\.panels\.all$/, 'Students advised, all levels'],
+  [/^teaching\.panels\.phd$/, 'PhD students'],
+  [/^teaching\.panels\.ms$/, 'Master’s students'],
+  [/^teaching\.panels\.ug$/, 'Undergraduate students'],
+  [/^teaching\.panels\.aw$/, 'Student awards'],
+  [/^teaching\.panels\.co$/, 'Classes taught'],
+  [/^lab\.research\.funding\.titles$/, 'Shorter grant titles to show on the page'],
+  [/^lab\.research\.funding\.roles$/, 'How each role is written on the page'],
+  [/^lab\.publications\.synonyms$/, 'Words that find each other'],
+  [/^lab\.news\.sections\.\d+\.id$/, 'Section code (keep it the same)'],
+  [/^news\.lead$/, 'Lead story'],
+  [/^news\.lead\.source$/, 'Where it was published'],
+  [/^news\.lead\.text$/, 'Short summary'],
+  [/^news\.lead\.title$/, 'Headline'],
+  [/^news\.lead\.linkLabel$/, 'Link text'],
+  [/^contact\.page\.words$/, 'Words on the form'],
+  [/^contact\.page\.words\.topicLabel$/, 'Question above the topics'],
+  [/^contact\.page\.words\.topicError$/, 'Note when no topic is picked'],
+  [/^contact\.page\.words\.nameLabel$/, 'Name box label'],
+  [/^contact\.page\.words\.nameError$/, 'Note when the name is missing'],
+  [/^contact\.page\.words\.emailLabel$/, 'Email box label'],
+  [/^contact\.page\.words\.emailError$/, 'Note when the email is wrong'],
+  [/^contact\.page\.words\.orgLabel$/, 'University or organization box label'],
+  [/^contact\.page\.words\.roleLabel$/, 'Role box label'],
+  [/^contact\.page\.words\.rolePlaceholder$/, 'Grey example inside the role box (leave empty for none)'],
+  [/^contact\.page\.words\.subjectLabel$/, 'Subject box label'],
+  [/^contact\.page\.words\.subjectError$/, 'Note when the subject is missing'],
+  [/^contact\.page\.words\.messageLabel$/, 'Message box label'],
+  [/^contact\.page\.words\.messageError$/, 'Note when the message is too short'],
+  [/^contact\.page\.words\.linksErrorOne$/, 'Note when there are too many links (one allowed)'],
+  [/^contact\.page\.words\.linksErrorMany$/, 'Note when there are too many links ({n} is how many are allowed)'],
+  [/^contact\.page\.words\.agreeLabel$/, 'Tick box text'],
+  [/^contact\.page\.words\.agreeError$/, 'Note when the box is not ticked'],
+  [/^contact\.page\.words\.requiredNote$/, 'Word next to the star at the bottom'],
+  [/^contact\.page\.words\.sendLabel$/, 'Send button'],
+  [/^contact\.page\.words\.sentTitle$/, 'Heading after sending'],
+  [/^contact\.page\.words\.sentText$/, 'Thank-you note ({first}, {about} and {email} are filled in)'],
+  [/^contact\.page\.words\.againLabel$/, 'Button to write another message'],
+  [/^contact\.page\.words\.waitError$/, 'Note when someone sends again too soon ({time} is filled in)'],
+  [/^contact\.page\.words\.failError$/, 'Note when the message could not be sent'],
+  [/^contact\.page\.words\.emailHeading$/, 'Heading for your email'],
+  [/^contact\.page\.words\.phoneHeading$/, 'Heading for your phone'],
+  [/^contact\.page\.words\.officeHeading$/, 'Heading for your office'],
+  [/^contact\.page\.words\.hoursHeading$/, 'Heading for office hours'],
+  [/^contact\.page\.words\.chooseOne$/, 'First line of every drop-down list'],
+  [/^contact\.page\.words\.formHeading$/, 'Name of the form for screen readers'],
+  [/^contact\.page\.extras$/, 'Extra questions for each topic'],
+  [/^contact\.page\.extras\.[^.]+$/, 'Extra questions'],
+  [/^contact\.page\.extras\.[^.]+\.title$/, 'Heading above the extra questions (leave empty for none)'],
+  [/^contact\.page\.extras\.[^.]+\.fields$/, 'Questions'],
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+\.k$/, 'Short code for the question (letters only, keep it the same)'],
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+\.label$/, 'Question'],
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+\.placeholder$/, 'Grey example inside the box'],
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+\.options$/, 'Choices, for a drop-down list'],
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+\.wide$/, 'Full width'],
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+\.type$/, 'Kind of answer'],
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+\.inputmode$/, 'Phone keyboard'],
+  [/^about\.recognitionTabs$/, 'Tab names'],
+  [/^about\.recognitionTabs\.honors$/, 'Honors tab'],
+  [/^about\.recognitionTabs\.mentoring$/, 'Mentoring tab'],
+  [/^about\.recognitionTabs\.service$/, 'Service tab'],
+  [/^settings\.words$/, 'Words on buttons and labels'],
+  [/^settings\.words\.showAllCourses$/, 'Button under the courses ({n} is how many)'],
+  [/^settings\.words\.showAllHonors$/, 'Button under the honors ({n} is how many)'],
+  [/^settings\.words\.showAllHighlights$/, 'Button under the highlights ({n} is how many)'],
+  [/^settings\.words\.showAllStories$/, 'Button under the press stories ({n} is how many)'],
+  [/^settings\.words\.showAllTalks$/, 'Button under the talks ({n} is how many)'],
+  [/^settings\.words\.majorHonor$/, 'Tag on a major honor'],
+  [/^settings\.words\.downloadCv$/, 'CV button at the top'],
+  [/^settings\.words\.menu$/, 'Menu button on phones'],
+  [/^settings\.words\.copy$/, 'Copy button next to your email (leave empty to hide it)'],
+  [/^settings\.words\.copied$/, 'Word after copying'],
+  [/^settings\.words\.onThisPage$/, 'Heading of the side menu'],
+  [/^settings\.words\.skipLink$/, 'Skip link for keyboard users'],
+  [/^settings\.words\.notFoundTitle$/, 'Heading'],
+  [/^settings\.words\.notFoundText$/, 'Line under the heading'],
+  [/^settings\.words\.goHome$/, 'Button to your home page'],
+  [/^settings\.words\.goLab$/, 'Button to DiMoLab'],
+  [/^settings\.words\.goContact$/, 'Button to Contact'],
+  [/^settings\.words\.goLabHome$/, 'Link back to the lab home (on lab pages)'],
+  [/^lab\.home\.reach\.auto$/, 'What puts a dot on the map by itself'],
+  [/^lab\.home\.reach\.auto\.talks$/, 'Places of talks (from News, Talks)'],
+  [/^lab\.home\.reach\.auto\.collaborators$/, 'Where collaborators work (from People, Who we work with)'],
+  [/^lab\.home\.reach\.auto\.students$/, 'Students’ home countries (from People, Home country)'],
+  [/^lab\.home\.reach\.auto\.alumni$/, 'Where alumni work now (from People, Where they are now)'],
+  [/^lab\.home\.reach\.auto\.partners$/, 'Partners listed below'],
+  [/^lab\.home\.reach\.summary$/, 'Totals line above the map'],
+  [/^lab\.home\.reach\.summary\.talks$/, 'Talks total ({n} is the number of countries)'],
+  [/^lab\.home\.reach\.summary\.collaborators$/, 'Collaborators total (leave empty to hide)'],
+  [/^lab\.home\.reach\.summary\.students$/, 'Students total ({n} is the number of countries)'],
+  [/^lab\.home\.reach\.summary\.alumni$/, 'Alumni total ({n} is the number of countries)'],
+  [/^lab\.home\.reach\.summary\.partners$/, 'Partners total (leave empty to hide)'],
+  [/^lab\.home\.reach\.hide$/, 'Countries or places to leave off the map'],
+  [/^lab\.home\.reach\.maxLabels$/, 'How many countries get a name on the map'],
+  [/^lab\.home\.reach\.listMax$/, 'How many countries are listed when the section is Large'],
+  [/^lab\.home\.reach\.moreLabel$/, 'Underlined line that opens the rest ({n} is how many more)'],
+  [/^lab\.home\.reach\.places$/, 'Places you add yourself'],
+  [/^lab\.home\.reach\.(places\.\d+|home)\.lat$/, 'Latitude (leave empty, it is found from the name)'],
+  [/^lab\.home\.reach\.(places\.\d+|home)\.lon$/, 'Longitude (leave empty, it is found from the name)'],
+  [/^lab\.people\.list\.\d+\.country$/, 'Home country'],
   [/^cv\.sections$/, 'Sections, in the order they appear in your CV'],
   [/^cv\.sections\.\d+(\.parts\.\d+)*\.title$/, 'Heading'],
   [/^cv\.sections\.\d+(\.parts\.\d+)*\.text$/, 'Paragraph under the heading (optional)'],
@@ -122,36 +229,37 @@ const PATH_LABELS = [
   [/^lab\.news\.stories\.\d+\.pinned$/, 'Keep first in its section'],
   [/^lab\.news\.stories\.\d+\.people$/, 'People in this story (linked to the People page)'],
   [/^lab\.people$/, 'People page'],
-  [/\\.blocks\\.\\d+\\.heading$/, 'Heading'],
-  [/\\.blocks\\.\\d+\\.lead$/, 'Short line under the heading'],
-  [/\\.blocks\\.\\d+\\.paragraphs$/, 'Paragraphs'],
-  [/\\.blocks\\.\\d+\\.text$/, 'Text'],
-  [/\\.blocks\\.\\d+\\.photo$/, 'Photo'],
-  [/\\.blocks\\.\\d+\\.side$/, 'Photo goes on the'],
-  [/\\.blocks\\.\\d+\\.button$/, 'Button'],
-  [/\\.blocks\\.\\d+\\.cards$/, 'Cards'],
-  [/\\.blocks\\.\\d+\\.cards\\.\\d+\\.title$/, 'Title'],
-  [/\\.blocks\\.\\d+\\.cards\\.\\d+\\.text$/, 'Text'],
-  [/\\.blocks\\.\\d+\\.cards\\.\\d+\\.link$/, 'Link'],
-  [/\\.blocks\\.\\d+\\.rows$/, 'Rows'],
-  [/\\.blocks\\.\\d+\\.rows\\.\\d+\\.title$/, 'Title'],
-  [/\\.blocks\\.\\d+\\.rows\\.\\d+\\.detail$/, 'Detail'],
-  [/\\.blocks\\.\\d+\\.rows\\.\\d+\\.year$/, 'Year or date'],
-  [/\\.blocks\\.\\d+\\.rows\\.\\d+\\.href$/, 'Link (optional)'],
-  [/\\.blocks\\.\\d+\\.figures$/, 'Figures'],
-  [/\\.blocks\\.\\d+\\.figures\\.\\d+\\.value$/, 'Figure'],
-  [/\\.blocks\\.\\d+\\.figures\\.\\d+\\.label$/, 'Label'],
-  [/\\.blocks\\.\\d+\\.quote$/, 'Quote'],
-  [/\\.blocks\\.\\d+\\.who$/, 'Who said it'],
-  [/\\.blocks\\.\\d+\\.role$/, 'Their role (optional)'],
-  [/\\.blocks\\.\\d+\\.photos$/, 'Photos'],
-  [/\\.blocks\\.\\d+\\.photos\\.\\d+\\.caption$/, 'Caption (optional)'],
-  [/\\.blocks\\.\\d+\\.buttons$/, 'Buttons'],
-  [/^pages\\.\\d+\\.title$/, 'Page title'],
-  [/^pages\\.\\d+\\.intro$/, 'Opening line (optional)'],
-  [/^pages\\.\\d+\\.menuLabel$/, 'Shorter name for the menu (optional)'],
-  [/^pages\\.\\d+\\.inMenu$/, 'Show in the menu'],
-  [/^pages\\.\\d+\\.description$/, 'Short description for search engines (optional)'],
+  [/\.blocks\.\d+\.heading$/, 'Heading'],
+  [/\.blocks\.\d+\.lead$/, 'Short line under the heading'],
+  [/\.blocks\.\d+\.paragraphs$/, 'Paragraphs'],
+  [/\.blocks\.\d+\.text$/, 'Text'],
+  [/\.blocks\.\d+\.photo$/, 'Photo'],
+  [/\.blocks\.\d+\.side$/, 'Photo goes on the'],
+  [/\.blocks\.\d+\.button$/, 'Button'],
+  [/\.blocks\.\d+\.cards$/, 'Cards'],
+  [/\.blocks\.\d+\.cards\.\d+\.title$/, 'Title'],
+  [/\.blocks\.\d+\.cards\.\d+\.text$/, 'Text'],
+  [/\.blocks\.\d+\.cards\.\d+\.link$/, 'Link'],
+  [/\.blocks\.\d+\.rows$/, 'Rows'],
+  [/\.blocks\.\d+\.rows\.\d+\.title$/, 'Title'],
+  [/\.blocks\.\d+\.rows\.\d+\.detail$/, 'Detail'],
+  [/\.blocks\.\d+\.rows\.\d+\.year$/, 'Year or date'],
+  [/\.blocks\.\d+\.rows\.\d+\.href$/, 'Link (optional)'],
+  [/\.blocks\.\d+\.figures$/, 'Figures'],
+  [/\.blocks\.\d+\.figures\.\d+\.value$/, 'Number'],
+  [/\.blocks\.\d+\.figures\.\d+\.label$/, 'Label'],
+  [/\.blocks\.\d+\.figures\.\d+\.count$/, 'Count it by itself?'],
+  [/\.blocks\.\d+\.quote$/, 'Quote'],
+  [/\.blocks\.\d+\.who$/, 'Who said it'],
+  [/\.blocks\.\d+\.role$/, 'Their role (optional)'],
+  [/\.blocks\.\d+\.photos$/, 'Photos'],
+  [/\.blocks\.\d+\.photos\.\d+\.caption$/, 'Caption (optional)'],
+  [/\.blocks\.\d+\.buttons$/, 'Buttons'],
+  [/^pages\.\d+\.title$/, 'Page title'],
+  [/^pages\.\d+\.intro$/, 'Opening line (optional)'],
+  [/^pages\.\d+\.menuLabel$/, 'Shorter name for the menu (optional)'],
+  [/^pages\.\d+\.inMenu$/, 'Show in the menu'],
+  [/^pages\.\d+\.description$/, 'Short description for search engines (optional)'],
   [/^submitted$/, 'Submitted papers'],
   [/^terms$/, 'Terms you introduced'],
   [/^terms\.\d+\.term$/, 'Short name, like MINN'],
@@ -191,13 +299,23 @@ const singularFor = (path, key) => (key === 'cards' && /\.blocks\./.test(path) ?
 export const labelFor = (key, path = '') => {
   if (/^\d+$/.test(String(key))) return null;
   for (const [re, l] of PATH_LABELS) if (re.test(path)) return l;
-  return LABELS[key] || humanize(key);
+  // Lists keyed by his own words: show the word itself, never a code name.
+  if (/\.synonyms\.[^.]+$/.test(path)) return 'Searching “' + key + '” also finds';
+  if (/\.funding\.titles\.[^.]+$/.test(path)) return 'Shown in place of “' + key + '”';
+  if (/\.funding\.roles\.[^.]+$/.test(path)) return 'Shown in place of “' + key + '”';
+  if (LABELS[key]) return LABELS[key];
+  // Never show code words. linkHref becomes "Where the link goes", buttonHref "Where the button goes".
+  const m = String(key).match(/^(.*?)(Href|Url|Src)$/);
+  if (m && m[1]) return 'Where the ' + humanize(m[1]).toLowerCase() + ' goes';
+  return humanize(key).replace(/\bHref\b|\bhref\b/g, 'link').replace(/\bUrl\b|\burl\b/g, 'web address');
 };
 
-const SKIP = new Set(['sectionOrder', 'hidden', 'focus', 'zoom', 'fix', 'pinned', 'pinnedOn', 'pinnedUntil', 'major', 'auto', 'width', 'height', 'originalWidth', 'originalHeight', 'id', 'version']);
+const SKIP = new Set(['sectionOrder', 'hidden', 'sizes', 'focus', 'zoom', 'fix', 'pinned', 'pinnedOn', 'pinnedUntil', 'major', 'auto', 'width', 'height', 'originalWidth', 'originalHeight', 'id', 'version']);
 const PHOTO_KEYS = new Set(['src', 'img', 'cover', 'logo', 'logoReversed', 'image']);
-const NO_CHECK = new Set(['name', 'names', 'emails', 'phone', 'phoneHref', 'code', 'doi', 'icon', 'id', 'tone', 'theme', 'link', 'where', 'authors', 'venue', 'funder', 'shortFunder', 'outlet', 'source', 'place', 'degree', 'year', 'years', 'date', 'when', 'chip', 'chips', 'nameLines', 'personLabel', 'office', 'address', 'value', 'defaultNumber']);
-const LONG = new Set(['text', 'lead', 'intro', 'detail', 'lede', 'note', 'credits', 'visiting', 'community', 'paragraphs', 'fundingText', 'publicationsIntro', 'grantsNote', 'coursesNote', 'talksNote', 'research', 'headline', 'chartLabel', 'notes']);
+const NO_CHECK = new Set(['name', 'names', 'emails', 'phone', 'phoneHref', 'code', 'doi', 'icon', 'id', 'tone', 'theme', 'link', 'where', 'authors', 'venue', 'funder', 'shortFunder', 'outlet', 'source', 'place', 'degree', 'year', 'years', 'date', 'when', 'chip', 'chips', 'nameLines', 'personLabel', 'office', 'address', 'value', 'defaultNumber', 'k', 'type', 'inputmode', 'options']);
+// Longer text gets a box that wraps and grows, so nothing is cut off. Phones wrap sooner.
+const wrapAt = () => (typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches ? 26 : 44);
+const LONG = new Set(['lines', 'websites', 'text', 'lead', 'intro', 'detail', 'lede', 'note', 'credits', 'visiting', 'community', 'paragraphs', 'fundingText', 'publicationsIntro', 'grantsNote', 'coursesNote', 'talksNote', 'research', 'headline', 'chartLabel', 'notes']);
 const LINK_KEYS = new Set(['pdf', 'personHref', 'joinHref', 'moreHref', 'linkHref', 'buttonHref', 'researchLinkHref', 'href', 'url', 'mapUrl', 'inviteHref', 'dimoHref', 'scholar', 'linkedin', 'conversation', 'expertsDirectory', 'cv', 'dept', 'dimolab', 'dimolabPage', 'join', 'people']);
 
 export const isUrlish = (v) => typeof v === 'string' && /^(https?:\/\/|mailto:|tel:|#)|\.html(#.*)?$|\.pdf$/i.test(v.trim());
@@ -210,6 +328,9 @@ const isPaperTitle = (path) => /(keyPapers|selectedWork|publications)/.test(path
 function shouldCheck(path, key, value) {
   if (NO_CHECK.has(key) || LINK_KEYS.has(key) || isUrlish(value)) return false;
   if (key === 'title' && isPaperTitle(path)) return false;
+  if (/\.synonyms(\.|$)/.test(path)) return false; // search words, not sentences
+  if (/^[\w.-]+\.[a-z]{2,4}$/i.test(String(value || '').trim())) return false; // a file name, such as dimolab-publications.bib
+  if (/file$/i.test(key)) return false;
   return true;
 }
 
@@ -239,6 +360,25 @@ const join = (path, key) => (path ? path + '.' + key : String(key));
 
 /** Render the fields for one value at a content path. */
 export function renderNode(path, key, ctx, opts = {}) {
+  const el = renderNodeInner(path, key, ctx, opts);
+  // Each box knows which piece of content it edits, so a click in the live preview can find it.
+  if (el?.dataset && !el.dataset.path) el.dataset.path = path;
+  return el;
+}
+
+/** Unfold the list items on the way to a piece of content, so its box is drawn open. */
+export function openPath(path) {
+  const parts = String(path).split('.');
+  for (let i = 1; i < parts.length; i++) {
+    if (!/^\d+$/.test(parts[i])) continue;
+    const list = parts.slice(0, i).join('.');
+    if (!Array.isArray(at(list))) continue;
+    if (!expandedState.has(list)) expandedState.set(list, new Set());
+    expandedState.get(list).add(Number(parts[i]));
+  }
+}
+
+function renderNodeInner(path, key, ctx, opts = {}) {
   const value = at(path);
   if (SKIP.has(key) && !opts.force) return null;
   if (key === 'type' && /\.blocks\.\d+\.type$/.test(path)) return null; // a block's kind never changes
@@ -265,12 +405,58 @@ export function renderNode(path, key, ctx, opts = {}) {
     }
     if (key === 'alt' && !opts.force) return null; // shown with its photo
     if (LINK_KEYS.has(key) || isUrlish(value)) return linkField(path, label, value, ctx);
-    return textField({
+    // Words in curly brackets, like {n}, are where the website puts a number or a name.
+    // If one goes missing while he types, say so plainly and offer to put it back.
+    const tokens = [...new Set(value.match(/\{\w+\}/g) || [])];
+    const warn = h('div', { class: 'f-error token-warn', role: 'status', hidden: true });
+    const wrap = textField({
       label, value, check: shouldCheck(path, key, value), placeholder: exampleFor(path),
-      multiline: LONG.has(key) || value.length > 70 || value.includes('\n'),
-      oninput: (v) => put(path, v, ctx),
-      hint: HINTS[key] || (key === 'seeAll' || /\{\w+\}/.test(value) ? 'Words in curly brackets, like {n}, are filled in for you.' : null),
+      multiline: LONG.has(key) || value.length > wrapAt() || value.includes('\n'),
+      oninput: (v) => {
+        put(path, v, ctx);
+        const gone = tokens.filter((t) => !v.includes(t));
+        warn.hidden = !gone.length;
+        if (gone.length) {
+          warn.replaceChildren(
+            'Keep ' + gone.join(' and ') + ' in this text. The website puts the real ' + (gone.length === 1 ? 'value' : 'values') + ' there. ',
+            h('button', { type: 'button', class: 'btn-link', onclick: () => {
+              const c = wrap.querySelector('input, textarea');
+              c.value = (c.value.trimEnd() + ' ' + gone.join(' ')).trim();
+              c.dispatchEvent(new Event('input', { bubbles: true }));
+              c.focus();
+            } }, 'Put ' + (gone.length === 1 ? 'it' : 'them') + ' back'));
+        }
+      },
+      hint: HINTS[key] || (key === 'seeAll' || tokens.length ? 'Keep the words in curly brackets, like ' + (tokens[0] || '{n}') + ', exactly as they are. The website fills in the real number or name there.' : null),
     });
+    if (tokens.length) wrap.append(warn);
+    const fig = /\.blocks\.\d+\.figures\.\d+\.value$/.test(path) ? path.replace(/\.value$/, '') : null;
+    if (fig) {
+      const note = h('span', { class: 'f-hint count-note', role: 'status', dataset: { countNote: fig } });
+      wrap.append(note);
+      figureNote(fig, note);
+    }
+    const total = countFor(path, app.draft);
+    if (total) {
+      const note = h('span', { class: 'f-hint count-note', role: 'status' });
+      const show = (v) => { note.textContent = 'Counted from your list: ' + total.n + ' ' + total.what + '. ' + (String(v || '').trim() ? 'Visitors see the number you typed, ' + String(v).trim() + '.' : 'Leave it empty to show nothing here.'); };
+      show(value);
+      wrap.querySelector('input, textarea')?.addEventListener('input', (e) => show(e.target.value));
+      wrap.append(note);
+    }
+    if (/^lab\.home\.reach\.(places\.\d+\.name|home\.name)$|^lab\.people\.list\.\d+\.country$|^lab\.home\.reach\.hide\.\d+$/.test(path)) {
+      const note = h('span', { class: 'f-hint place-note', role: 'status' });
+      const show = (v) => {
+        const p = findPlace(v);
+        note.textContent = !String(v || '').trim() ? (/country$/.test(path) ? 'Type a country, such as Nepal. It adds this person to the map.' : 'Type a city and country, such as Pokhara, Nepal.')
+          : p ? 'On the map at ' + p.name + (p.city ? ', ' + p.country : '') + '.' : 'Not found on the map. Try the city and country, such as Pokhara, Nepal.';
+        note.classList.toggle('bad', !!String(v || '').trim() && !p);
+      };
+      show(value);
+      wrap.querySelector('input, textarea')?.addEventListener('input', (e) => show(e.target.value));
+      wrap.append(note);
+    }
+    return wrap;
   }
   if (typeof value === 'number') {
     return textField({ label, value: String(value), type: 'number', inputmode: 'decimal', oninput: (v) => put(path, v === '' ? 0 : Number(v), ctx), hint: key === 'amount' ? 'Digits only, for example 179990' : null });
@@ -331,7 +517,12 @@ function selectField(path, label, value, choices, ctx) {
   const list = choices.some(([v]) => v === value) ? choices : [[value, value || 'None'], ...choices];
   for (const [v, l] of list) sel.append(h('option', { value: v }, l));
   sel.value = value;
-  sel.addEventListener('change', () => put(path, sel.value, ctx));
+  sel.addEventListener('change', () => {
+    put(path, sel.value, ctx);
+    const fig = path.replace(/\.count$/, '');
+    const note = path.endsWith('.count') && document.querySelector('[data-count-note="' + CSS.escape(fig) + '"]');
+    if (note) figureNote(fig, note);
+  });
   const wrap = h('div', { class: 'f' }, h('label', { class: 'f-label', for: id }, label), sel);
   const key = path.split('.').at(-1);
   if (HINTS[key]) wrap.append(h('span', { class: 'f-hint' }, HINTS[key]));
@@ -365,7 +556,8 @@ export function photoField(objPath, srcKey, label, ctx) {
   const obj = at(objPath) || {};
   const id = nextId('ph');
   // Logos and drawings are shown whole; photos fill the frame.
-  const whole = /logo|uni|mark/i.test(srcKey + ' ' + objPath) || /\.(svg|png)$/i.test(String(obj[srcKey] || ''));
+  const isLogo = /logo|uni|mark/i.test(srcKey + ' ' + objPath);
+  const whole = isLogo || /\.(svg|png)$/i.test(String(obj[srcKey] || ''));
   const dark = /reversed|onDark/i.test(srcKey + ' ' + objPath);
   const frame = h('div', { class: 'photo-frame' + (whole || dark ? ' whole' : '') + (dark ? ' dark' : '') });
   const draw = () => {
@@ -379,6 +571,8 @@ export function photoField(objPath, srcKey, label, ctx) {
   draw();
   const altKey = 'alt';
   const altVal = obj[altKey] ?? '';
+  // A logo kept as one field of a bigger record (such as the university logo) is read out by the name next to it.
+  const named = srcKey !== 'src' && !(altKey in obj);
   const err = h('div', { class: 'f-error', hidden: !!String(altVal).trim() || !obj[srcKey] }, 'Add a short description before this photo goes live.');
   const alt = textField({
     label: 'Short description, for people who cannot see the photo', value: altVal, multiline: true, rows: 2, check: true, placeholder: exampleFor(join(objPath, 'alt')),
@@ -388,9 +582,9 @@ export function photoField(objPath, srcKey, label, ctx) {
   const controls = h('div', { class: 'fields' },
     h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px' } },
       fileButton({ label: obj[srcKey] ? 'Replace photo' : 'Add a photo', onfile: (f) => replacePhoto(objPath, srcKey, f, ctx, () => { draw(); err.hidden = !!String(at(objPath)?.alt || '').trim(); }) }),
-      obj[srcKey] ? h('a', { class: 'btn btn-sm', href: '#/photos?path=' + pathParam }, 'Choose focus and zoom') : null),
-    alt, err,
-    h('div', { class: 'f-hint' }, 'The focus point decides which part shows on small screens.'));
+      obj[srcKey] && !isLogo ? h('a', { class: 'btn btn-sm', href: '#/photos?path=' + pathParam }, 'Choose focus and zoom') : null),
+    named ? h('div', { class: 'f-hint' }, 'People who cannot see the logo hear its name instead, so it needs no description.') : alt, named ? null : err,
+    isLogo ? null : h('div', { class: 'f-hint' }, 'The focus point decides which part shows on small screens.'));
   return h('div', { class: 'f', role: 'group', 'aria-labelledby': id },
     h('div', { class: 'f-label', id }, label),
     h('div', { class: 'photo-field' }, frame, controls));
@@ -405,8 +599,10 @@ export async function replacePhoto(objPath, srcKey, file, ctx, done) {
       o[srcKey] = set.src;
       o[srcKey + '800'] = set.src800;
       o[srcKey + '400'] = set.src400;
-      if (!('alt' in o)) o.alt = '';
-      if (!('focus' in o)) o.focus = '50% 50%';
+      if (srcKey === 'src') {
+        if (!('alt' in o)) o.alt = '';
+        if (!('focus' in o)) o.focus = '50% 50%';
+      }
     }, ctx.note, { immediate: true });
     t.remove();
     if (set.small) toast('This photo is ' + set.originalWidth + ' pixels wide, so it may look blurry on large screens. A photo at least 1000 pixels wide looks sharp.', { kind: 'err', timeout: 10000 });
@@ -418,6 +614,14 @@ export async function replacePhoto(objPath, srcKey, file, ctx, done) {
   }
 }
 
+/** Under a figure in a Numbers block: what it counts right now, or a reminder that it can count by itself. */
+function figureNote(fig, note) {
+  const f = at(fig) || {};
+  const v = f.count ? countValue(f.count, app.draft) : null;
+  note.textContent = v != null ? 'Counts by itself: ' + v + ' right now (' + countWhat(f.count).replace(/ \(.*\)$/, '').toLowerCase() + '). It goes up by itself. What you type here is not shown.'
+    : 'Or let it count by itself: pick what to count under Count it by itself?';
+}
+
 /* ------------------------------------------------------------- numbers */
 
 function numbersEditor(path, label, ctx) {
@@ -425,11 +629,11 @@ function numbersEditor(path, label, ctx) {
   const list = at(path);
   list.forEach((n, i) => {
     const p = join(path, i);
-    const rule = autoRule(n);
+    const rule = autoRule(n, path);
     const isAuto = n.auto === true && !!rule;
     const valId = nextId('nv');
     const val = h('input', { id: valId, class: 'input input-num', type: 'text', 'aria-label': 'Number for ' + (n.label || 'this figure'), readOnly: isAuto });
-    val.value = isAuto ? autoValue(n, app.draft) : n.value;
+    val.value = isAuto ? autoValue(n, app.draft, path) : n.value;
     val.addEventListener('input', () => put(join(p, 'value'), val.value, ctx));
     const lab = h('input', { class: 'input', type: 'text', 'aria-label': 'Label for ' + (n.label || 'this figure') });
     lab.value = n.label || '';
@@ -443,15 +647,27 @@ function numbersEditor(path, label, ctx) {
         edit((d) => {
           const item = getPath(d, p);
           item.auto = on;
-          if (on) item.value = autoValue(item, d);
+          if (on) item.value = autoValue(item, d, path);
         }, ctx.note);
         val.readOnly = on;
-        val.value = on ? autoValue(n, app.draft) : getPath(app.draft, p).value;
+        val.value = on ? autoValue(n, app.draft, path) : getPath(app.draft, p).value;
         mode.textContent = on ? 'Counts by itself' : 'Typed by you';
+        showCount();
       },
     });
-    const row = h('div', { class: 'numrow' }, val, lab,
-      h('div', null, h('label', { class: 'switch-row' }, sw, mode), rule ? null : h('span', { class: 'f-hint', id: modeId + '-why' }, 'Nothing to count this from yet')));
+    // When he types his own number, show what the lists add up to, so he can see both. His number wins.
+    const counted = h('span', { class: 'f-hint count-note', role: 'status' });
+    const showCount = () => {
+      const c = countedNote(n, app.draft, path);
+      const typed = String(getPath(app.draft, p)?.value ?? '').trim();
+      const on = getPath(app.draft, p)?.auto === true;
+      counted.hidden = !c || on;
+      if (c && !on) counted.textContent = 'Counted from your lists: ' + c.n + ' ' + c.what + '. ' + (typed ? 'Visitors see the number you typed, ' + typed + '.' : 'Type a number, or switch on Counts by itself.');
+    };
+    val.addEventListener('input', showCount);
+    showCount();
+    const row = h('div', { class: 'numrow', dataset: { path: p } }, val, lab,
+      h('div', null, h('label', { class: 'switch-row' }, sw, mode), rule ? null : h('span', { class: 'f-hint', id: modeId + '-why' }, 'Nothing to count this from yet')), counted);
     if ('sub' in n) {
       const sub = textField({ label: 'Small line under it', value: n.sub || '', check: true, oninput: (v) => put(join(p, 'sub'), v, ctx) });
       sub.classList.add('sub-field');
@@ -459,7 +675,7 @@ function numbersEditor(path, label, ctx) {
     }
     wrap.append(row);
   });
-  wrap.append(h('p', { class: 'a-help', style: { margin: '16px 0 0' } }, 'Counting by itself means the number goes up when you add a paper or a grant. Switch it off to type your own.'));
+  wrap.append(h('p', { class: 'a-help', style: { margin: '16px 0 0' } }, 'Counting by itself means the number goes up when you add a paper, a talk or a person. Switch it off to type your own, for example when your CV has more than the website lists. Your number is then what visitors see.'));
   return wrap;
 }
 
@@ -476,7 +692,7 @@ function stringList(path, key, label, ctx) {
     const items = h('div', { class: 'items' });
     arr.forEach((s, i) => {
       const f = textField({
-        label: humanize(one) + ' ' + (i + 1), value: s, check: shouldCheck(path, key, s), multiline: LONG.has(key) || s.length > 70, placeholder: exampleFor(join(path, i)),
+        label: humanize(one) + ' ' + (i + 1), value: s, check: shouldCheck(path, key, s), multiline: LONG.has(key) || s.length > wrapAt(), placeholder: exampleFor(join(path, i)),
         oninput: (v) => put(join(path, i), v, ctx),
       });
       const tools = h('div', { style: { display: 'flex', paddingTop: '30px' } },

@@ -97,6 +97,25 @@ async function readSupabase(cfg) {
  *    so a new field inside list items must have a safe default where it is read.
  */
 export const MIGRATIONS = {
+  // Version 6 to 7: the Join form takes a link instead of a CV file, so the first step stops asking
+  // for a PDF. Only the original wording is replaced; words he changed himself stay.
+  6: (c) => {
+    for (const st of c.lab?.join?.steps || []) {
+      if (st && st.text === 'It takes about five minutes. Have a PDF of your CV ready.') st.text = 'It takes about five minutes. If you have a CV or a project online, have the link ready.';
+    }
+    return c;
+  },
+  // Version 5 to 6: each figure in a Numbers block can count by itself (count names what it counts).
+  5: (c) => {
+    const walk = (o) => {
+      if (!o || typeof o !== 'object') return;
+      if (Array.isArray(o)) { o.forEach(walk); return; }
+      if (Array.isArray(o.blocks)) for (const b of o.blocks) if (b?.type === 'numbers' && Array.isArray(b.figures)) for (const f of b.figures) if (f && typeof f === 'object' && !('count' in f)) f.count = '';
+      for (const v of Object.values(o)) if (v && typeof v === 'object') walk(v);
+    };
+    walk(c);
+    return c;
+  },
   // Version 1 to 2 (December 2026): the Research page drops "How we work" and "How we model",
   // and its four area blocks become one editable list of research areas.
   1: (c) => {
@@ -119,6 +138,12 @@ export const MIGRATIONS = {
       const i = nums.findIndex((n) => n?.id === 'diseases');
       if (i >= 0) nums[i] = { id: 'submitted', auto: true, value: '', label: 'papers submitted', labelOne: 'paper submitted' };
     }
+    return c;
+  },
+  // Version 4 to 5: each person gets a Home country, so the map shows where students come from.
+  4: (c) => {
+    const list = c.lab?.people?.list;
+    if (Array.isArray(list)) for (const p of list) if (p && typeof p === 'object' && !('country' in p)) p.country = '';
     return c;
   },
   // Version 3 to 4: Join the lab no longer takes a CV file. Applicants can share a link to it instead.

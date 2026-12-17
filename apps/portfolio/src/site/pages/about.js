@@ -1,6 +1,6 @@
 // About: bio, expertise, positions and education, recognition, outside work. Sticky rail with scroll spy.
 import '../../styles/about.css';
-import { boot, esc, url, linkAttrs, lists, pinnedFirst, wireTabs, wireExpander, scrollSpy, shown, photoStyle } from '../common.js';
+import { boot, esc, url, linkAttrs, lists, pinnedFirst, wireTabs, wireExpander, scrollSpy, shown, photoStyle, words, say } from '../common.js';
 import { arrange } from '../blocks.js';
 
 const rowsTable = (rows, cls) => `<table class="kv-table ${cls}"><tbody>${rows.join('')}</tbody></table>`;
@@ -11,8 +11,8 @@ function tabs(id, label, items) {
   return `<div role="tablist" aria-label="${esc(label)}" class="tablist cols-${items.length}">${btns}<span class="tab-bar" aria-hidden="true"></span></div>${panels}`;
 }
 
-function itemList(items, limit, moreLabel) {
-  const lis = items.map((x, i) => `<li${i >= limit ? ' data-extra hidden' : ''}><div class="li-t">${esc(x.title)}${x.major ? ' <span class="major">Major honor</span>' : ''}</div>${x.detail ? `<div class="li-d">${esc(x.detail)}</div>` : ''}</li>`).join('');
+function itemList(items, limit, moreLabel, W = {}) {
+  const lis = items.map((x, i) => `<li${i >= limit ? ' data-extra hidden' : ''}><div class="li-t">${esc(x.title)}${x.major ? (W.majorHonor ? ` <span class="major">${esc(W.majorHonor)}</span>` : '') : ''}</div>${x.detail ? `<div class="li-d">${esc(x.detail)}</div>` : ''}</li>`).join('');
   const more = items.length > limit ? `<button type="button" class="btn-more">${esc(moreLabel)}</button>` : '';
   return `<ul class="rule-list item-list">${lis}</ul>${more}`;
 }
@@ -28,13 +28,13 @@ function render(c) {
   const service = (a.service || []).map((s) => ({ title: s.title, detail: s.detail }));
   const ml = a.mentoringLink;
   const o = a.outside || {}, v = o.video || {};
-  const rail = (a.rail || []).map((r) => `<li><a href="#${esc(r.id)}">${esc(r.label)}</a></li>`).join('');
+  const W = words(c), T = a.recognitionTabs || {};
 
   const hidden = new Set(a.hidden || []);
   const recTabs = [
-    { id: 'recognition', label: 'Honors', html: itemList(honors, L.honors, `Show all ${honors.length} honors`) },
-    { id: 'mentoring', label: 'Mentoring', html: itemList(mentoring, 99, '') + (ml?.label ? `<a class="text-link meet"${linkAttrs(ml.href)}>${esc(ml.label)}</a>` : '') },
-    { id: 'service', label: 'Service', html: itemList(service, 99, '') },
+    { id: 'recognition', label: T.honors || '', html: itemList(honors, L.honors, say(W.showAllHonors, { n: honors.length }), W) },
+    { id: 'mentoring', label: T.mentoring || '', html: itemList(mentoring, 99, '', W) + (ml?.label ? `<a class="text-link meet"${linkAttrs(ml.href)}>${esc(ml.label)}</a>` : '') },
+    { id: 'service', label: T.service || '', html: itemList(service, 99, '', W) },
   ].filter((t, i) => i === 0 || (!hidden.has(t.id) && (t.id === 'mentoring' ? mentoring.length : service.length)));
   // Each section on its own, so the editor's order and Hide switches decide the page.
   const secs = {
@@ -55,7 +55,7 @@ ${shown(a.community) && !hidden.has('community') ? `<h3 class="comm-h">${esc(a.c
   const railLinks = [(a.rail || []).find((r) => r.id === 's-about'), ...railItems].filter(Boolean).map((r) => `<li><a href="#${esc(r.id)}">${esc(r.label)}</a></li>`).join('');
 
   return `<div class="wrap about-grid">
-<nav class="rail" aria-label="On this page"><div class="rail-h">On this page</div><div class="rail-track"><span class="rail-fill" aria-hidden="true"></span><ul>${railLinks}</ul></div></nav>
+<nav class="rail" aria-label="${esc(W.onThisPage || 'On this page')}">${W.onThisPage ? `<div class="rail-h">${esc(W.onThisPage)}</div>` : ''}<div class="rail-track"><span class="rail-fill" aria-hidden="true"></span><ul>${railLinks}</ul></div></nav>
 ${hidden.has('photo') || !a.photo?.src ? '' : `<aside class="about-photo"><div class="ph"><img src="${esc(url(a.photo?.src))}" alt="${esc(a.photo?.alt)}" style="${photoStyle(a.photo)}" width="600" height="760"></div>
 <p>${esc(p.name)}<br>${esc(p.fullTitle || p.titleLine1)}</p></aside>`}
 <div class="about-main">

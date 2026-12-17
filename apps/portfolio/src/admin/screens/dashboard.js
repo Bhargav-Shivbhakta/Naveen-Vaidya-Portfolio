@@ -28,7 +28,7 @@ function howItWorks() {
   let closed = false;
   try { closed = localStorage.getItem('nv-how-closed') === '1'; } catch { /* show it */ }
   const steps = [
-    ['Pick a page', 'Choose it in the menu on the left, then the part you want to change.'],
+    ['Pick a page', 'Choose it in the menu (on a phone, tap Menu at the top), then the part you want to change.'],
     ['Change it', 'Type, add a photo or move things. The live preview shows the result as you go, and your work is saved by itself.'],
     ['Publish', 'Press Publish changes when it looks right. Until then, visitors see the website as it was.'],
   ];
@@ -50,7 +50,11 @@ export default {
       const now = new Date();
       const hr = now.getHours();
       const greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-      const first = (app.user?.name || 'Naveen').split(' ')[0];
+      // Greet whoever signed in: by name when the account has one, by the professor's first name when it is his email, else no name.
+      const u = app.user || {};
+      const mine = (app.draft.contact?.emails || []).some((e) => String(e).toLowerCase() === String(u.email || '').toLowerCase());
+      const named = u.name && !String(u.name).includes('@') ? String(u.name).split(' ')[0] : '';
+      const first = named || (mine ? String(app.draft.person?.name || '').replace(/^(Dr|Prof)\.?\s+/i, '').split(' ')[0] : '');
       const hist = await store.listHistory();
       const msgs = app.messages.slice(0, 3);
       const sample = app.messages.some((m) => m.sample);
@@ -59,7 +63,7 @@ export default {
         h('div', { class: 'a-head', style: { marginBottom: '36px' } },
           h('div', null,
             h('div', { class: 'a-eyebrow', style: { fontSize: '17px' } }, DAYS[now.getDay()] + ', ' + MONTHS[now.getMonth()] + ' ' + now.getDate()),
-            h('h1', { class: 'a-h1', style: { fontSize: 'clamp(36px, 5vw, 52px)', margin: '6px 0 0' } }, greet + ', ' + first)),
+            h('h1', { class: 'a-h1', style: { fontSize: 'clamp(36px, 5vw, 52px)', margin: '6px 0 0' } }, greet + (first ? ', ' + first : ''))),
           h('a', { class: 'btn', href: '../index.html', target: '_blank', rel: 'noopener', style: { minHeight: '48px' } }, 'View your website', h('span', { class: 'sr-only' }, ' (opens in a new tab)'))),
 
         howItWorks(),
@@ -88,7 +92,7 @@ export default {
 
           h('section', { class: 'a-card a-pad', 'aria-labelledby': 'dash-nums' },
             h('h2', { id: 'dash-nums', style: { margin: '0 0 6px', fontSize: '20px', fontWeight: 600 } }, 'Your site in numbers'),
-            h('p', { class: 'a-small a-muted', style: { margin: '0 0 18px' } }, 'These update by themselves when you add items.'),
+            h('p', { class: 'a-small a-muted', style: { margin: '0 0 18px' } }, 'Counted from what is in this editor. A number you typed on a page, such as your talks total, stays as you typed it.'),
             h('div', { class: 'nums' }, siteNumbers(app.draft).map((n) => h('div', null, h('div', { class: 'v' }, n.v), h('div', { class: 'l' }, n.l))))),
 
           h('section', { class: 'a-card a-pad a-span', 'aria-labelledby': 'dash-changes' },

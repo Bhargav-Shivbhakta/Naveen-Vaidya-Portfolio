@@ -29,7 +29,7 @@ function chart(pubs, areas, label) {
   for (let y = y0; y <= y1; y += step) ticks.push(y);
   if (ticks[ticks.length - 1] !== y1) ticks.push(y1);
   const tk = ticks.map((y) => `<text x="${(x0 + ((y - y0) / span) * (x1 - x0)).toFixed(1)}" y="${base + 30}" text-anchor="middle" font-size="15" fill="#3F444C" font-family="IBM Plex Sans, sans-serif">${y}</text>`).join('');
-  return `<svg viewBox="0 0 ${W} ${base + 40}" role="img" aria-label="${esc(label)}"><line x1="${x0 - R}" x2="${x1 + R}" y1="${base}" y2="${base}" stroke="#DEDAD1" stroke-width="1.5"/>${dots.join('')}${tk}</svg>`;
+  return `<div class="chart-scroll" tabindex="0" role="group" aria-label="${esc(label)}"><svg viewBox="0 0 ${W} ${base + 40}" role="img" aria-label="${esc(label)}"><line x1="${x0 - R}" x2="${x1 + R}" y1="${base}" y2="${base}" stroke="#DEDAD1" stroke-width="1.5"/>${dots.join('')}${tk}</svg></div>`;
 }
 
 function shortMoney(n) {

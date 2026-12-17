@@ -114,6 +114,10 @@ export function summarize(v) {
 
 /** before / after text for one history entry. */
 export function describeEntry(entry) {
+  // Order and Hide changes are lists of section names inside the code. The change's own title
+  // already says it in words ("About: hid Outside work"), so no before and after is shown.
+  const keys = Object.keys(entry.after || entry.before || {});
+  if (keys.length && keys.every((k) => /\/(hidden|sectionOrder|rail)(\/|$)/.test(k))) return { beforeText: '', afterText: '', count: 1 };
   const b = Object.values(entry.before || {}).map(summarize).filter(Boolean);
   const a = Object.values(entry.after || {}).map(summarize).filter(Boolean);
   const join = (l) => (l.length > 2 ? l.slice(0, 2).join(', ') + ' and ' + (l.length - 2) + ' more' : l.join(', '));

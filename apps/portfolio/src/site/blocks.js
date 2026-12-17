@@ -3,6 +3,7 @@
 // Empty parts are left out, so a half-filled block never shows gaps or placeholder text.
 import '../styles/blocks.css';
 import { BLOCK_TYPES } from '../lib/blocks-def.js';
+import { countValue, content } from '../lib/counts.js';
 import { esc, escLines, url, linkAttrs, shown, photoStyle } from './common.js';
 
 const has = (s) => !!shown(s);
@@ -41,7 +42,8 @@ function draw(b, ctx) {
       break;
     }
     case 'numbers': {
-      const fs = (b.figures || []).filter((f) => has(f.value));
+      // A figure set to count by itself takes its number from the content; otherwise the typed one.
+      const fs = (b.figures || []).map((f) => ({ ...f, value: (f?.count ? countValue(f.count, content()) : null) ?? f?.value })).filter((f) => has(f.value));
       body = fs.length ? `<div class="blk-nums">${fs.map((f) => `<div><div class="blk-nv">${esc(f.value)}</div>${has(f.label) ? `<div class="blk-nl">${esc(f.label)}</div>` : ''}</div>`).join('')}</div>` : '';
       break;
     }
@@ -117,5 +119,8 @@ export function arrange(page, secs, ctx) {
     const entry = r || (id in blocks ? blockRail(page, id) : null);
     if (entry) rail.push(entry);
   }
-  return { html: ids.map((id) => all[id]).join(''), rail, ids, hidden };
+  // The room he gave each section in the editor (Small, Medium; Large is the normal width).
+  const sizes = page?.sizes || {};
+  const sized = (id) => (sizes[id] === 'small' || sizes[id] === 'medium' ? String(all[id]).replace(/^(\s*<[a-z]+)/i, `$1 data-size="${sizes[id]}"`) : all[id]);
+  return { html: ids.map(sized).join(''), rail, ids, hidden };
 }

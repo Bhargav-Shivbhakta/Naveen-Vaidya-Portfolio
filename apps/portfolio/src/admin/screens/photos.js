@@ -25,7 +25,7 @@ export function findPhotos(content) {
 const WHERE = [
   [/^person\.portrait/, 'Home portrait'], [/^about\.photo/, 'About page'], [/^about\.outside/, 'About, outside work'],
   [/^news\.lead/, 'News, lead story'], [/^news\.highlights/, 'News highlight'], [/^news\.press/, 'News, press'],
-  [/^photoLibrary/, 'Not on a page yet'], [/^lab/, 'DiMoLab'],
+  [/^photoLibrary/, 'Not on a page yet'], [/^lab\.people/, 'DiMoLab, People page'], [/^lab\.news/, 'DiMoLab, News page'], [/^lab\.home/, 'DiMoLab, Lab page'], [/^lab/, 'DiMoLab, other pages'],
 ];
 const whereOf = (p) => (WHERE.find(([re]) => re.test(p)) || [0, 'On your site'])[1];
 const titleOf = (ref) => String(ref.obj.title || ref.obj.alt || ref.obj.name || whereOf(ref.objPath)).replace(/\n/g, ' ');
@@ -35,6 +35,38 @@ const parseFocus = (f) => {
   return m ? [Number(m[1]), Number(m[2])] : [50, 50];
 };
 const filterOf = (fix = {}) => [fix.brightness ? 'brightness(1.06) contrast(1.04)' : '', fix.richer ? 'saturate(1.08)' : ''].filter(Boolean).join(' ') || 'none';
+
+// The library: every photo, grouped by the page it is on, sorted by name, with a search box.
+const GROUP_ORDER = ['Home portrait', 'About page', 'About, outside work', 'News, lead story', 'News highlight', 'News, press', 'DiMoLab, Lab page', 'DiMoLab, People page', 'DiMoLab, News page', 'DiMoLab, other pages', 'On your site', 'Not on a page yet'];
+let libFilter = '';
+function libraryEl(photos, key, sel, pick) {
+  const wrap = h('section', { 'aria-labelledby': 'ph-all', style: { marginTop: '40px' } });
+  const body = h('div');
+  const findId = nextId('phf');
+  const find = h('input', { id: findId, class: 'input list-find', type: 'search', placeholder: 'Type a name or word', value: libFilter, autocomplete: 'off' });
+  const drawBody = () => {
+    const q = libFilter.trim().toLowerCase();
+    const shown = photos.filter((r) => !q || (titleOf(r) + ' ' + whereOf(r.objPath) + ' ' + (r.obj.alt || '')).toLowerCase().includes(q));
+    const groups = [...new Set(shown.map((r) => whereOf(r.objPath)))].sort((a, b) => (GROUP_ORDER.indexOf(a) + 99) % 99 - (GROUP_ORDER.indexOf(b) + 99) % 99);
+    body.replaceChildren(...(shown.length ? groups.flatMap((g) => {
+      const list = shown.filter((r) => whereOf(r.objPath) === g).sort((a, b) => titleOf(a).localeCompare(titleOf(b)));
+      return [h('h3', { class: 'ph-group' }, g, h('span', { class: 'a-muted' }, ' (' + list.length + ')')),
+        h('div', { class: 'ph-lib' }, list.map((r) => {
+          const o = r.obj;
+          const needs = !String(o.alt || '').trim();
+          return h('button', { type: 'button', title: titleOf(r), 'aria-current': key(r) === sel ? 'true' : null, onclick: () => pick(key(r)) },
+            h('span', { class: 'thumb' }, h('img', { src: asset(o[r.srcKey]), alt: '', loading: 'lazy', style: { objectPosition: o.focus || '50% 50%' } })),
+            h('span', { class: 'cap' }, titleOf(r)),
+            h('span', { class: 'cap a-muted' }, needs ? h('span', { class: 'warn' }, 'Needs a description') : 'Ready'));
+        }))];
+    }) : [h('p', { class: 'a-muted' }, 'No photo matches “' + libFilter + '”.')]));
+  };
+  find.addEventListener('input', () => { libFilter = find.value; drawBody(); });
+  wrap.append(h('h2', { id: 'ph-all', class: 'a-h2' }, 'All your photos (' + photos.length + ')'),
+    h('div', { class: 'list-find-row' }, h('label', { for: findId, class: 'a-small' }, 'Find a photo'), find), body);
+  drawBody();
+  return wrap;
+}
 
 export default {
   async render(view, { params, navigate }) {
@@ -164,23 +196,16 @@ export default {
               } }, 'Save'))),
           h('section', { 'aria-labelledby': 'ph-see' },
             h('h2', { id: 'ph-see', class: 'a-h2' }, 'What visitors see'),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: '16px', marginBottom: '16px' } },
+            h('div', { class: 'ph-previews', style: { display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: '16px', marginBottom: '16px' } },
               h('figure', null, h('div', { class: 'crop r43' }, cropImg()), h('figcaption', null, 'News card, desktop')),
               h('figure', null, h('div', { class: 'crop r34' }, cropImg()), h('figcaption', null, 'About page photo'))),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'minmax(0, 200px) minmax(0, 1fr)', gap: '16px', alignItems: 'start' } },
+            h('div', { class: 'ph-previews', style: { display: 'grid', gridTemplateColumns: 'minmax(0, 200px) minmax(0, 1fr)', gap: '16px', alignItems: 'start' } },
               h('figure', null, h('div', { class: 'phone-mock' }, h('div', { class: 'scr' }, h('div', { class: 'crop r11', style: { borderRadius: 0 } }, cropImg()),
                 h('div', { class: 'cap' }, kindLine ? h('div', { class: 'k' }, kindLine) : null, h('div', { class: 'tt' }, String(caption).slice(0, 60))))), h('figcaption', null, 'On a phone')),
               h('div', { class: 'box', style: { fontSize: '16px', lineHeight: '25px', color: 'var(--a-muted)' } },
                 h('div', { style: { fontSize: '17px', fontWeight: 600, color: 'var(--a-ink)', marginBottom: '6px' } }, 'Done for you'),
                 'Saved in three sizes so pages load fast on phones. Very large photos are made smaller. If a photo is too small to look sharp, you get a warning before it goes live.')))),
-        h('section', { 'aria-labelledby': 'ph-all', style: { marginTop: '40px' } },
-          h('h2', { id: 'ph-all', class: 'a-h2' }, 'All your photos (' + photos.length + ')'),
-          h('div', { class: 'ph-lib' }, photos.map((r) => {
-            const o = r.obj;
-            return h('button', { type: 'button', 'aria-current': key(r) === sel ? 'true' : null, onclick: () => { sel = key(r); history.replaceState(null, '', '#/photos?path=' + encodeURIComponent(sel)); draw('h1'); } },
-              h('span', { class: 'thumb' }, h('img', { src: asset(o[r.srcKey]), alt: '', loading: 'lazy', style: { objectPosition: o.focus || '50% 50%' } })),
-              h('span', { class: 'cap' }, titleOf(r).slice(0, 40)), h('span', { class: 'cap a-muted', style: { paddingTop: 0 } }, whereOf(r.objPath) + (String(o.alt || '').trim() ? '' : ', needs a description')));
-          }))));
+        libraryEl(photos, key, sel, (k) => { sel = k; history.replaceState(null, '', '#/photos?path=' + encodeURIComponent(sel)); draw('h1'); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
       if (focusSel) { const el = view.querySelector(focusSel); if (el) { if (el.tagName === 'H1') el.tabIndex = -1; el.focus(); } }
     };
     draw();

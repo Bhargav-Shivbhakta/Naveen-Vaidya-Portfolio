@@ -110,7 +110,7 @@ a { color: inherit; }
 .f-label-row { display: flex; justify-content: space-between; gap: 12px; }
 .f-hint { display: block; margin-top: 6px; font-size: 16px; line-height: 22px; color: var(--a-muted); font-weight: 400; }
 .input, .textarea, .select { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--a-field); border-radius: 6px; background: #FFFFFF; color: var(--a-ink); font: 400 17px var(--a-sans); }
-.textarea { line-height: 26px; resize: vertical; }
+.textarea { line-height: 26px; resize: vertical; min-height: 64px; overflow-y: auto; }
 .input[readonly] { background: var(--a-bg); }
 .input::placeholder, .textarea::placeholder { color: #6C717A; }
 .input-num { font-family: var(--a-serif); font-size: 24px; color: var(--a-red); }
@@ -219,7 +219,7 @@ fieldset.group > legend { padding: 0 6px; font-size: 17px; font-weight: 600; }
 .pe-sec.on { background: var(--a-red-soft); box-shadow: inset 3px 0 0 var(--a-red); }
 .pe-pick { flex: 1; min-width: 0; min-height: 56px; padding: 6px 0 6px 20px; border: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit; }
 .pe-pick .n { display: block; font-size: 17px; font-weight: 600; }
-.pe-pick .s { display: block; font-size: 16px; color: var(--a-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pe-pick .s { display: block; font-size: 16px; color: var(--a-muted); overflow-wrap: anywhere; }
 .pe-sec.hid .pe-pick .n { color: #6C717A; text-decoration: line-through; }
 .pe-eye { min-width: 64px; min-height: 44px; border-radius: 6px; cursor: pointer; font: 500 16px var(--a-sans); border: 1px solid var(--a-field); background: #FFFFFF; color: var(--a-ink); }
 .pe-panel { padding: 32px; min-width: 0; }
@@ -306,9 +306,13 @@ figcaption { margin-top: 8px; font-size: 16px; color: var(--a-muted); }
 .ph-lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
 .ph-lib button { display: block; width: 100%; padding: 0; border: 1px solid var(--a-line); border-radius: 8px; background: #FFFFFF; cursor: pointer; text-align: left; overflow: hidden; font: inherit; color: inherit; }
 .ph-lib button[aria-current="true"] { border-color: var(--a-red); box-shadow: 0 0 0 2px var(--a-red); }
-.ph-lib .thumb { position: relative; aspect-ratio: 4 / 3; background: #E9E5DC; }
+.ph-lib .thumb { position: relative; display: block; aspect-ratio: 4 / 3; background: #E9E5DC; }
 .ph-lib .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.ph-lib .cap { display: block; padding: 8px 10px; font-size: 16px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-lib .cap { display: -webkit-box; padding: 8px 10px 0; font-size: 16px; line-height: 22px; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.ph-lib .cap.a-muted { display: block; padding: 2px 10px 10px; font-size: 15px; }
+.ph-lib .cap .warn { color: var(--a-red); }
+.ph-group { margin: 28px 0 10px; font-size: 18px; font-weight: 600; }
+.ph-group .a-muted { font-weight: 400; }
 .range-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; margin-top: 20px; }
 .range-row input { accent-color: var(--a-red); min-height: 44px; width: 100%; }
 .fixes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
@@ -455,7 +459,8 @@ dl.meta-list dd { margin: 0; color: var(--a-muted); overflow-wrap: anywhere; }
   .photo-field { grid-template-columns: minmax(0, 1fr); }
   .photo-field .photo-frame { max-width: 220px; }
   .news-grid { display: flex; flex-direction: column; margin: 0 -20px -48px; }
-  .news-aside { order: -1; border-top: 0; border-bottom: 1px solid var(--a-line); }
+  .news-aside { border-left: 0; border-top: 1px solid var(--a-line); }
+  .news-grid.is-editing .news-aside { order: -1; border-top: 0; border-bottom: 1px solid var(--a-line); }
   .news-list, .news-aside { padding: 24px 20px; }
   .news-row { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 16px; }
   .news-row .d { grid-column: 1 / -1; }
@@ -595,3 +600,59 @@ html.a-big .pe-wrap.with-preview { grid-template-columns: minmax(440px, 1.25fr) 
 .guide-box ol { margin: 10px 0 0; padding-left: 22px; line-height: 1.6; }
 .guide-box li + li { margin-top: 6px; }
 .input::placeholder, .textarea::placeholder { color: #8A8579; font-style: italic; }
+.livep-more { width: auto; min-height: 40px; padding: 0 10px; font-size: 15px; }
+.livep-hinges span { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: rgba(22, 24, 29, .55); pointer-events: none; }
+
+/* Edit forms beside long lists stay in view, so picking paper 50 of 65 shows its form at once. */
+@media (min-width: 900px) {
+  .stick-side { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; }
+  .news-aside > * { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+  .msg-layout { align-items: start; }
+}
+/* Lists and pins: the Order choice has room for its words */
+/* Lists and pins: name and count on one line, the order choice under them, until the screen is wide enough for three columns. */
+@media (max-width: 1599px) {
+  .lp-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; }
+  .lp-row > :last-child { grid-column: 1 / -1; }
+  .lp-row > :last-child select, .lp-row select { width: 100%; }
+  .lp-head { display: none; }
+}
+@media (min-width: 1600px) { .lp-row { grid-template-columns: minmax(0, 1fr) 150px 240px; } }
+/* Logos in the editor: a modest box, not a tall portrait frame */
+.photo-frame.whole { aspect-ratio: 16 / 9; }
+/* Photos on a phone: the previews stack instead of squeezing */
+@media (max-width: 700px) {
+  .ph-previews, .ph-previews > div { grid-template-columns: minmax(0, 1fr) !important; }
+}
+/* Page editor buttons on a phone: one full row each, with room for the words */
+@media (max-width: 600px) {
+  .a-head-actions { grid-template-columns: minmax(0, 1fr); }
+}
+.place-note { display: block; margin-top: 6px; }
+.place-note.bad { color: var(--a-red); }
+
+/* Room on the page: a box whose edge is dragged like an event in a calendar */
+.room { margin: 8px 0 24px; padding: 16px 18px; border: 1px solid var(--a-rule, #ddd); border-radius: 10px; }
+.room-h { margin: 0 0 4px; font-size: 17px; }
+.room-track { position: relative; height: 56px; margin: 12px 0; border-radius: 8px; background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(0,0,0,.04) 9px 10px); border: 1px dashed #b9b4aa; }
+.room-stop { position: absolute; top: 6px; bottom: 6px; width: 0; border-left: 1px dashed #b9b4aa; }
+.room-box { position: absolute; left: 0; top: 0; bottom: 0; display: flex; align-items: center; padding-left: 14px; border-radius: 8px; background: #e8eef9; border: 2px solid #2f5aa8; color: #16264a; font-weight: 600; font-size: 15px; transition: width .18s ease; box-sizing: border-box; overflow: hidden; white-space: nowrap; }
+.room-box.dragging { transition: none; }
+.room-grip { position: absolute; right: -2px; top: -2px; bottom: -2px; width: 22px; cursor: ew-resize; display: grid; place-items: center; background: #2f5aa8; border-radius: 0 8px 8px 0; touch-action: none; }
+.room-grip::before { content: ''; width: 4px; height: 22px; border-left: 2px solid #fff; border-right: 2px solid #fff; }
+.room-grip:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+.room-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.room-chip[aria-pressed="true"] { background: #2f5aa8; color: #fff; border-color: #2f5aa8; }
+@media (prefers-reduced-motion: reduce) { .room-box { transition: none; } }
+.numrow .count-note { grid-column: 1 / -1; margin: 0; }
+.count-note { color: #2f4f86; }
+.pick-flash { outline: 3px solid #A6192E; outline-offset: 6px; border-radius: 6px; transition: outline-color 1.2s; }
+
+/* Buttons beside a photo wrap their words instead of running out of the box. */
+.photo-field .btn { white-space: normal; max-width: 100%; text-align: center; }
+/* A photo and its description sit side by side only when there is room for both. */
+.f:has(> .photo-field) { container-type: inline-size; }
+@container (max-width: 560px) {
+  .photo-field { grid-template-columns: minmax(0, 1fr); }
+  .photo-field .photo-frame { max-width: 260px; }
+}

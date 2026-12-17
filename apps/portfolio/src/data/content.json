@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 7,
   "settings": {
     "layout": "1",
     "theme": "sdsu-classic",
@@ -15,6 +15,26 @@
       "honors": 5,
       "courses": 15,
       "papersPerPage": 10
+    },
+    "words": {
+      "showAllCourses": "Show all {n} courses",
+      "showAllHonors": "Show all {n} honors",
+      "showAllHighlights": "Show all {n} highlights",
+      "showAllStories": "Show all {n} stories",
+      "showAllTalks": "Show all {n} talks",
+      "downloadCv": "Download CV",
+      "copy": "Copy",
+      "copied": "Copied",
+      "majorHonor": "Major honor",
+      "notFoundTitle": "Page not found",
+      "notFoundText": "This page does not exist or has moved.",
+      "goHome": "Go to the home page",
+      "goLab": "Visit DiMoLab",
+      "goContact": "Contact",
+      "goLabHome": "Go to the lab home page",
+      "onThisPage": "On this page",
+      "skipLink": "Skip to content",
+      "menu": "Menu"
     }
   },
   "person": {
@@ -133,11 +153,160 @@
           "about": "your question"
         }
       ],
+      "extras": {
+        "student": {
+          "title": "About your plans",
+          "fields": [
+            {
+              "k": "program",
+              "label": "Program you are interested in",
+              "type": "select",
+              "options": [
+                "Undergraduate research",
+                "Master’s",
+                "PhD",
+                "Postdoctoral position"
+              ]
+            },
+            {
+              "k": "start",
+              "label": "When would you start?",
+              "placeholder": "e.g. Fall 2027"
+            },
+            {
+              "k": "interests",
+              "label": "Research interests",
+              "placeholder": "e.g. HIV modeling, dengue and climate, machine learning",
+              "wide": true
+            },
+            {
+              "k": "cv",
+              "label": "Link to your CV or website",
+              "type": "url",
+              "placeholder": "https://",
+              "wide": true
+            }
+          ]
+        },
+        "collab": {
+          "title": "About the collaboration",
+          "fields": [
+            {
+              "k": "area",
+              "label": "Disease or area",
+              "placeholder": "e.g. malaria in South Asia"
+            },
+            {
+              "k": "bring",
+              "label": "What you can bring",
+              "type": "select",
+              "options": [
+                "Data",
+                "Experiments or clinical work",
+                "Modeling or methods",
+                "Funding or a grant proposal"
+              ]
+            }
+          ]
+        },
+        "talk": {
+          "title": "About the event",
+          "fields": [
+            {
+              "k": "event",
+              "label": "Event name",
+              "wide": true
+            },
+            {
+              "k": "date",
+              "label": "Date",
+              "type": "date"
+            },
+            {
+              "k": "format",
+              "label": "Format",
+              "type": "select",
+              "options": [
+                "In person",
+                "Online",
+                "Hybrid"
+              ]
+            },
+            {
+              "k": "place",
+              "label": "City and venue",
+              "wide": true
+            }
+          ]
+        },
+        "media": {
+          "title": "About the story",
+          "fields": [
+            {
+              "k": "outlet",
+              "label": "News outlet"
+            },
+            {
+              "k": "deadline",
+              "label": "Your deadline",
+              "type": "date"
+            }
+          ]
+        },
+        "current": {
+          "title": "",
+          "fields": [
+            {
+              "k": "course",
+              "label": "Course",
+              "placeholder": "e.g. MATH 150"
+            },
+            {
+              "k": "redid",
+              "label": "Red ID",
+              "placeholder": "Optional",
+              "inputmode": "numeric"
+            }
+          ]
+        }
+      },
       "form": {
         "minChars": 20,
         "maxChars": 2000,
         "maxLinks": 3,
         "minutesBetween": 2
+      },
+      "words": {
+        "topicLabel": "What is this about?",
+        "topicError": "Choose what your message is about.",
+        "nameLabel": "Full name",
+        "nameError": "Enter your name.",
+        "emailLabel": "Email",
+        "emailError": "Enter an email address like name@university.edu.",
+        "orgLabel": "University or organization",
+        "roleLabel": "Your role",
+        "rolePlaceholder": "Student or professor",
+        "subjectLabel": "Subject",
+        "subjectError": "Add a short subject.",
+        "messageLabel": "Message",
+        "messageError": "Please write a little more so I can give you a proper reply.",
+        "linksErrorOne": "Please keep it to one web link.",
+        "linksErrorMany": "Please keep it to {n} web links or fewer.",
+        "agreeLabel": "I agree that my details are used only to reply to this message.",
+        "agreeError": "Please tick the box so I can keep your message.",
+        "requiredNote": "Required",
+        "sendLabel": "Send message",
+        "sentTitle": "Message sent",
+        "sentText": "Thank you, {first}. Your message about {about} has been sent, and the reply will come to {email}.",
+        "againLabel": "Send another message",
+        "waitError": "You sent a message a moment ago. Please wait {time} before you send another.",
+        "failError": "Your message could not be sent. Please email me instead.",
+        "emailHeading": "Email",
+        "phoneHeading": "Phone",
+        "officeHeading": "Office",
+        "hoursHeading": "Office hours",
+        "chooseOne": "Choose one",
+        "formHeading": "Send a message"
       },
       "blocks": []
     }
@@ -369,6 +538,11 @@
       }
     ],
     "recognitionHeading": "Recognition",
+    "recognitionTabs": {
+      "honors": "Honors",
+      "mentoring": "Mentoring",
+      "service": "Service"
+    },
     "honors": [
       {
         "id": "pant-award-2021",
@@ -2056,7 +2230,25 @@
             "name": "Association of Nepalese Mathematicians in America",
             "text": "Dr. Naveen K. Vaidya was its president from 2017 to 2019"
           }
-        ]
+        ],
+        "auto": {
+          "talks": true,
+          "collaborators": true,
+          "students": true,
+          "alumni": true,
+          "partners": false
+        },
+        "summary": {
+          "talks": "Talks in {n} countries",
+          "collaborators": "",
+          "students": "Students from {n} countries",
+          "alumni": "Alumni working in {n} countries",
+          "partners": ""
+        },
+        "hide": [],
+        "maxLabels": 8,
+        "listMax": 10,
+        "moreLabel": "and {n} more countries"
       },
       "life": {
         "heading": "Lab life",
@@ -2341,6 +2533,7 @@
       "title": "Publications",
       "lead": "{n} refereed papers since {first}. Authors appear as they do in each paper.",
       "searchPlaceholder": "Try dengue, Nepal, machine learning, Barker or 2021",
+      "searchPlaceholderShort": "Try dengue or 2021",
       "searchLabel": "Search publications",
       "bibtexLabel": "Export BibTeX",
       "bibtexFile": "dimolab-publications.bib",
@@ -2694,6 +2887,7 @@
         {
           "id": "olympe-genty",
           "name": "Olympe Genty",
+          "country": "",
           "group": "res",
           "program": "Faculty researcher",
           "project": "How climate shapes where and when dengue strikes",
@@ -2712,6 +2906,7 @@
         {
           "id": "audrey-oliver",
           "name": "Audrey Oliver",
+          "country": "",
           "group": "phd",
           "program": "PhD, SDSU and UC Irvine Joint Doctoral Program",
           "project": "Math and machine learning models of dengue and HIV",
@@ -2730,6 +2925,7 @@
         {
           "id": "laura-hu",
           "name": "Laura Hu",
+          "country": "",
           "group": "phd",
           "program": "PhD, SDSU and UC Irvine Joint Doctoral Program",
           "project": "Math and machine learning models of how influenza spreads",
@@ -2748,6 +2944,7 @@
         {
           "id": "ananta-upreti",
           "name": "Ananta Upreti",
+          "country": "",
           "group": "phd",
           "program": "PhD, Tribhuvan University",
           "project": "Dengue in Nepal",
@@ -2766,6 +2963,7 @@
         {
           "id": "anup-tuladhar",
           "name": "Anup Tuladhar",
+          "country": "",
           "group": "phd",
           "program": "PhD, Tribhuvan University",
           "project": "SARS‑CoV‑2 and HIV together in one person",
@@ -2784,6 +2982,7 @@
         {
           "id": "ganga-d-c",
           "name": "Ganga D.C.",
+          "country": "",
           "group": "phd",
           "program": "PhD, Tribhuvan University",
           "project": "Lumpy disease in animals",
@@ -2802,6 +3001,7 @@
         {
           "id": "nilam-kharel",
           "name": "Nilam Kharel",
+          "country": "",
           "group": "phd",
           "program": "PhD, Tribhuvan University",
           "project": "Dengue in eastern Nepal",
@@ -2820,6 +3020,7 @@
         {
           "id": "yagya-raj-panta",
           "name": "Yagya Raj Panta",
+          "country": "",
           "group": "phd",
           "program": "PhD, Tribhuvan University",
           "project": "How climate shapes dengue",
@@ -2838,6 +3039,7 @@
         {
           "id": "anusha-karve",
           "name": "Anusha Karve",
+          "country": "",
           "group": "ms",
           "program": "MS Computational Science (Data Science emphasis), SDSU",
           "project": "Random swings in climate, mosquitoes and dengue",
@@ -2856,6 +3058,7 @@
         {
           "id": "sebastian-griego",
           "name": "Sebastian Griego",
+          "country": "",
           "group": "ms",
           "program": "MS Applied Mathematics, SDSU",
           "project": "Math and machine learning to predict hidden HIV infected cells during treatment",
@@ -2874,6 +3077,7 @@
         {
           "id": "diksha-majumdar",
           "name": "Diksha Majumdar",
+          "country": "",
           "group": "ms",
           "program": "MS Computational Science, SDSU",
           "project": "Risk of hepatitis B infection",
@@ -2892,6 +3096,7 @@
         {
           "id": "richard-duckworth",
           "name": "Richard Duckworth",
+          "country": "",
           "group": "ms",
           "program": "MS Applied Mathematics, SDSU",
           "project": "Lipid deposition",
@@ -2910,6 +3115,7 @@
         {
           "id": "ruchir-kodihalli",
           "name": "Ruchir Kodihalli",
+          "country": "",
           "group": "ms",
           "program": "MS Applied Mathematics, SDSU",
           "project": "HIV infection in the brain",
@@ -2928,6 +3134,7 @@
         {
           "id": "munazza-nagori",
           "name": "Munazza Nagori",
+          "country": "",
           "group": "ug",
           "program": "BS Computer Engineering, SDSU",
           "project": "Dengue inside the body",
@@ -2946,6 +3153,7 @@
         {
           "id": "melanie-contreras",
           "name": "Melanie Contreras",
+          "country": "",
           "group": "ug",
           "program": "BS Statistics (Data Science), SDSU",
           "project": "Dengue inside the body",
@@ -2964,6 +3172,7 @@
         {
           "id": "chuong-nguyen",
           "name": "Chuong Nguyen",
+          "country": "",
           "group": "ug",
           "program": "BS Applied Mathematics, SDSU",
           "project": "How climate shapes dengue in Vietnam",
@@ -2982,6 +3191,7 @@
         {
           "id": "brian-hoang",
           "name": "Brian Hoang",
+          "country": "",
           "group": "ug",
           "program": "BS Statistics, SDSU",
           "project": "Hidden HIV infection under treatment",
@@ -3000,6 +3210,7 @@
         {
           "id": "noel-mathew",
           "name": "Noel Mathew",
+          "country": "",
           "group": "ug",
           "program": "BS Mathematics, SDSU",
           "project": "Hidden HIV infection under treatment",
@@ -3018,6 +3229,7 @@
         {
           "id": "andy-tran",
           "name": "Andy Tran",
+          "country": "",
           "group": "ug",
           "program": "BS Electrical Engineering, SDSU",
           "project": "An agent based model of flu",
@@ -3036,6 +3248,7 @@
         {
           "id": "habon-ahmed-2026",
           "name": "Habon Ahmed",
+          "country": "",
           "group": "alum",
           "program": "BS Applied Mathematics, SDSU",
           "project": "",
@@ -3054,6 +3267,7 @@
         {
           "id": "kaylor-fung-2026",
           "name": "Kaylor Fung",
+          "country": "",
           "group": "alum",
           "program": "BS Applied Mathematics, SDSU",
           "project": "",
@@ -3072,6 +3286,7 @@
         {
           "id": "aichu-tan-2025",
           "name": "Aichu Tan",
+          "country": "",
           "group": "alum",
           "program": "MS Big Data Analytics, SDSU Global Campus",
           "project": "",
@@ -3090,6 +3305,7 @@
         {
           "id": "peter-lenz-2025",
           "name": "Peter Lenz",
+          "country": "",
           "group": "alum",
           "program": "MS Applied Mathematics, SDSU",
           "project": "",
@@ -3108,6 +3324,7 @@
         {
           "id": "alyssa-wilhelm-2025",
           "name": "Alyssa Wilhelm",
+          "country": "",
           "group": "alum",
           "program": "MS Applied Mathematics, SDSU",
           "project": "",
@@ -3126,6 +3343,7 @@
         {
           "id": "timmy-liang-2025",
           "name": "Timmy Liang",
+          "country": "",
           "group": "alum",
           "program": "MS Applied Mathematics, SDSU",
           "project": "",
@@ -3144,6 +3362,7 @@
         {
           "id": "jesse-gomez-2025",
           "name": "Jesse Gomez",
+          "country": "",
           "group": "alum",
           "program": "BS Applied Mathematics, SDSU",
           "project": "",
@@ -3162,6 +3381,7 @@
         {
           "id": "kayla-andrus-2025",
           "name": "Kayla Andrus",
+          "country": "",
           "group": "alum",
           "program": "BS Applied Mathematics, SDSU",
           "project": "",
@@ -3180,6 +3400,7 @@
         {
           "id": "ramesh-gautam-2024",
           "name": "Ramesh Gautam",
+          "country": "",
           "group": "alum",
           "program": "PhD Mathematics, Tribhuvan University",
           "project": "",
@@ -3198,6 +3419,7 @@
         {
           "id": "anjana-pokharel-2024",
           "name": "Anjana Pokharel",
+          "country": "",
           "group": "alum",
           "program": "PhD Mathematics, Tribhuvan University",
           "project": "",
@@ -3216,6 +3438,7 @@
         {
           "id": "khagendra-adhikari-2024",
           "name": "Khagendra Adhikari",
+          "country": "",
           "group": "alum",
           "program": "PhD Mathematics, Tribhuvan University",
           "project": "",
@@ -3234,6 +3457,7 @@
         {
           "id": "audrey-oliver-2024",
           "name": "Audrey Oliver",
+          "country": "",
           "group": "alum",
           "program": "MS Computational Science, SDSU",
           "project": "",
@@ -3252,6 +3476,7 @@
         {
           "id": "peter-uhl-2023",
           "name": "Peter Uhl",
+          "country": "",
           "group": "alum",
           "program": "PhD Computational Science, SDSU",
           "project": "",
@@ -3270,6 +3495,7 @@
         {
           "id": "alex-busalacchi-2023",
           "name": "Alex Busalacchi",
+          "country": "",
           "group": "alum",
           "program": "MS Applied Mathematics, SDSU",
           "project": "",
@@ -3288,6 +3514,7 @@
         {
           "id": "thomas-rodriguez-2023",
           "name": "Thomas Rodriguez",
+          "country": "",
           "group": "alum",
           "program": "MS Applied Mathematics, SDSU",
           "project": "",
@@ -3306,6 +3533,7 @@
         {
           "id": "anuradha-agarwal-2023",
           "name": "Anuradha Agarwal",
+          "country": "",
           "group": "alum",
           "program": "MS Computational Science, SDSU",
           "project": "",
@@ -3324,6 +3552,7 @@
         {
           "id": "samantha-hall-2023",
           "name": "Samantha Hall",
+          "country": "",
           "group": "alum",
           "program": "MS Statistics, SDSU",
           "project": "",
@@ -3342,6 +3571,7 @@
         {
           "id": "robin-stout-2022",
           "name": "Robin Stout",
+          "country": "",
           "group": "alum",
           "program": "BS Applied Mathematics, SDSU",
           "project": "",
@@ -3360,6 +3590,7 @@
         {
           "id": "abbey-rosario-2022",
           "name": "Abbey Rosario",
+          "country": "",
           "group": "alum",
           "program": "BS Statistics, SDSU",
           "project": "",
@@ -3378,6 +3609,7 @@
         {
           "id": "rita-herfi-2022",
           "name": "Rita Herfi",
+          "country": "",
           "group": "alum",
           "program": "BS Applied Mathematics, SDSU",
           "project": "",
@@ -3396,6 +3628,7 @@
         {
           "id": "zhibin-chang-2022",
           "name": "Zhibin Chang",
+          "country": "",
           "group": "alum",
           "program": "BS Applied Mathematics, SDSU",
           "project": "",
@@ -3414,6 +3647,7 @@
         {
           "id": "saipulagam-2022",
           "name": "Saipulagam",
+          "country": "",
           "group": "alum",
           "program": "BS Applied Mathematics, SDSU",
           "project": "",
@@ -3432,6 +3666,7 @@
         {
           "id": "angelica-bloomquist-2021",
           "name": "Angelica Bloomquist",
+          "country": "",
           "group": "alum",
           "program": "MS Applied Mathematics, SDSU",
           "project": "",
@@ -3450,6 +3685,7 @@
         {
           "id": "colin-barker-2020",
           "name": "Colin Barker",
+          "country": "",
           "group": "alum",
           "program": "PhD, University of Missouri–Kansas City",
           "project": "",
@@ -3468,6 +3704,7 @@
         {
           "id": "sophia-vargas-2020",
           "name": "Sophia Vargas",
+          "country": "",
           "group": "alum",
           "program": "BS Statistics, SDSU",
           "project": "",
@@ -3486,6 +3723,7 @@
         {
           "id": "katherine-reddy-2020",
           "name": "Katherine Reddy",
+          "country": "",
           "group": "alum",
           "program": "BS Mathematics, SDSU",
           "project": "",
@@ -3504,6 +3742,7 @@
         {
           "id": "kyle-lee-2019",
           "name": "Kyle Lee",
+          "country": "",
           "group": "alum",
           "program": "MS Statistics, SDSU",
           "project": "",
@@ -3522,6 +3761,7 @@
         {
           "id": "michael-peter-2019",
           "name": "Michael Peter",
+          "country": "",
           "group": "alum",
           "program": "MS Mathematics, SDSU",
           "project": "",
@@ -3540,6 +3780,7 @@
         {
           "id": "maya-weisman-2019",
           "name": "Maya Weisman",
+          "country": "",
           "group": "alum",
           "program": "BS Biology, SDSU",
           "project": "",
@@ -3558,6 +3799,7 @@
         {
           "id": "jillian-kiefer-2019",
           "name": "Jillian Kiefer",
+          "country": "",
           "group": "alum",
           "program": "BS Applied Mathematics, SDSU",
           "project": "",
@@ -3576,6 +3818,7 @@
         {
           "id": "ashley-schwartz-2019",
           "name": "Ashley Schwartz",
+          "country": "",
           "group": "alum",
           "program": "BS Applied Mathematics, SDSU",
           "project": "",
@@ -3594,6 +3837,7 @@
         {
           "id": "jones-mutua-2018",
           "name": "Jones Mutua",
+          "country": "",
           "group": "alum",
           "program": "PhD, University of Missouri–Kansas City",
           "project": "",
@@ -3612,6 +3856,7 @@
         {
           "id": "aileen-nguyen-2018",
           "name": "Aileen Nguyen",
+          "country": "",
           "group": "alum",
           "program": "MS Mathematics, SDSU",
           "project": "",
@@ -3630,6 +3875,7 @@
         {
           "id": "pavan-chalumuri-2018",
           "name": "Pavan Chalumuri",
+          "country": "",
           "group": "alum",
           "program": "MS Computer Science, SDSU",
           "project": "",
@@ -3648,6 +3894,7 @@
         {
           "id": "summer-research-group-2018",
           "name": "Summer research group",
+          "country": "",
           "group": "alum",
           "program": "Summer research",
           "project": "",
@@ -3667,6 +3914,7 @@
         {
           "id": "peter-uhl-2017",
           "name": "Peter Uhl",
+          "country": "",
           "group": "alum",
           "program": "MS Applied Mathematics, University of Missouri–Kansas City",
           "project": "",
@@ -3685,6 +3933,7 @@
         {
           "id": "leanna-cates-2016",
           "name": "LeAnna Cates",
+          "country": "",
           "group": "alum",
           "program": "BS Biology, University of Missouri–Kansas City",
           "project": "",
@@ -3703,6 +3952,7 @@
         {
           "id": "alyssa-wilhelm-2022",
           "name": "Alyssa Wilhelm",
+          "country": "",
           "group": "alum",
           "program": "BS Applied Mathematics, SDSU",
           "project": "",
@@ -3721,6 +3971,7 @@
         {
           "id": "timmy-liang-2018",
           "name": "Timmy Liang",
+          "country": "",
           "group": "alum",
           "program": "BS Applied Mathematics, SDSU",
           "project": "",
@@ -3739,6 +3990,7 @@
         {
           "id": "angelica-bloomquist-2019",
           "name": "Angelica Bloomquist",
+          "country": "",
           "group": "alum",
           "program": "BS Applied Mathematics, SDSU",
           "project": "",
@@ -3757,6 +4009,7 @@
         {
           "id": "audrey-oliver-2021",
           "name": "Audrey Oliver",
+          "country": "",
           "group": "alum",
           "program": "BS Biology, SDSU",
           "project": "",
@@ -4045,7 +4298,7 @@
       "steps": [
         {
           "title": "You send this form",
-          "text": "It takes about five minutes. Have a PDF of your CV ready."
+          "text": "It takes about five minutes. If you have a CV or a project online, have the link ready."
         },
         {
           "title": "Dr. Vaidya reads it",

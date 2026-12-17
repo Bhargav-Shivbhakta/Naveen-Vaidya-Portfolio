@@ -1,5 +1,6 @@
 // Shared helpers for the public pages: settings, header, footer, menu, tabs, lists.
 import '../styles/base.css';
+import { useContent } from '../lib/counts.js';
 import { getContent } from '../lib/content.js';
 
 export { getContent };
@@ -119,6 +120,10 @@ export function applySettings(c) {
   html.dataset.reduceMotion = s.reduceMotion ? 'true' : 'false';
 }
 
+/** Site-wide words from Settings, Site words in the editor. {n} is filled in. */
+export function words(c) { return c?.settings?.words || {}; }
+export function say(t, vals = {}) { return String(t || '').replace(/\{(\w+)\}/g, (m, k) => (k in vals ? String(vals[k]) : m)); }
+
 export function lists(c) {
   const d = { homeLatest: 1, highlights: 3, press: 8, talks: 6, honors: 5, courses: 15, papersPerPage: 10 };
   return { ...d, ...(c?.settings?.lists || {}) };
@@ -165,14 +170,14 @@ export function renderHeader(c, active) {
   const cv = c.links?.cv;
   const logo = `<img class="logo-std" src="${esc(url(p.logo))}" alt="${esc(p.university)}" width="160" height="40"><img class="logo-rev" src="${esc(url(p.logoReversed))}" alt="${esc(p.university)}" width="160" height="40">`;
   const nav = siteNav(c);
-  const links = nav.map(([label, href]) => `<a class="nav-link" href="${esc(url(href))}"${label === active ? ' aria-current="page"' : ''}>${label}</a>`).join('');
-  const menuLinks = nav.map(([label, href]) => `<li><a href="${esc(url(href))}"${label === active ? ' aria-current="page"' : ''}>${label}</a></li>`).join('');
-  const cvLink = cv ? `<a class="cv-btn" href="${esc(url(cv))}" target="_blank" rel="noopener">Download CV</a>` : '';
-  return `<a class="skip-link" href="#main">Skip to content</a>
+  const links = nav.map(([label, href]) => `<a class="nav-link" href="${esc(url(href))}"${label === active ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('');
+  const menuLinks = nav.map(([label, href]) => `<li><a href="${esc(url(href))}"${label === active ? ' aria-current="page"' : ''}>${esc(label)}</a></li>`).join('');
+  const cvLink = cv ? `<a class="cv-btn" href="${esc(url(cv))}" target="_blank" rel="noopener">${esc(words(c).downloadCv || 'CV')}</a>` : '';
+  return `<a class="skip-link" href="#main">${esc(words(c).skipLink || 'Skip to content')}</a>
 <div class="site-header-bar"><div class="wrap"><header class="site-header">
 <a class="brand" href="${esc(url('index.html'))}" aria-label="${esc(p.name)}, home">${logo}</a>
 <nav class="site-nav" aria-label="Main">${links}${cvLink}</nav>
-<button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-menu">${icon.menu()}Menu</button>
+<button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-menu">${icon.menu()}${esc(words(c).menu || 'Menu')}</button>
 </header></div></div>
 <div class="menu-panel" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
 <div class="menu-top"><img src="${esc(url(p.logo))}" alt="${esc(p.university)}" width="160" height="40"><button type="button" class="menu-btn menu-close" style="display:inline-flex">${icon.close()}Close</button></div>
@@ -210,6 +215,7 @@ function wireMenu(root) {
 export function renderFooter(c) {
   const p = c.person || {}, ct = c.contact || {}, l = c.links || {};
   const hot = 'var(--dark-hot)', ink = 'var(--dark-ink)';
+  const W = words(c);
   const [email1, ...moreEmails] = (ct.emails || []).filter(Boolean);
   const addr = [ct.office, ct.address].filter(Boolean).join(', ');
   const prof = [
@@ -223,7 +229,7 @@ export function renderFooter(c) {
   return `<footer class="site-footer"><div class="wrap footer-in">
 <div class="f-name"><div class="n">${esc(p.name)}</div><div class="t">${esc(p.footerTitle || '')}</div></div>
 <div class="f-contact">
-<div class="f-row">${email1 ? `<span class="f-item">${icon.mail(hot)}<a href="mailto:${esc(email1)}">${esc(email1)}</a><button type="button" class="copy-btn" data-copy="${esc(email1)}" aria-label="Copy ${esc(email1)}">Copy</button></span>` : ''}${moreEmails.map((e) => `<span class="f-item"><a href="mailto:${esc(e)}">${esc(e)}</a></span>`).join('')}</div>
+<div class="f-row">${email1 ? `<span class="f-item">${icon.mail(hot)}<a href="mailto:${esc(email1)}">${esc(email1)}</a>${W.copy ? `<button type="button" class="copy-btn" data-copy="${esc(email1)}" data-done="${esc(W.copied || '')}" aria-label="${esc(W.copy || '')} ${esc(email1)}">${esc(W.copy)}</button>` : ''}</span>` : ''}${moreEmails.map((e) => `<span class="f-item"><a href="mailto:${esc(e)}">${esc(e)}</a></span>`).join('')}</div>
 <div class="f-row">${ct.phone ? `<span class="f-item">${icon.phone(hot)}<a href="tel:${esc(ct.phoneHref || ct.phone)}">${esc(ct.phone)}</a></span>` : ''}${addr ? `<span class="f-item">${icon.pin(hot)}<a href="${esc(url(ct.mapUrl) || '#')}" target="_blank" rel="noopener">${esc(addr)}</a></span>` : ''}</div>
 </div>
 <nav class="f-profiles" aria-label="Profiles">${prof}</nav>
@@ -235,8 +241,9 @@ function wireCopy(root) {
     let t;
     b.addEventListener('click', async () => {
       try { await navigator.clipboard?.writeText(b.dataset.copy); } catch { /* clipboard blocked */ }
-      b.textContent = 'Copied'; clearTimeout(t);
-      t = setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+      const before = b.dataset.label ?? (b.dataset.label = b.textContent);
+      b.textContent = b.dataset.done || before; clearTimeout(t);
+      t = setTimeout(() => { b.textContent = before; }, 1800);
     });
   });
 }
@@ -247,6 +254,7 @@ function wireCopy(root) {
  */
 export async function boot({ active, footer = true } = {}) {
   const c = await getContent();
+  useContent(c);
   applySettings(c);
   const head = document.getElementById('site-header');
   if (head) { head.innerHTML = renderHeader(c, active); wireMenu(head); }

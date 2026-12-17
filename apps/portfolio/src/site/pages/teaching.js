@@ -1,14 +1,14 @@
 // Teaching: number tabs that switch panels, course table, How I teach, research funding summary.
 import '../../styles/teaching.css';
 import { arrange } from '../blocks.js';
-import { boot, esc, escLines, url, lists, wireTabs, wireExpander, money, numberWord, fill, shown } from '../common.js';
+import { boot, esc, escLines, url, lists, wireTabs, wireExpander, money, numberWord, fill, shown, words, say } from '../common.js';
 
-function panelHtml(id, t, L) {
+function panelHtml(id, t, L, W) {
   const P = t.panels || {};
   if (id === 'co') {
     const courses = (t.courses || []).filter((r) => shown(r.title));
-    const rows = courses.map((r, i) => `<tr${i >= L.courses ? ' data-extra hidden' : ''}><th scope="row">${esc(shown(r.code))}</th><td class="ct">${esc(r.title)}</td><td class="cw">${esc(shown(r.when))}</td></tr>`).join('');
-    const more = courses.length > L.courses ? `<button type="button" class="btn-more">Show all ${courses.length} courses</button>` : '';
+    const rows = courses.map((r, i) => `<tr${i >= L.courses ? ' data-extra hidden' : ''}><td class="cc">${esc(shown(r.code))}</td><th scope="row" class="ct">${esc(r.title)}</th><td class="cw">${esc(shown(r.when))}</td></tr>`).join('');
+    const more = courses.length > L.courses ? `<button type="button" class="btn-more">${esc(say(W.showAllCourses, { n: courses.length }))}</button>` : '';
     return `<table class="course-table"><caption class="sr-only">Courses I have taught</caption><thead class="sr-only"><tr><th scope="col">Course</th><th scope="col">Title</th><th scope="col">When</th></tr></thead><tbody>${rows}</tbody></table>${more}${shown(t.coursesNote) ? `<p class="fine">${esc(t.coursesNote)}</p>` : ''}`;
   }
   if (id === 'all') {
@@ -42,7 +42,7 @@ function render(c) {
   const t = c.teaching || {}, L = lists(c);
   const def = t.defaultNumber || t.numbers?.[0]?.id;
   const nums = (t.numbers || []).map((n) => `<button type="button" role="tab" class="num" id="num-${esc(n.id)}" aria-controls="panel-${esc(n.id)}" aria-selected="${n.id === def}"><span class="nv">${esc(n.value)}</span><span class="nl">${esc(n.label)}</span><span class="ns">${esc(n.sub)}</span></button>`).join('');
-  const panels = (t.numbers || []).map((n) => `<div role="tabpanel" class="num-panel fade" id="panel-${esc(n.id)}" aria-labelledby="num-${esc(n.id)}" tabindex="0"${n.id === def ? '' : ' hidden'}>${panelHtml(n.id, t, L)}</div>`).join('');
+  const panels = (t.numbers || []).map((n) => `<div role="tabpanel" class="num-panel fade" id="panel-${esc(n.id)}" aria-labelledby="num-${esc(n.id)}" tabindex="0"${n.id === def ? '' : ' hidden'}>${panelHtml(n.id, t, L, words(c))}</div>`).join('');
   const h = t.howITeach || {};
   const cards = (h.cards || []).map((k) => `<article class="hit"><div class="hit-big${k.big.length > 4 ? ' words' : ''}" aria-hidden="true">${escLines(k.big)}</div><h3>${esc(k.title)}</h3><p>${esc(k.text)}</p><div class="hit-foot">${(k.chips || []).length ? `<ul class="chips" aria-label="Students">${k.chips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : esc(k.foot)}</div></article>`).join('');
   const f = t.funding || {};
