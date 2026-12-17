@@ -25,9 +25,16 @@ html[data-body-font="inter"] { --font-body: 'Inter', system-ui, -apple-system, '
 html[data-body-font="public-sans"] { --font-body: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
 html[data-body-font="source-sans"] { --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
 
-html { font-size: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-html[data-text-size="large"] { font-size: 112.5%; }
-html[data-text-size="larger"] { font-size: 125%; }
+html { --ts: 1; --screen: 1; font-size: calc(100% * var(--ts) * var(--screen)); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html[data-text-size="large"] { --ts: 1.125; }
+html[data-text-size="larger"] { --ts: 1.25; }
+/* Large monitors: the personal website grows with the screen, text and page width together,
+   so it reads as clearly on a 27 inch screen as on a laptop. The DiMoLab pages and the editor
+   keep their own sizes. */
+html:not(:has(body.lab-page, body.admin)) { --max: 90rem; }
+@media (min-width: 1700px) { html:not(:has(body.lab-page, body.admin)) { --screen: 1.15; --max: 98rem; --pad: 64px; --header-h: 5.5rem; } }
+@media (min-width: 2200px) { html:not(:has(body.lab-page, body.admin)) { --screen: 1.3; } }
+@media (min-width: 2800px) { html:not(:has(body.lab-page, body.admin)) { --screen: 1.5; } }
 
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-reduce-motion="true"]) { scroll-behavior: smooth; }
@@ -105,7 +112,7 @@ h1, h2, h3, h4 { font-weight: 400; }
   border-bottom: 1px solid var(--rule);
 }
 .site-header .brand { display: flex; align-items: center; min-height: 44px; text-decoration: none; flex: none; }
-.site-header .brand img { height: 40px; width: auto; }
+.site-header .brand img { height: 2.5rem; width: auto; }
 .site-header .brand .logo-rev { display: none; }
 .site-nav { display: flex; align-items: center; gap: 22px; font-size: 1.0625rem; font-weight: 500; }
 .site-nav a.nav-link {
@@ -168,7 +175,7 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 .site-footer .footer-in {
   padding-block: 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap;
 }
-.site-footer .f-name { flex: none; width: 210px; }
+.site-footer .f-name { flex: none; width: 13.125rem; }
 .site-footer .f-name .n { font-family: var(--font-head); font-size: 1.375rem; line-height: 1.75rem; }
 .site-footer .f-name .t { color: var(--dark-soft); line-height: 1.25rem; }
 .site-footer .f-contact { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
