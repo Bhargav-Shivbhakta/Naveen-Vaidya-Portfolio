@@ -110,10 +110,32 @@ function navEl(activeHash, onPick) {
   }
   nav.append(h('div', { class: 'a-nav-foot' },
     h('div', null, app.user?.name || 'Naveen Vaidya'),
-    h('a', { href: '../index.html', style: { display: 'inline-flex', alignItems: 'center', minHeight: '44px', color: 'rgba(255,255,255,.78)' } }, 'View your website'),
+    h('a', { href: '../index.html', target: '_blank', rel: 'noopener', style: { display: 'inline-flex', alignItems: 'center', minHeight: '44px', color: 'rgba(255,255,255,.78)' } }, 'View your website', h('span', { class: 'sr-only' }, ' (opens in a new tab)')),
+    h('br'),
+    textSizeButton(),
     h('br'),
     h('button', { type: 'button', onclick: async () => { await flush(); await store.signOut(); app.user = null; navigate('#/login'); } }, 'Sign out')));
   return nav;
+}
+
+/** Larger text for the whole editor, remembered on this computer. */
+const BIG_KEY = 'nv-big-text';
+function applyTextSize() {
+  let on = false;
+  try { on = localStorage.getItem(BIG_KEY) === '1'; } catch { /* normal size */ }
+  document.documentElement.classList.toggle('a-big', on);
+  return on;
+}
+applyTextSize();
+function textSizeButton() {
+  const on = document.documentElement.classList.contains('a-big');
+  const b = h('button', { type: 'button', 'aria-pressed': String(on) }, on ? 'Normal text size' : 'Larger text');
+  b.addEventListener('click', () => {
+    try { localStorage.setItem(BIG_KEY, on ? '0' : '1'); } catch { /* fine */ }
+    applyTextSize();
+    render();
+  });
+  return b;
 }
 
 function updateBadge() {

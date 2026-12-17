@@ -23,6 +23,27 @@ export function changeRow(e, { onDone, showBefore = false } = {}) {
     action);
 }
 
+// Three steps, always on the Dashboard, so the way of working is never more than one glance away.
+function howItWorks() {
+  let closed = false;
+  try { closed = localStorage.getItem('nv-how-closed') === '1'; } catch { /* show it */ }
+  const steps = [
+    ['Pick a page', 'Choose it in the menu on the left, then the part you want to change.'],
+    ['Change it', 'Type, add a photo or move things. The live preview shows the result as you go, and your work is saved by itself.'],
+    ['Publish', 'Press Publish changes when it looks right. Until then, visitors see the website as it was.'],
+  ];
+  const box = h('section', { class: 'a-card a-pad how', 'aria-labelledby': 'how-h' });
+  const draw = () => {
+    box.replaceChildren(
+      h('div', { class: 'sec-head' }, h('h2', { id: 'how-h' }, 'How it works'),
+        h('button', { type: 'button', class: 'btn-link', 'aria-expanded': String(!closed), onclick: () => { closed = !closed; try { localStorage.setItem('nv-how-closed', closed ? '1' : '0'); } catch { /* fine */ } draw(); } }, closed ? 'Show' : 'Hide')),
+      closed ? null : h('ol', { class: 'how-steps' }, steps.map(([t, d], i) => h('li', null, h('span', { class: 'k', 'aria-hidden': 'true' }, String(i + 1)), h('span', null, h('strong', null, t), h('span', null, d))))),
+      closed ? null : h('p', { class: 'a-small a-muted', style: { margin: '14px 0 0' } }, 'Made a mistake? Open ', h('a', { href: '#/history' }, 'History and undo'), ' and press Undo next to the change. Nothing is ever lost.'));
+  };
+  draw();
+  return box;
+}
+
 export default {
   async render(view) {
     const draw = async () => {
@@ -39,7 +60,9 @@ export default {
           h('div', null,
             h('div', { class: 'a-eyebrow', style: { fontSize: '17px' } }, DAYS[now.getDay()] + ', ' + MONTHS[now.getMonth()] + ' ' + now.getDate()),
             h('h1', { class: 'a-h1', style: { fontSize: 'clamp(36px, 5vw, 52px)', margin: '6px 0 0' } }, greet + ', ' + first)),
-          h('a', { class: 'btn', href: '../index.html', style: { minHeight: '48px' } }, 'View your website')),
+          h('a', { class: 'btn', href: '../index.html', target: '_blank', rel: 'noopener', style: { minHeight: '48px' } }, 'View your website', h('span', { class: 'sr-only' }, ' (opens in a new tab)'))),
+
+        howItWorks(),
 
         h('h2', { style: { margin: '0 0 14px', fontSize: '18px', fontWeight: 600 } }, 'Add something new'),
         h('div', { class: 'quick' },

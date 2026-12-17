@@ -554,3 +554,20 @@ dl.meta-list dd { margin: 0; color: var(--a-muted); overflow-wrap: anywhere; }
 }
 /* Long names wrap instead of being cut off, so he always sees whose row it is. */
 .item-toggle .ttl { white-space: normal; overflow: visible; text-overflow: clip; }
+/* Larger text, from the button at the bottom of the menu */
+html.a-big .a-main, html.a-big .a-nav { zoom: 1.18; }
+html.a-big .a-side { width: 330px; }
+.how { margin: 0 0 32px; }
+.how-steps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.how-steps li { display: flex; gap: 14px; align-items: flex-start; }
+.how-steps .k { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--a-red); color: #FFFFFF; font-weight: 600; }
+.how-steps strong { display: block; font-size: 18px; margin-bottom: 4px; }
+@media (max-width: 900px) { .how-steps { grid-template-columns: minmax(0, 1fr); } }
+/* In a narrow column (beside the preview, or with larger text) a list row puts its buttons on a second line. */
+.item { container-type: inline-size; }
+@container (max-width: 520px) {
+  .item-head { flex-wrap: wrap; row-gap: 0; padding-bottom: 8px; }
+  .item-head .item-toggle { flex: 1 1 calc(100% - 48px); }
+  .item-head .move-to { margin-left: auto; }
+}
+html.a-big .pe-wrap.with-preview { grid-template-columns: minmax(440px, 1.25fr) minmax(0, 1fr); }
