@@ -1,5 +1,6 @@
 // Builds editable fields from the content JSON, so nothing on a page is missed.
 import { blockExample } from '../lib/blocks-def.js';
+import { CV_SOURCES, newCvSection } from './cv-full.js';
 import { h, textField, switchBtn, fileButton, asset, nextId, toast, getPath, humanize, slug } from './ui.js';
 import { app, edit } from './app.js';
 import { uploadPhotoSet } from '../lib/store.js';
@@ -77,6 +78,7 @@ const CHOICES = [
   [/^lab\.news\.stories\.\d+$/, 'tag', (c) => (c.lab?.news?.tags || []).map((t) => [t.name, t.name])],
   [/^lab\.news\.tags\.\d+$/, 'section', (c) => (c.lab?.news?.sections || []).map((t) => [t.id, t.heading])],
   [/\.blocks\.\d+$/, 'side', () => [['left', 'Left'], ['right', 'Right']]],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*$/, 'from', () => CV_SOURCES.map(([v, l]) => [v, l])],
 ];
 export function choicesFor(path, key, content) {
   const parent = path.split('.').slice(0, -1).join('.');
@@ -94,6 +96,20 @@ const HINTS = {
   pdf: 'Optional. Upload or link a PDF, and the paper shows a Download PDF link.',
 };
 const PATH_LABELS = [
+  [/^cv\.sections$/, 'Sections, in the order they appear in your CV'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.title$/, 'Heading'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.text$/, 'Paragraph under the heading (optional)'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.from$/, 'Fill in by itself from your website'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.numbered$/, 'Number the lines 1, 2, 3'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.byYear$/, 'Group the lines by year, newest first'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.leaveOut$/, 'Leave this out of the CV for now'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.items$/, 'Lines you add yourself'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.items\.\d+\.text$/, 'The line, exactly as it should read in your CV'],
+  [/^cv\.sections\.\d+(\.parts\.\d+)*\.parts$/, 'Parts of this section (A, B, C)'],
+  [/^cv\.header\.name$/, 'Name at the top (empty uses your name from the website)'],
+  [/^cv\.header\.lines$/, 'Address lines under your name, one per line (empty uses your department, college, university, address, phone and email)'],
+  [/^cv\.header\.websites$/, 'Websites, one per line'],
+  [/^cv\.header\.showLogo$/, 'Show the university logo at the top'],
   [/^lab\.people\.groups$/, 'Groups, in the order they show on the page'],
   [/^contact\.page\.form$/, 'Message rules'],
   [/^contact\.page\.form\.minChars$/, 'Fewest characters in a message'],
@@ -170,7 +186,7 @@ const SINGULAR = {
   stories: 'story', collab: 'person', areas: 'area', skills: 'skill', hours: 'choice', starts: 'start date', msPrograms: 'program', paths: 'path', levels: 'level', thanksButtons: 'button',
 };
 // A list called list holds people on the People page and papers elsewhere.
-const singularFor = (path, key) => (key === 'cards' && /\.blocks\./.test(path) ? 'card' : key === 'rows' && /\.blocks\./.test(path) ? 'row' : key === 'figures' ? 'figure' : key === 'submitted' ? 'paper' : key === 'terms' ? 'term' : key === 'related' ? 'paper' : key === 'photos' ? 'photo' : key === 'buttons' && /\.blocks\./.test(path) ? 'button' : key === 'paragraphs' ? 'paragraph' : key === 'list' && /lab\.people\.list$/.test(path) ? 'person' : key === 'items' && /lab\.people\.collab\.items$/.test(path) ? 'person' : key === 'groups' && /lab\.people/.test(path) ? 'group' : key === 'groups' && /lab\.research\.areas/.test(path) ? 'group' : key === 'items' && /lab\.research\.areas/.test(path) ? 'area' : SINGULAR[key] || 'item');
+const singularFor = (path, key) => (key === 'cards' && /\.blocks\./.test(path) ? 'card' : key === 'rows' && /\.blocks\./.test(path) ? 'row' : key === 'figures' ? 'figure' : key === 'submitted' ? 'paper' : key === 'terms' ? 'term' : key === 'related' ? 'paper' : key === 'photos' ? 'photo' : key === 'buttons' && /\.blocks\./.test(path) ? 'button' : key === 'paragraphs' ? 'paragraph' : key === 'list' && /lab\.people\.list$/.test(path) ? 'person' : key === 'items' && /lab\.people\.collab\.items$/.test(path) ? 'person' : key === 'groups' && /lab\.people/.test(path) ? 'group' : key === 'groups' && /lab\.research\.areas/.test(path) ? 'group' : key === 'sections' && /^cv\./.test(path) ? 'section' : key === 'parts' && /^cv\./.test(path) ? 'part' : key === 'items' && /^cv\./.test(path) ? 'line' : key === 'items' && /lab\.research\.areas/.test(path) ? 'area' : SINGULAR[key] || 'item');
 
 export const labelFor = (key, path = '') => {
   if (/^\d+$/.test(String(key))) return null;
@@ -264,6 +280,7 @@ export function renderNode(path, key, ctx, opts = {}) {
     return h('div', { class: 'switch-row' }, switchBtn({ checked: value, labelledby: id, onchange: (on) => put(path, on, ctx) }), h('span', { id }, label));
   }
   if (Array.isArray(value)) {
+    if (/^cv\.sections\.\d+(\.parts\.\d+)*\.items$/.test(path)) return itemList(path, key, label, ctx);
     if (isStatsList(value) && !/\.blocks\./.test(path)) return numbersEditor(path, label, ctx);
     if (value.every((x) => typeof x === 'string') && !value.some((x) => isPhotoString('', x))) return stringList(path, key, label, ctx);
     return itemList(path, key, label, ctx);
@@ -677,7 +694,9 @@ export function itemList(path, key, label, ctx, { addAtTop } = {}) {
   const add = () => {
     const arr = at(path) || [];
     const proto = arr.find((x) => x && typeof x === 'object');
-    const fresh = proto ? emptyLike(proto) : { title: '', text: '' };
+    const cvSec = /^cv\.sections(\.\d+\.parts)*$/.test(path);
+    const cvLine = /^cv\.sections\.\d+(\.parts\.\d+)*\.items$/.test(path);
+    const fresh = cvSec ? newCvSection() : cvLine ? { text: '' } : proto ? emptyLike(proto) : { title: '', text: '' };
     if ('id' in fresh) fresh.id = slug(one) + '-' + Date.now().toString(36);
     if (Array.isArray(proto?.pinned)) fresh.pinned = [];
     const idx = topFirst ? 0 : arr.length;

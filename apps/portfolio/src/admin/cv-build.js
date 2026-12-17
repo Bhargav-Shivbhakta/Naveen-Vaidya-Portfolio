@@ -41,7 +41,7 @@ export const PRESETS = [
   { name: 'One page', d: 'For applications and bios', modes: [3, 1, 1, 1, 1, 0, 0, 0, 0, 0] },
   { name: 'Two pages', d: 'For nominations and grants', modes: [3, 1, 1, 1, 1, 1, 1, 1, 1, 0] },
   { name: 'Three pages', d: 'A fuller picture, recent work', modes: [3, 3, 2, 3, 2, 1, 2, 1, 2, 1] },
-  { name: 'Full CV', d: 'Every item, nothing left out', modes: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3] },
+  { name: 'Full CV', d: 'In your own format, every section', modes: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3] },
 ];
 
 export const DEFAULT_CV = { preset: 3, modes: null, style: 'classic', paper: 'letter', boldName: true, useOnSite: true };
@@ -134,10 +134,15 @@ ${body}
 
 /** Open a print ready CV in a new window and start printing (Save as PDF). */
 export function printCv(c, s) {
+  return printHtml(buildCvHtml(c, s));
+}
+
+/** Open any CV document in a new window and start printing. */
+export function printHtml(html) {
   const w = window.open('', '_blank');
   if (!w) return false;
   w.document.open();
-  w.document.write(buildCvHtml(c, s));
+  w.document.write(html);
   w.document.close();
   w.focus();
   setTimeout(() => { try { w.print(); } catch { /* the person can print from the menu */ } }, 300);
@@ -146,12 +151,17 @@ export function printCv(c, s) {
 
 /** Download the CV as a Word file (.doc) that Word opens and edits. */
 export function downloadWord(c, s) {
-  const html = buildCvHtml(c, s, { forWord: true }).replace('<html lang="en">', '<html lang="en" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">');
+  downloadHtmlAsWord(buildCvHtml(c, s, { forWord: true }), c.person?.name);
+}
+
+/** Save a CV document as a Word file (.doc). */
+export function downloadHtmlAsWord(doc, name) {
+  const html = doc.replace('<html lang="en">', '<html lang="en" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">');
   const blob = new Blob(['﻿', html], { type: 'application/msword' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = String(c.person?.name || 'CV').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-CV.doc';
+  a.download = String(name || 'CV').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-CV.doc';
   document.body.append(a);
   a.click();
   a.remove();
