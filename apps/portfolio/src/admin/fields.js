@@ -551,6 +551,9 @@ export function resolveLink(v) {
 
 /* --------------------------------------------------------------- photos */
 
+// The same initials the website shows for a person without a photo.
+const personInitials = (n) => { const p = String(n || '').split(/[\s.]+/).filter(Boolean); return ((p[0] || '')[0] || '') + (p.length > 1 ? p[p.length - 1][0] : ''); };
+
 /** Photo with Replace photo and alt text. objPath is the object holding srcKey, alt and focus. */
 export function photoField(objPath, srcKey, label, ctx) {
   const obj = at(objPath) || {};
@@ -566,7 +569,18 @@ export function photoField(objPath, srcKey, label, ctx) {
     if (o[srcKey]) {
       const zoom = (Number(o.zoom) || 100) / 100;
       frame.append(h('img', { src: asset(o[srcKey]), alt: '', style: { objectPosition: o.focus || '50% 50%', transform: zoom > 1 ? 'scale(' + zoom + ')' : '', transformOrigin: o.focus || '50% 50%' } }));
+    } else if (person()) {
+      // A person with no photo: show the initials tile visitors see on the website.
+      const r = person();
+      const tint = (app.draft.lab?.areas || []).find((x) => x.id === r.area)?.tint;
+      frame.append(h('span', { class: 'ph-ini', style: tint ? { background: tint } : {} }, personInitials(r.name)));
     } else frame.append(h('span', { class: 'ph' }, 'No photo yet'));
+  };
+  // The record that holds this photo, when it is a person (People, the director, alumni).
+  const person = () => {
+    if (srcKey !== 'src') return null;
+    const parent = at(objPath.split('.').slice(0, -1).join('.'));
+    return parent && typeof parent === 'object' && !Array.isArray(parent) && typeof parent.name === 'string' && parent.name.trim() ? parent : null;
   };
   draw();
   const altKey = 'alt';
@@ -579,10 +593,32 @@ export function photoField(objPath, srcKey, label, ctx) {
     oninput: (v) => { put(join(objPath, altKey), v, ctx); err.hidden = !!v.trim() || !at(objPath)?.[srcKey]; },
   });
   const pathParam = encodeURIComponent(objPath + (srcKey !== 'src' ? ':' + srcKey : ''));
+  const buttons = h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px' } });
+  const drawButtons = () => {
+    const has = !!at(objPath)?.[srcKey];
+    buttons.replaceChildren(...[
+      !has && person() ? h('div', { class: 'f-hint', style: { flexBasis: '100%', margin: '0' } }, 'No photo yet, so visitors see these initials.') : null,
+      fileButton({ label: has ? 'Replace photo' : 'Add a photo', onfile: (f) => replacePhoto(objPath, srcKey, f, ctx, () => { draw(); drawButtons(); err.hidden = !!String(at(objPath)?.alt || '').trim(); }) }),
+      has && !isLogo ? h('a', { class: 'btn btn-sm', href: '#/photos?path=' + pathParam }, 'Choose focus and zoom') : null,
+      has ? h('button', { type: 'button', class: 'btn btn-sm btn-quiet', onclick: () => {
+        const before = JSON.parse(JSON.stringify(at(objPath) || {}));
+        edit((d) => {
+          const o = getPath(d, objPath);
+          if (!o) return;
+          o[srcKey] = '';
+          delete o[srcKey + '800']; delete o[srcKey + '400'];
+          if (srcKey === 'src') { delete o.zoom; o.focus = '50% 50%'; }
+        }, ctx.note, { immediate: true });
+        draw(); drawButtons(); err.hidden = true;
+        toast(person() ? 'Photo removed. Visitors see the initials until you add a new one.' : 'Photo removed.', { action: 'Undo', onAction: () => {
+          edit((d) => { const o = getPath(d, objPath); if (o) Object.assign(o, before); }, ctx.note, { immediate: true });
+          draw(); drawButtons(); err.hidden = !!String(at(objPath)?.alt || '').trim() || !at(objPath)?.[srcKey];
+        } });
+      } }, 'Remove photo') : null].filter(Boolean));
+  };
+  drawButtons();
   const controls = h('div', { class: 'fields' },
-    h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px' } },
-      fileButton({ label: obj[srcKey] ? 'Replace photo' : 'Add a photo', onfile: (f) => replacePhoto(objPath, srcKey, f, ctx, () => { draw(); err.hidden = !!String(at(objPath)?.alt || '').trim(); }) }),
-      obj[srcKey] && !isLogo ? h('a', { class: 'btn btn-sm', href: '#/photos?path=' + pathParam }, 'Choose focus and zoom') : null),
+    buttons,
     named ? h('div', { class: 'f-hint' }, 'People who cannot see the logo hear its name instead, so it needs no description.') : alt, named ? null : err,
     isLogo ? null : h('div', { class: 'f-hint' }, 'The focus point decides which part shows on small screens.'));
   return h('div', { class: 'f', role: 'group', 'aria-labelledby': id },

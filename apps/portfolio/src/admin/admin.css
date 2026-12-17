@@ -656,3 +656,6 @@ html.a-big .pe-wrap.with-preview { grid-template-columns: minmax(440px, 1.25fr) 
   .photo-field { grid-template-columns: minmax(0, 1fr); }
   .photo-field .photo-frame { max-width: 260px; }
 }
+
+/* A person with no photo: the initials tile the website shows instead. */
+.photo-frame .ph-ini { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #E9E5DC; color: #16181D; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(40px, 9vw, 72px); letter-spacing: .02em; }

@@ -108,3 +108,18 @@ test('the editor has Words on buttons, and logos ask for no description', async 
   await page.goto('admin/#/page/contact?section=university');
   await expect(page.locator('#view')).not.toContainText('Add a short description before this photo goes live');
 });
+
+test('a photo can be removed and comes back with Undo; a person without one shows initials', async ({ page }) => {
+  const who = seed.lab.people.list.find((p) => p.photo?.src && !p.end && p.group !== 'alum');
+  await signIn(page);
+  await page.goto('admin/#/page/lab-people?section=list');
+  await page.locator('#view').getByText(who.name).first().click();
+  const field = page.locator('.photo-field').filter({ visible: true }).first();
+  await field.getByRole('button', { name: 'Remove photo' }).click();
+  const ini = who.name.split(/[\s.]+/).filter(Boolean);
+  await expect(field.locator('.ph-ini')).toHaveText(ini[0][0] + ini.at(-1)[0]);
+  await expect(field).toContainText('visitors see these initials');
+  await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
+  await expect(field.locator('img')).toHaveCount(1);
+  await expect(field.getByRole('button', { name: 'Remove photo' })).toBeVisible();
+});
