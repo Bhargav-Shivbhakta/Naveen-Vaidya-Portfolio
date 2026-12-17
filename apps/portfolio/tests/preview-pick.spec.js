@@ -65,3 +65,13 @@ test('a new Numbers block can count by itself, shows in the preview, and opens f
   await expect(page.locator('#pe-sec-h')).toHaveText('Research so far');
   await expect(page.locator(':focus')).toHaveValue('papers in journals');
 });
+
+test('clicks in the preview work before its photos finish loading', async ({ page }) => {
+  // Slow photos, as on a slow connection: the page shows and can be clicked long before 'load'.
+  await page.route(/\.(jpe?g|png|webp)(\?|$)/, async (r) => { await new Promise((res) => setTimeout(res, 4000)); await r.continue().catch(() => {}); });
+  await signIn(page);
+  await page.goto('admin/#/page/teaching');
+  const frame = page.frameLocator('.livep-frame');
+  await frame.getByText('44', { exact: true }).first().click();
+  await expect(page.locator('.pe-sec.on .n')).toContainText('Teaching in numbers', { timeout: 3000 });
+});
