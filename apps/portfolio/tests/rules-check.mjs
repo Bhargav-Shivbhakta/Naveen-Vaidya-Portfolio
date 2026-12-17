@@ -95,6 +95,13 @@ for (const f of files.filter((x) => /^apps\/portfolio\/tests\/.*\.spec\.js$/.tes
   if (/\b(test|describe)\.only\(/.test(read(f))) fail('Tests', f, 'Remove .only(, it skips every other test.');
 }
 
+/* Sign in comes back to the editor with ?code=… added. A # in the return address would lose it. */
+{
+  const store = read('apps/portfolio/src/lib/store.js');
+  const back = (store.match(/const back = ([^;]+);/) || [])[1] || '';
+  if (!back || /#/.test(back)) fail('Sign in', 'apps/portfolio/src/lib/store.js', 'The sign in return address must not contain #, or the sign in code is lost and the editor asks to sign in again.');
+}
+
 /* The rule files themselves are in place. */
 for (const f of ['AGENTS.md', 'CLAUDE.md', 'docs/security/README.md', 'docs/design/README.md', 'docs/content/writing-rules.md']) if (!existsSync(resolve(repo, f))) fail('Rules', f, 'This rules file is missing.');
 

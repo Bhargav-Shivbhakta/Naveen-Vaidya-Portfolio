@@ -397,7 +397,9 @@ export async function signIn(method = 'google', email = OWNER_EMAIL_DEFAULT, pas
     return user;
   }
   const c = await sb();
-  const back = location.href.split('#')[0] + '#/dashboard';
+  // No # in the return address: Supabase adds ?code=… to it, and after a # the sign in code would
+  // be lost, so the editor would ask to sign in again. The editor opens the Dashboard by itself.
+  const back = location.origin + location.pathname;
   if (method === 'google') {
     check(await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back, queryParams: { prompt: 'select_account' } } }));
     return null; // the browser leaves for Google
@@ -418,6 +420,8 @@ export async function currentUser() {
   const c = await sb();
   const { data } = await c.auth.getSession();
   const u = data?.session?.user;
+  // After the sign in link, take the one-time code out of the address bar.
+  if (u && /[?&]code=/.test(location.search)) history.replaceState(null, '', location.pathname + (location.hash || '#/dashboard'));
   if (!u) return null;
   return { email: u.email, name: u.user_metadata?.full_name || u.user_metadata?.name || u.email };
 }
