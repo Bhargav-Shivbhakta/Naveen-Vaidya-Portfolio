@@ -2,7 +2,7 @@ name: Build, test and deploy
 
 on:
   push:
-    branches: [main, feat/live-site]
+    branches: [main]
   pull_request:
   workflow_dispatch:
   # Every Monday: rebuild from the live content, so llms.txt, the sitemap and the search data follow
@@ -36,18 +36,27 @@ jobs:
       - run: npm ci
       - name: Repository rules (secrets, content shape, migrations, safeguards)
         run: npm run check:rules
+      - name: Email alert function (no mail is sent)
+        run: npm run check:notify
       - run: npx playwright install --with-deps chromium
+      # The tests build their own copy in demo mode, so they never touch the real database.
+      - name: Test
+        run: npm test
+      # Then the copy for GitHub Pages is built again, connected to Supabase when the keys are set.
       - name: Build
         run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      - name: The build is connected to Supabase when the keys are set
+        env:
+          HAS_KEYS: ${{ secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_ANON_KEY != '' }}
+        run: |
+          if [ "$HAS_KEYS" = "true" ] && ! grep -rqs "supabase.co" dist/assets; then echo "The build is still in demo mode"; exit 1; fi
       - name: Writing rules on every public page
         run: npm run check:writing
-      - name: Test
-        run: npm test
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/live-site')
+        if: vars.PUBLISH_TO_GITHUB_PAGES != 'false' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: apps/portfolio/dist
 
@@ -79,8 +88,55 @@ jobs:
       - name: Security checks
         run: psql -v ON_ERROR_STOP=1 -q -f tests/security-test.sql
 
+  # The ready-to-upload website for RohanCP (nvaidya.sdsu.edu), rebuilt after every change to main
+  # and every Monday. Always at the same link:
+  # https://github.com/<owner>/<repo>/releases/download/website/nvaidya-website.zip
+  website-download:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [build, database]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: apps/portfolio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/portfolio/package-lock.json
+      - run: npm ci
+      - name: Build for nvaidya.sdsu.edu
+        run: npm run build:sdsu
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://nvaidya.sdsu.edu/' }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      - name: The download is connected to Supabase when the keys are set
+        env:
+          HAS_KEYS: ${{ secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_ANON_KEY != '' }}
+        run: |
+          if [ "$HAS_KEYS" = "true" ] && ! grep -rqs "supabase.co" dist-sdsu/assets; then echo "The download is still in demo mode"; exit 1; fi
+      - name: The official copy can be found by search engines
+        run: |
+          if grep -rl --include=*.html 'name="robots" content="noindex">' dist-sdsu; then echo "These pages would be hidden from search engines"; exit 1; fi
+          grep -q '<link rel="canonical" href="https://nvaidya.sdsu.edu/index.html">' dist-sdsu/index.html
+      - name: Pack the folder
+        run: cd dist-sdsu && zip -qr ../nvaidya-website.zip .
+      - name: Put it at the fixed download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view website >/dev/null 2>&1 || gh release create website --title "Website for nvaidya.sdsu.edu" --notes "Ready to upload to public_html on RohanCP."
+          gh release upload website nvaidya-website.zip --clobber
+          gh release edit website --notes "Ready to upload to public_html on RohanCP. Built from commit ${GITHUB_SHA::7} on $(date -u '+%B %-d, %Y at %H:%M UTC')."
+
+  # GitHub Pages: the working copy of the site and the editor, at <owner>.github.io/Naveen-Vaidya-Portfolio/.
+  # On unless the repository variable PUBLISH_TO_GITHUB_PAGES is false. Needs Settings, Pages, Source: GitHub Actions.
   deploy:
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/live-site')
+    if: vars.PUBLISH_TO_GITHUB_PAGES != 'false' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: [build, database]
     runs-on: ubuntu-latest
     environment:

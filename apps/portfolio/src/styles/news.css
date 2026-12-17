@@ -33,7 +33,7 @@
 .po { font-family: var(--font-head); font-size: 2rem; line-height: 1.1; overflow-wrap: break-word; }
 .po.long { font-size: 1.625rem; }
 .press p { margin: 0 0 6px; font-size: 1.125rem; line-height: 1.6875rem; color: var(--soft); }
-.press-link { font-size: 1rem; align-self: flex-start; }
+.press-link { font-size: 1rem; align-self: flex-start; margin-top: auto; }
 
 .talks { display: grid; grid-template-columns: 320px minmax(0, 1fr); column-gap: 64px; row-gap: 32px; align-items: start; }
 .t-total .big { font-family: var(--font-head); font-size: 7.5rem; line-height: .9; color: var(--accent); letter-spacing: -0.02em; }
@@ -50,7 +50,7 @@
 }
 @media (max-width: 860px) {
   .lead-story { grid-template-columns: 1fr; }
-  .hl-grid { grid-template-columns: 1fr; gap: 48px; }
+  .hl-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
 }
 @media (max-width: 600px) {
   .news { padding-top: 36px; padding-bottom: 80px; }
@@ -60,4 +60,7 @@
   .talk-list li { grid-template-columns: auto 1fr; row-gap: 2px; column-gap: 16px; }
   .talk-list .tv { grid-column: 1 / -1; }
   .t-total .big { font-size: 5.5rem; }
+}
+@media (min-width: 561px) and (max-width: 860px) {
+  .hl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 24px; }
 }

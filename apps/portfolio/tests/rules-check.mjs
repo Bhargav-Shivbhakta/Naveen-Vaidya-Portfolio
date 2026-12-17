@@ -17,6 +17,7 @@ const files = execSync('git ls-files', { cwd: repo, encoding: 'utf8' }).split('\
 const SECRET = [
   [/sb_secret_[A-Za-z0-9_-]{10,}/, 'a Supabase secret key'],
   [/service_role["'\s]*[:=]\s*["']?eyJ/i, 'a Supabase service_role key'],
+  [/sb_secret_[A-Za-z0-9_-]{10,}/, 'a Supabase secret key'],
   [/eyJ[A-Za-z0-9_-]{20,}\.eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/, 'a signed token (JWT)'],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'a private key'],
   [/(ghp|gho|github_pat)_[A-Za-z0-9_]{20,}/, 'a GitHub token'],
@@ -70,7 +71,9 @@ walk(content, '');
 
 /* Rule 7. Security safeguards stay in place. */
 const vite = read('apps/portfolio/vite.config.js');
-for (const need of ["script-src 'self'", "object-src 'none'", "frame-src 'none'", "base-uri 'self'"]) if (!vite.includes(need)) fail('Rule 7, security', 'vite.config.js', `The Content Security Policy must keep ${need}.`);
+// Frames: only the site's own pages (the editor's live preview). Never an outside site.
+if (!/"frame-src '(none|self)'"/.test(vite)) fail('Rule 7, security', 'vite.config.js', "The Content Security Policy must keep frame-src 'none' or 'self', with no outside sites.");
+for (const need of ["script-src 'self'", "object-src 'none'", "base-uri 'self'"]) if (!vite.includes(need)) fail('Rule 7, security', 'vite.config.js', `The Content Security Policy must keep ${need}.`);
 if (/unsafe-eval/.test(vite)) fail('Rule 7, security', 'vite.config.js', "The Content Security Policy must never allow 'unsafe-eval'.");
 const common = read('apps/portfolio/src/site/common.js');
 if (!/SAFE_SCHEME/.test(common)) fail('Rule 7, security', 'src/site/common.js', 'url() must keep its list of safe link schemes, so javascript: links stay blocked.');
@@ -84,9 +87,21 @@ for (const f of files.filter((x) => /^apps\/portfolio\/src\/site\/.*\.js$/.test(
   for (const m of text.matchAll(/(href|src)="\$\{(?!esc\()([^}]{0,60})/g)) fail('Rule 7, security', f, `${m[1]}="\${${m[2]}…}" must use esc(), and links must also pass through url() or linkAttrs().`);
 }
 
+/* The Apache settings for RohanCP keep hidden files private. */
+const ht = existsSync(resolve(app, 'public/.htaccess')) ? read('apps/portfolio/public/.htaccess') : '';
+if (!/<FilesMatch "\^\\\.">\s*Require all denied/.test(ht)) fail('Rule 7, security', 'public/.htaccess', 'The Apache settings must keep hidden files such as .git and .env from being served.');
+if (!/Options -Indexes/.test(ht)) fail('Rule 7, security', 'public/.htaccess', 'The Apache settings must keep folder listings off.');
+
 /* Tests stay complete. */
 for (const f of files.filter((x) => /^apps\/portfolio\/tests\/.*\.spec\.js$/.test(x))) {
   if (/\b(test|describe)\.only\(/.test(read(f))) fail('Tests', f, 'Remove .only(, it skips every other test.');
+}
+
+/* Sign in comes back to the editor with ?code=… added. A # in the return address would lose it. */
+{
+  const store = read('apps/portfolio/src/lib/store.js');
+  const back = (store.match(/const back = ([^;]+);/) || [])[1] || '';
+  if (!back || /#/.test(back)) fail('Sign in', 'apps/portfolio/src/lib/store.js', 'The sign in return address must not contain #, or the sign in code is lost and the editor asks to sign in again.');
 }
 
 /* The rule files themselves are in place. */

@@ -1,7 +1,7 @@
 // News and talks: lead story, highlights, press cards, talks.
 import '../../styles/news.css';
 import { arrange } from '../blocks.js';
-import { boot, esc, escLines, url, linkAttrs, lists, pinnedFirst, isPinned, wireExpander, shown, photoStyle } from '../common.js';
+import { boot, esc, escLines, url, linkAttrs, lists, pinnedFirst, isPinned, wireExpander, shown, photoStyle, words, say } from '../common.js';
 
 function render(c) {
   const n = c.news || {}, L = lists(c);
@@ -22,7 +22,7 @@ ${h.img ? `<div class="hl-vis"><img src="${esc(url(h.img))}" alt="${esc(h.alt)}"
 <p>${esc(h.text)}</p></article>`).join('');
 
   const pr = press.map((p, i) => `<article class="press tone-${esc(p.tone || 'beige')}"${i >= L.press ? ' data-extra hidden' : ''}>
-<div class="press-card"><span class="py">${esc(p.year)}</span><span class="po${p.outlet.length > 22 ? ' long' : ''}">${esc(p.outlet)}</span></div>
+<div class="press-card"><span class="py">${esc(p.year)}</span><span class="po${String(p.outlet || '').length > 22 ? ' long' : ''}">${esc(p.outlet)}</span></div>
 <p>${esc(p.text)}</p>
 ${shown(p.href) ? `<a class="text-link press-link" href="${esc(url(p.href))}" target="_blank" rel="noopener">${esc(n.pressLinkLabel || 'Read the article')}<span class="sr-only">: ${esc(p.outlet)} (opens in a new tab)</span></a>` : ''}
 </article>`).join('');
@@ -35,12 +35,12 @@ ${shown(p.href) ? `<a class="text-link press-link" href="${esc(url(p.href))}" ta
 <div class="lead-body"><div class="meta">${esc([lead.source, lead.date].filter(Boolean).join(', '))}</div><h2>${esc(lead.title)}</h2><p>${esc(lead.text)}</p>
 ${lead.href ? `<a class="text-link"${linkAttrs(lead.href)}>${esc(n.lead?.linkLabel || 'Read the story')}<span class="sr-only"> (opens in a new tab)</span></a>` : ''}</div></article>` : '',
     highlights: highlights.length ? `<section id="s-highlights" aria-labelledby="h-hl"><div class="section-bar"><h2 id="h-hl" class="section-title">${esc(n.highlightsHeading || 'Highlights')}</h2></div>
-<div class="hl-grid" id="hl-list">${hl}</div>${highlights.length > L.highlights ? `<button type="button" class="btn-more" data-for="hl-list">Show all ${highlights.length} highlights</button>` : ''}</section>` : '',
+<div class="hl-grid" id="hl-list">${hl}</div>${highlights.length > L.highlights ? `<button type="button" class="btn-more" data-for="hl-list">${esc(say(words(c).showAllHighlights, { n: highlights.length }))}</button>` : ''}</section>` : '',
     press: press.length ? `<section id="s-press" aria-labelledby="h-press"><div class="section-bar"><h2 id="h-press" class="section-title">${esc(n.pressHeading || 'In the press')}</h2>${range ? `<span class="aside-note">${esc(range)}</span>` : ''}</div>
-<div class="press-grid" id="press-list">${pr}</div>${press.length > L.press ? `<button type="button" class="btn-more" data-for="press-list">Show all ${press.length} stories</button>` : ''}</section>` : '',
+<div class="press-grid" id="press-list">${pr}</div>${press.length > L.press ? `<button type="button" class="btn-more" data-for="press-list">${esc(say(words(c).showAllStories, { n: press.length }))}</button>` : ''}</section>` : '',
     talks: talks.length ? `<section id="s-talks" aria-labelledby="h-talks"><div class="section-bar"><h2 id="h-talks" class="section-title">${esc(n.talksHeading || 'Talks')}</h2><a class="text-link invite" href="${esc(url(n.inviteHref || 'contact.html'))}">${esc(n.inviteLabel || 'Invite me to speak')}</a></div>
 <div class="talks"><div class="t-total"><div class="big">${esc(n.talksTotal)}</div><p>${esc(n.talksNote)}</p></div>
-<div><ul class="rule-list talk-list" id="talk-list">${tk}</ul>${talks.length > L.talks ? `<button type="button" class="btn-more" data-for="talk-list">Show all ${talks.length} talks</button>` : ''}
+<div><ul class="rule-list talk-list" id="talk-list">${tk}</ul>${talks.length > L.talks ? `<button type="button" class="btn-more" data-for="talk-list">${esc(say(words(c).showAllTalks, { n: talks.length }))}</button>` : ''}
 ${shown(n.talksFoot) ? `<p class="fine">${esc(n.talksFoot)}</p>` : ''}</div></div></section>` : '',
   };
   const { html } = arrange(n, secs, { sec: 'blk-sec', h2: 'section-title' });

@@ -27,7 +27,7 @@ export function search(list, q, syn, areaNames) {
   const rows = [];
   for (const p of list) {
     if (!needs.length) { rows.push({ p, score: 0, hits: [] }); continue; }
-    const F = { t: nz(p.title), a: nz(p.authors), v: nz(p.venue), y: String(p.year), g: nz((p.tags || '') + ' ' + (p.theme === 'more' ? '' : areaNames[p.theme] || '')) };
+    const F = { t: nz(p.title), a: nz(p.authors), v: nz(p.venue), y: String(p.year), g: nz((p.tags || '') + ' ' + (areaNames[p.theme] || '')) };
     const toks = (F.t + ' ' + F.a + ' ' + F.v).split(/[^a-z0-9]+/).filter((x) => x.length > 3);
     let score = 0; const hits = []; let ok = true;
     for (const alts of needs) {

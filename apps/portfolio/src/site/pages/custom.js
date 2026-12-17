@@ -9,8 +9,8 @@ boot({ active: '' }).then((c) => {
   const page = customPages(c, 'personal').find((p) => p.id === id);
   const main = document.getElementById('main');
   if (!page) {
-    document.title = 'Page not found · ' + (c.person?.name || '');
-    main.innerHTML = `<div class="wrap" style="padding-block:96px"><h1 class="page-title">Page not found</h1><p><a class="text-link" href="${esc(url('index.html'))}">Go to the home page</a></p></div>`;
+    document.title = (c.settings?.words?.notFoundTitle || '') + ' · ' + (c.person?.name || '');
+    main.innerHTML = `<div class="wrap" style="padding-block:96px"><h1 class="page-title">${esc(c.settings?.words?.notFoundTitle || '')}</h1><p><a class="text-link" href="${esc(url('index.html'))}">${esc(c.settings?.words?.goHome || '')}</a></p></div>`;
     return;
   }
   document.title = `${page.title} · ${c.person?.name || ''}`;

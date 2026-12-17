@@ -65,8 +65,10 @@ const collabItems = (CO.items || []).filter((x) => x.name).map((x) => {
 const collab = collabItems.length ? `<section id="s-collab" class="lab-sec" aria-labelledby="h-collab"><h2 id="h-collab" class="lab-h2">${esc(CO.heading)}</h2>${txt(CO.lead) ? `<p class="lab-lead">${esc(CO.lead)}</p>` : ''}<div class="grid2">${collabItems.join('')}</div></section>` : '';
 
 const J = P.join || {};
+// A path link that goes where the big button goes is left out, so the panel asks once.
+const same = (a, b) => String(a || '').replace(/^\/+|\/+$|index\.html$/g, '') === String(b || '').replace(/^\/+|\/+$|index\.html$/g, '');
 const join = J.heading ? `<section id="s-join" class="lab-sec" aria-labelledby="h-pjoin"><div class="red-panel"><h2 id="h-pjoin">${esc(J.heading)}</h2>${txt(J.text) ? `<p>${esc(J.text)}</p>` : ''}
-<div class="paths">${(J.paths || []).filter((p) => p.title).map((p) => `<div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>${p.label && p.href ? `<a${href(p.href)}>${esc(p.label)}</a>` : ''}</div>`).join('')}</div>
+<div class="paths">${(J.paths || []).filter((p) => p.title).map((p) => `<div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>${p.label && p.href && !(J.buttonLabel && same(p.href, J.buttonHref)) ? `<a${href(p.href)}>${esc(p.label)}</a>` : ''}</div>`).join('')}</div>
 ${J.buttonLabel ? `<div class="paths-btn">${button({ label: J.buttonLabel, href: J.buttonHref }, 'lbtn lbtn-w')}</div>` : ''}</div></section>` : '';
 
 const { html, rail } = arrange(P, { members, went, alumni: alumniSec, collab, join });

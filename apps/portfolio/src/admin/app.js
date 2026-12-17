@@ -108,6 +108,21 @@ export function publishParts(pointers, note, okText = 'Published. It is now live
   return trackPublish(() => store.publishPaths(pointers, note), okText);
 }
 
+/** Throw away every change that is not published yet. The live site stays as it is. */
+export async function discardAll() {
+  await flush();
+  try {
+    await store.discardDraft();
+  } catch (e) {
+    toast(e.message || 'Could not discard the changes.', { kind: 'err' });
+    return false;
+  }
+  [app.draft, app.live] = await Promise.all([store.loadDraft(), store.loadPublished()]);
+  notify('undo');
+  toast('Your unpublished changes are gone. The editor shows the live site again.');
+  return true;
+}
+
 export async function undoEntry(id) {
   await flush();
   try {

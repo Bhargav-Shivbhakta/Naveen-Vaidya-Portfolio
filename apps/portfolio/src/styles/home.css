@@ -37,12 +37,17 @@ a.g-work-title { display: block; line-height: 1.75rem; margin-bottom: 6px; }
 @media (min-width: 1100px) {
   html[data-layout="1"] .home-grid {
     display: grid; column-gap: 24px; padding-bottom: 24px;
-    grid-template-columns: calc((100% - 264px) / 12 * 4 + 72px) minmax(0, 1fr) 340px;
+    grid-template-columns: calc((100% - 264px) / 12 * 4 + 72px) minmax(0, 1fr) 21.25rem;
     grid-template-rows: 1fr auto auto auto auto 1fr;
     min-height: 600px;
   }
   html[data-layout="1"] .h-copy { display: contents; }
   html[data-layout="1"] .h-photo { grid-column: 1; grid-row: 1 / -1; margin: 28px 0; position: relative; }
+  /* The photo keeps a portrait shape at every screen size. Before, it stretched to the window's
+     height, so a tall or large monitor showed a very tall photo beside a small block of text.
+     The hero now sits in the middle of the space between the header and the footer. */
+  html[data-layout="1"] .home-grid { flex: 0 0 auto; margin-block: auto; min-height: 0; }
+  html[data-layout="1"] .h-photo { aspect-ratio: 4 / 5; align-self: stretch; width: 100%; min-width: 0; }
   html[data-layout="1"] .h-photo img { position: absolute; inset: 0; }
   html[data-layout="1"] .h-top { grid-column: 2; grid-row: 2; align-self: end; margin-left: 12px; margin-top: 28px; }
   html[data-layout="1"] .h-dimo { grid-column: 2; grid-row: 3; margin-left: 12px; }
@@ -53,7 +58,7 @@ a.g-work-title { display: block; line-height: 1.75rem; margin-bottom: 6px; }
   html[data-layout="1"] .h-title { margin-top: 32px; }
 }
 @media (min-width: 1100px) and (max-width: 1279px) {
-  html[data-layout="1"] .home-grid { grid-template-columns: minmax(0, 3.4fr) minmax(0, 5fr) 300px; }
+  html[data-layout="1"] .home-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) 280px; }
 }
 @media (min-width: 760px) and (max-width: 1099px) {
   html[data-layout="1"] .home-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 40px; padding-top: 32px; padding-bottom: 48px; align-items: start; }

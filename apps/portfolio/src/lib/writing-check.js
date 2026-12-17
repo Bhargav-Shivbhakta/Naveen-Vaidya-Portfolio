@@ -89,7 +89,7 @@ export function checkText(text) {
   if (/'/.test(prose)) issues.push('Use a curly apostrophe (’) instead of a straight one.');
   if (/"/.test(prose)) issues.push('Use curly quotes (“ ”) instead of straight ones.');
   if (/!/.test(prose)) issues.push('Remove the exclamation mark.');
-  if (/\p{Extended_Pictographic}/u.test(prose)) issues.push('Remove the emoji.');
+  if (/\p{Extended_Pictographic}/u.test(prose.replace(/[©®™]/g, ''))) issues.push('Remove the emoji.');
 
   for (const s of splitSentences(prose)) {
     const n = countWords(s);

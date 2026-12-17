@@ -40,8 +40,17 @@ function allItems() {
   (n.highlights || []).forEach((it, i) => out.push({ list: 'highlights', index: i, item: it, date: shortDate(it.date), title: it.title, kind: (it.kind || 'News') + ', highlight', type: KIND_TO_TYPE(it.kind), state: state('highlights', it, i) }));
   (n.press || []).forEach((it, i) => out.push({ list: 'press', index: i, item: it, date: it.year || shortDate(it.date), title: it.title || it.outlet, sub: it.text, kind: 'Press', type: 'press', state: state('press', it, i) }));
   (n.talks || []).forEach((it, i) => out.push({ list: 'talks', index: i, item: it, date: shortDate(it.date), title: it.venue || it.title, kind: 'Talk' + (it.kind ? ', ' + it.kind : ''), type: 'talk', state: state('talks', it, i) }));
-  return out;
+  // Newest first, as on the News page. Items with no date keep their place at the end.
+  const key = (d) => {
+    const t = String(d || '');
+    const y = Number((t.match(/\b(19|20)\d{2}\b/) || [])[0]) || 0;
+    const num = t.match(/\b(?:19|20)\d{2}-(\d{1,2})\b/);
+    const m = num ? Number(num[1]) : MONTHS.findIndex((x) => new RegExp('\\b' + x, 'i').test(t)) + 1;
+    return y * 100 + m;
+  };
+  return out.map((x, i) => ({ x, i, k: key(x.item?.date || x.item?.year || x.date) })).sort((a, b) => b.k - a.k || a.i - b.i).map((o) => o.x);
 }
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 export default {
   async render(view, { params }) {
@@ -134,9 +143,10 @@ export default {
 
     const drawForm = (focus) => {
       aside.replaceChildren();
+      aside.parentElement?.classList.toggle('is-editing', !!editing);
       if (!editing) {
         aside.append(h('h2', { id: 'news-form-h', class: 'a-h2-serif', tabindex: '-1' }, 'Add or edit'),
-          h('p', { class: 'a-help' }, 'Pick an item on the left to edit it, or add a new one.'),
+          h('p', { class: 'a-help' }, (matchMedia('(max-width: 1100px)').matches ? 'Pick an item in the list to edit it, or add a new one.' : 'Pick an item on the left to edit it, or add a new one.')),
           h('button', { type: 'button', class: 'btn btn-primary', onclick: () => { editing = { list: null }; form = blankForm(); drawForm(true); } }, 'Add a news item'));
         return;
       }
@@ -277,7 +287,7 @@ export default {
     };
 
     if (editing) form = blankForm();
-    view.replaceChildren(h('div', { class: 'news-grid' }, listCol, aside));
+    view.replaceChildren(h('div', { class: 'news-grid' + (editing ? ' is-editing' : '') }, listCol, aside));
     drawList();
     drawForm(params.new === '1');
     view.refresh = () => {

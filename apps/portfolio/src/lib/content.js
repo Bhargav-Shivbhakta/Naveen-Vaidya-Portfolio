@@ -15,6 +15,8 @@ const PREVIEW_ON = 'nv-preview-on';
 export function isPreview() {
   try {
     const q = new URLSearchParams(location.search).get('preview');
+    // The editor's live preview frame: show the draft here only, without changing the rest of the tab.
+    if (q === 'live') return window.top !== window.self;
     if (q === '0') sessionStorage.removeItem(PREVIEW_ON);
     else if (q !== null) sessionStorage.setItem(PREVIEW_ON, '1');
     return sessionStorage.getItem(PREVIEW_ON) === '1';
@@ -36,6 +38,7 @@ function readPreview() {
 /** A bar across the top of every page while previewing, with a way out. */
 function showPreviewBar() {
   if (typeof document === 'undefined' || document.getElementById('nv-preview-bar')) return;
+  if (window.top !== window.self) return; // inside the editor's live preview
   const bar = document.createElement('div');
   bar.id = 'nv-preview-bar';
   bar.setAttribute('role', 'status');
@@ -94,6 +97,25 @@ async function readSupabase(cfg) {
  *    so a new field inside list items must have a safe default where it is read.
  */
 export const MIGRATIONS = {
+  // Version 6 to 7: the Join form takes a link instead of a CV file, so the first step stops asking
+  // for a PDF. Only the original wording is replaced; words he changed himself stay.
+  6: (c) => {
+    for (const st of c.lab?.join?.steps || []) {
+      if (st && st.text === 'It takes about five minutes. Have a PDF of your CV ready.') st.text = 'It takes about five minutes. If you have a CV or a project online, have the link ready.';
+    }
+    return c;
+  },
+  // Version 5 to 6: each figure in a Numbers block can count by itself (count names what it counts).
+  5: (c) => {
+    const walk = (o) => {
+      if (!o || typeof o !== 'object') return;
+      if (Array.isArray(o)) { o.forEach(walk); return; }
+      if (Array.isArray(o.blocks)) for (const b of o.blocks) if (b?.type === 'numbers' && Array.isArray(b.figures)) for (const f of b.figures) if (f && typeof f === 'object' && !('count' in f)) f.count = '';
+      for (const v of Object.values(o)) if (v && typeof v === 'object') walk(v);
+    };
+    walk(c);
+    return c;
+  },
   // Version 1 to 2 (December 2026): the Research page drops "How we work" and "How we model",
   // and its four area blocks become one editable list of research areas.
   1: (c) => {
@@ -115,6 +137,20 @@ export const MIGRATIONS = {
     if (Array.isArray(nums)) {
       const i = nums.findIndex((n) => n?.id === 'diseases');
       if (i >= 0) nums[i] = { id: 'submitted', auto: true, value: '', label: 'papers submitted', labelOne: 'paper submitted' };
+    }
+    return c;
+  },
+  // Version 4 to 5: each person gets a Home country, so the map shows where students come from.
+  4: (c) => {
+    const list = c.lab?.people?.list;
+    if (Array.isArray(list)) for (const p of list) if (p && typeof p === 'object' && !('country' in p)) p.country = '';
+    return c;
+  },
+  // Version 3 to 4: Join the lab no longer takes a CV file. Applicants can share a link to it instead.
+  3: (c) => {
+    const f = c.lab?.join?.form;
+    if (f && typeof f === 'object') {
+      for (const k of ['cvLabel', 'cvHint', 'cvHintRequired', 'cvHintOptional', 'cvChoose', 'cvChooseRest', 'cvRemove', 'cvMaxMB', 'cvRequiredFor']) delete f[k];
     }
     return c;
   },

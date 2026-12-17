@@ -18,7 +18,7 @@ export const PAGES = [
 ];
 
 /** Admin screens (hash routes) that need a signed in owner. */
-export const ADMIN_SCREENS = ['dashboard', 'messages', 'page/home', 'page/about', 'page/teaching', 'news', 'page/contact', 'page/lab-home', 'page/lab-research', 'page/lab-publications', 'page/lab-people', 'page/lab-news', 'page/lab-join', 'page/lab-site', 'join-requests', 'publications', 'photos', 'cv', 'history', 'themes', 'lists', 'pages'];
+export const ADMIN_SCREENS = ['dashboard', 'messages', 'page/home', 'page/about', 'page/teaching', 'news', 'page/contact', 'page/lab-home', 'page/lab-research', 'page/lab-publications', 'page/lab-people', 'page/lab-news', 'page/lab-join', 'page/lab-site', 'join-requests', 'publications', 'photos', 'cv', 'history', 'themes', 'lists', 'page/site-words', 'pages'];
 
 /**
  * Serve Google Fonts as empty files (they are blocked on this machine), and record console errors.
@@ -40,6 +40,9 @@ export async function ready(page) {
 
 /** Sign in to the editor in demo mode. */
 export async function signIn(page) {
+  // The Dashboard asks GitHub and nvaidya.sdsu.edu which website version is newest. Tests stay offline.
+  await page.route('https://api.github.com/**', (r) => r.fulfill({ json: { body: '', assets: [] } }));
+  await page.route('https://nvaidya.sdsu.edu/version.json', (r) => r.fulfill({ json: { commit: 'local' } }));
   await page.goto('admin/');
   await page.getByLabel('Email').fill('nvaidya@sdsu.edu');
   await page.getByLabel('Password').fill('DiMoLab2026');

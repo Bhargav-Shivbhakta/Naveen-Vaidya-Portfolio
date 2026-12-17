@@ -96,3 +96,4 @@ html[data-theme="sdsu-red"] .tick svg, html[data-theme="midnight"] .tick svg { s
   .c-dl > div { grid-template-columns: 1fr; gap: 2px; }
   .send { width: 100%; }
 }
+.honey { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

@@ -77,7 +77,7 @@ Menu: Lab, Research, Publications, People, News, then the professor's own lab pa
 | Publications | Search, area filter, BibTeX export, Submitted or in revision, then every paper by year with Jump to year |
 | People | Count and a wall of faces (hover shows the name, a click goes to the card), current members by group, where our alumni went, all alumni by year, who we work with closely, join the lab |
 | News | Awards and honors with the honor roll, milestones, new papers, visitors and events, stay in touch. Show more after six stories |
-| Join the lab | A form with its own rules: path, about you, interests as tick tiles, skills, why, CV and consent |
+| Join the lab | A form with its own rules: path, about you, interests as tick tiles, skills, why, a link to their work or CV, and consent |
 
 Rules specific to DiMoLab:
 

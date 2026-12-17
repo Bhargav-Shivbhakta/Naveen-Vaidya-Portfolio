@@ -34,16 +34,26 @@ update public.settings set value = 'your.address@example.edu' where key = 'owner
 
 Only that address can make changes. Anyone else who signs in sees nothing and can change nothing.
 
+To let one more person edit with the same rights (for example the person who looks after the site), run this with their address. Their email stays in Supabase, never in the code:
+
+```sql
+insert into public.settings (key, value) values ('editor_email_1', 'their.address@example.edu');
+```
+
+Use `editor_email_2` and so on for more people, and `delete from public.settings where key = 'editor_email_1';` to take access away. They can read messages and join requests too, so add only people the professor trusts.
+
 ## 4. Turn on sign in by email link
 
 1. Open **Authentication**, then **Sign In / Providers**.
 2. Make sure **Email** is turned on. Turn off **Allow new users to sign up**, so strangers cannot make accounts.
 3. Open **Authentication**, then **Users**, press **Add user**, choose **Send invitation** and enter the owner email. Accept the invitation from your inbox.
 4. Open **Authentication**, then **URL Configuration**:
-   - **Site URL**: `https://<your GitHub user name>.github.io/Naveen-Vaidya-Portfolio/admin/`
-   - **Redirect URLs**: add the same address, and `http://localhost:5173/**` if someone works on the site on their computer.
+   - **Site URL**: `https://nvaidya.sdsu.edu/admin/`
+   - **Redirect URLs**: add both editor addresses with two stars at the end, `https://nvaidya.sdsu.edu/admin/**` and `https://dimolab.github.io/Naveen-Vaidya-Portfolio/admin/**`. The stars matter, because the sign in link comes back with a code added, like `admin/?code=…`. Also add `http://localhost:5173/**` if someone works on the site on their computer. The sign in link then brings you back to whichever copy of the editor you started from.
 
-## 5. Turn on Continue with Google
+The editor signs in with email and password. The first time, each person presses **First time here, or forgot your password?** on the sign in screen, opens the emailed link and chooses a password of at least 10 characters. In **Authentication**, **Sign In / Providers**, **Email**, you can set **Minimum password length** to 10 to match.
+
+## 5. Turn on Continue with Google (optional)
 
 1. Go to console.cloud.google.com and create a project (any name).
 2. Open **APIs and Services**, then **OAuth consent screen**. Choose **External**, fill in the app name and your email, and save.
@@ -78,6 +88,28 @@ VITE_SUPABASE_ANON_KEY=<anon public key>
 3. Change one word on the Home page and press **Publish changes**.
 4. Open the public site in a private window. The change should be there.
 5. Send yourself a message from the Contact page and check it shows under **Messages**.
+
+## 8. Email alerts for new messages and join requests
+
+The site can email you when someone writes through the Contact page or asks to join the lab. It uses Resend (resend.com, free for up to 3,000 emails a month) and a small Supabase function in `supabase/functions/notify`. Every secret below is typed into Supabase or Resend only, never into this repository.
+
+1. **Make a Resend account** with the address that should get the alerts (for example `nvaidya@sdsu.edu`). Until you verify a domain you own, Resend only delivers to the address the account was made with. To send to more people, add a domain you own in Resend, Domains, then set the secret `ALERT_FROM` to an address at that domain.
+2. In Resend, **API Keys, Create API key**, permission **Sending access**. Copy it.
+3. In Supabase, **Edge Functions, Deploy a new function, Via Editor**. Name it `notify`, paste all of `supabase/functions/notify/index.ts`, and press Deploy.
+4. In Supabase, **Edge Functions, Secrets**, add:
+   - `RESEND_API_KEY`: the Resend key.
+   - `WEBHOOK_SECRET`: a long random text you make up (at least 30 letters and digits).
+   - `ADMIN_URL` (optional): the editor address, such as `https://nvaidya.sdsu.edu/admin/`, so the email has a link.
+5. In Supabase, **Database, Webhooks, Create a new hook**. Name `new-message`, table `messages`, event **Insert**, type **Supabase Edge Functions**, function `notify`, method POST. Under HTTP Headers add `x-webhook-secret` with the same text as `WEBHOOK_SECRET`. Make a second hook the same way, named `new-join-request`, for table `join_requests`.
+6. Choose who gets the alerts in SQL Editor (when there are none, the owner email gets them):
+   ```sql
+   insert into public.settings (key, value) values ('alert_email_1', 'nvaidya@sdsu.edu')
+   on conflict (key) do update set value = excluded.value;
+   ```
+   Up to five, `alert_email_1` to `alert_email_5`.
+7. Send yourself a test message from the Contact page. If no email arrives, open Edge Functions, notify, Logs.
+
+The function refuses any call without the webhook secret, only reacts to new rows, reads the recipients from `settings` (a visitor cannot change who gets the email), and escapes everything the visitor typed.
 
 ## Backups
 

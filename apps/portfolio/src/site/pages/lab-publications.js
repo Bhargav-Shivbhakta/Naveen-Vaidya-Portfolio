@@ -1,6 +1,6 @@
 // DiMoLab Publications: every paper with smart search (synonyms, close spellings, best match),
 // area filters, Jump to year, BibTeX export, Copy citation and Download PDF.
-import { bootLab, esc, txt, href, fill, papers, areaMap, studentKeys, authorTokens, authorsHtml, url } from '../lab-common.js';
+import { bootLab, esc, txt, href, fill, papers, areaMap, studentKeys, authorTokens, authorsHtml, url, keepNames } from '../lab-common.js';
 import { search, nz, reEsc } from '../paper-search.js';
 
 function mark(title, hits) {
@@ -56,7 +56,7 @@ const chips = [{ id: 'all', name: L.allLabel || 'All papers' }, ...Object.values
 }).join('');
 
 document.getElementById('main').innerHTML = `<div class="pb-top"><h1 class="lab-h1">${esc(L.title)}</h1>${txt(L.lead) ? `<p class="lab-lead">${esc(fill(L.lead, { n: all.length, first }))}</p>` : ''}
-<div class="card pb-tools"><div class="pb-row" style="flex-wrap:wrap"><label class="pb-search"><span class="sr-only">${esc(L.searchLabel)}</span>${SEARCH_ICON}<input id="pb-q" value="${esc(state.q)}" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(L.searchPlaceholder)}"></label>
+<div class="card pb-tools"><div class="pb-row" style="flex-wrap:wrap"><label class="pb-search"><span class="sr-only">${esc(L.searchLabel)}</span>${SEARCH_ICON}<input id="pb-q" value="${esc(state.q)}" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(L.searchPlaceholder)}" data-short="${esc(L.searchPlaceholderShort || L.searchPlaceholder)}"></label>
 <button type="button" class="pb-btn" id="pb-sort" aria-live="polite"></button><button type="button" class="pb-bib" id="pb-bib">${DL_ICON}${esc(L.bibtexLabel)}</button></div>
 <div class="chips" role="group" aria-label="Research area">${chips}</div>
 <div class="pb-meta"><div><span id="pb-count" aria-live="polite"></span><span class="also" id="pb-also"></span></div>
@@ -85,7 +85,7 @@ function draw() {
   const subHtml = subRows.length ? `<h2 class="pb-year pb-sub" id="y-submitted">${esc(L.submittedHeading || 'Submitted')}</h2>${txt(L.submittedNote) ? `<p class="pb-sub-note">${esc(L.submittedNote)}</p>` : ''}<ol class="pb-list">${subRows.map(({ p, hits }) => {
     const a = areas[p.theme];
     return `<li class="paper"><span class="dot" style="background:${esc(a?.color || '#B9B4A8')}" aria-hidden="true"></span><div>
-<h3>${mark(p.title, hits)}</h3><div class="au">${authorsHtml(p.au)}</div><div class="ve">${esc(p.status || 'Submitted')}${a && p.theme !== 'more' ? `<span class="ar">${esc(a.name)}</span>` : ''}</div></div></li>`;
+<h3>${keepNames(mark(p.title, hits))}</h3><div class="au">${authorsHtml(p.au)}</div><div class="ve">${esc(p.status || 'Submitted')}${a ? `<span class="ar">${esc(a.name)}</span>` : ''}</div></div></li>`;
   }).join('')}</ol>` : '';
   if (!rows.length && !subRows.length) {
     html = `<div class="card pb-none"><p style="margin:0 0 14px">${esc(fill(L.noneText, { q: state.q.trim() }))}</p><button type="button" class="lbtn lbtn-o" id="pb-clear">${esc(L.showAllLabel)}</button></div>`;
@@ -96,7 +96,7 @@ function draw() {
       const a = areas[p.theme];
       const link = p.doi ? 'https://doi.org/' + p.doi : 'https://scholar.google.com/scholar?q=' + encodeURIComponent('"' + p.title + '"');
       return head + `<li class="paper"><span class="dot" style="background:${esc(a?.color || '#B9B4A8')}" aria-hidden="true"></span><div>
-<h3>${mark(p.title, hits)}</h3><div class="au">${authorsHtml(p.au)}</div><div class="ve">${esc(p.venue)}${byYear ? '' : `, ${p.year}`}${a && p.theme !== 'more' ? `<span class="ar">${esc(a.name)}</span>` : ''}</div>
+<h3>${keepNames(mark(p.title, hits))}</h3><div class="au">${authorsHtml(p.au)}</div><div class="ve">${esc(p.venue)}${byYear ? '' : `, ${p.year}`}${a ? `<span class="ar">${esc(a.name)}</span>` : ''}</div>
 <div class="acts"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(p.doi ? L.readLabel : L.scholarLabel)}<span class="sr-only">, ${esc(p.title)}</span></a>${p.pdf ? `<a href="${esc(url(p.pdf))}" download>${esc(L.pdfLabel)}<span class="sr-only">, ${esc(p.title)}</span></a>` : ''}<button type="button" data-copy="${esc(p.id)}">${esc(L.copyLabel)}</button></div></div></li>`;
     }).join('') + '</ol>';
     html = html.replace(/^<ol class="pb-list"><\/ol>/, '');
@@ -122,6 +122,11 @@ function spy() {
 addEventListener('scroll', spy, { passive: true });
 
 let t;
+{ // A shorter hint on narrow screens, so it is never cut off.
+  const q = document.getElementById('pb-q'), long = q.placeholder, mq = matchMedia('(max-width: 600px)');
+  const fit = () => { q.placeholder = mq.matches ? q.dataset.short : long; };
+  fit(); mq.addEventListener?.('change', fit);
+}
 document.getElementById('pb-q').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; state.sort = null; draw(); }, 120); });
 document.getElementById('pb-sort').addEventListener('click', () => {
   const searching = search([], state.q, L.synonyms, names).searching;

@@ -9,7 +9,9 @@
     "preview": "vite preview --port 4173 --strictPort",
     "test": "playwright test",
     "check:writing": "node tests/writing-check.mjs",
-    "check:rules": "node tests/rules-check.mjs"
+    "check:rules": "node tests/rules-check.mjs",
+    "build:sdsu": "BASE=/ SITE_URL=${SITE_URL:-https://nvaidya.sdsu.edu/} vite build --outDir dist-sdsu",
+    "check:notify": "node tests/notify-check.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",

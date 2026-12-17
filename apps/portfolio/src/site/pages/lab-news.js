@@ -10,7 +10,14 @@ const c = await bootLab('news');
 const N = c.lab?.news || {};
 const tags = {}; (N.tags || []).forEach((t) => { tags[t.name] = t; });
 const stories = newsStories(c);
-const roster = {}; (c.lab?.people?.list || []).forEach((r) => { roster[r.name] = r.id || slug(r.name); });
+// One card per name: someone still in the lab links to that card, otherwise to their latest degree.
+const roster = {};
+{
+  const rank = (r) => (r.group !== 'alum' && !r.end ? 1e5 : 0) + (parseInt(String(r.end || ''), 10) || 0);
+  const best = {};
+  for (const r of c.lab?.people?.list || []) if (r?.name && (!best[r.name] || rank(r) > rank(best[r.name]))) best[r.name] = r;
+  for (const [n, r] of Object.entries(best)) roster[n] = r.id || slug(r.name);
+}
 const feat = stories.find((s) => s.featured && s.kind === 'photo') || stories[0];
 
 const pill = (s) => { const t = tags[s.tag]; return `<span class="when"><span class="tag" style="--tc:${esc(t?.color || '#5A5F68')}"><span class="ad" aria-hidden="true"></span>${esc(s.tag)}</span><span>${esc(storyDate(s.date))}</span></span>`; };

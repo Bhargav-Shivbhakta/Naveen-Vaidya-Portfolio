@@ -1,0 +1,39 @@
+# Settings for the Apache server on RohanCP (nvaidya.sdsu.edu). GitHub Pages ignores this file.
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+# Addresses from the previous website, so old links and search results still arrive.
+Redirect 301 /DiMoLab.html /dimolab/
+Redirect 301 /research.html /dimolab/research.html
+Redirect 301 /people.html /dimolab/people.html
+Redirect 301 /publication.html /dimolab/publications.html
+Redirect 301 /join.html /dimolab/join.html
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Content-Security-Policy "frame-ancestors 'self'"
+  # Files in assets/ have their contents in their names, so they can be kept for a year.
+  <FilesMatch "\.(js|css|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(html|txt|xml|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # The editor on GitHub Pages reads this small file to tell whether this site is up to date.
+  <Files "version.json">
+    Header set Access-Control-Allow-Origin "*"
+  </Files>
+</IfModule>
+
+# Never serve hidden files such as .git or .env.
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+<Files ".htaccess">
+  Require all denied
+</Files>
