@@ -168,5 +168,12 @@ export function findCountry(text) {
   return p ? p.country : '';
 }
 
+/** A country's point on the map (its capital), by its exact name, or null. */
+export function countryPoint(name) {
+  const k = norm(name);
+  const c = COUNTRIES.find(([n]) => norm(n) === k);
+  return c ? { name: c[0], lat: c[1], lon: c[2] } : null;
+}
+
 export const COUNTRY_COUNT = COUNTRIES.length;
 export const CITY_COUNT = CITIES.length;

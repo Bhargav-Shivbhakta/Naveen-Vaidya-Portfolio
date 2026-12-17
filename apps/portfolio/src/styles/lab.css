@@ -495,3 +495,11 @@ html { scroll-padding-top: calc(var(--header-h, 72px) + 16px); }
 .reach-sum { margin: -36px 0 28px; font-size: 18px; color: var(--soft); }
 .places .c { font-weight: 400; color: var(--soft); }
 .places .more { color: var(--soft); font-size: 15px; }
+.more-c summary { display: inline-block; margin-top: 14px; cursor: pointer; list-style: none; font-size: 16px; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.more-c summary::-webkit-details-marker { display: none; }
+.more-c[open] summary { margin-bottom: 4px; }
+.more-c .places { max-height: 360px; overflow-y: auto; }
+@media (min-width: 901px) {
+  .reach-box.size-small { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); padding: 28px 32px; }
+  .reach-box.size-small svg { max-height: 260px; }
+}

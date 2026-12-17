@@ -622,3 +622,17 @@ html.a-big .pe-wrap.with-preview { grid-template-columns: minmax(440px, 1.25fr) 
 }
 .place-note { display: block; margin-top: 6px; }
 .place-note.bad { color: var(--a-red); }
+
+/* Room on the page: a box whose edge is dragged like an event in a calendar */
+.room { margin: 8px 0 24px; padding: 16px 18px; border: 1px solid var(--a-rule, #ddd); border-radius: 10px; }
+.room-h { margin: 0 0 4px; font-size: 17px; }
+.room-track { position: relative; height: 56px; margin: 12px 0; border-radius: 8px; background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(0,0,0,.04) 9px 10px); border: 1px dashed #b9b4aa; }
+.room-stop { position: absolute; top: 6px; bottom: 6px; width: 0; border-left: 1px dashed #b9b4aa; }
+.room-box { position: absolute; left: 0; top: 0; bottom: 0; display: flex; align-items: center; padding-left: 14px; border-radius: 8px; background: #e8eef9; border: 2px solid #2f5aa8; color: #16264a; font-weight: 600; font-size: 15px; transition: width .18s ease; box-sizing: border-box; overflow: hidden; white-space: nowrap; }
+.room-box.dragging { transition: none; }
+.room-grip { position: absolute; right: -2px; top: -2px; bottom: -2px; width: 22px; cursor: ew-resize; display: grid; place-items: center; background: #2f5aa8; border-radius: 0 8px 8px 0; touch-action: none; }
+.room-grip::before { content: ''; width: 4px; height: 22px; border-left: 2px solid #fff; border-right: 2px solid #fff; }
+.room-grip:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+.room-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.room-chip[aria-pressed="true"] { background: #2f5aa8; color: #fff; border-color: #2f5aa8; }
+@media (prefers-reduced-motion: reduce) { .room-box { transition: none; } }

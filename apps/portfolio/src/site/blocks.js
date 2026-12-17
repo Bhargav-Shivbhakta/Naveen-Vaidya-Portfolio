@@ -117,5 +117,8 @@ export function arrange(page, secs, ctx) {
     const entry = r || (id in blocks ? blockRail(page, id) : null);
     if (entry) rail.push(entry);
   }
-  return { html: ids.map((id) => all[id]).join(''), rail, ids, hidden };
+  // The room he gave each section in the editor (Small, Medium; Large is the normal width).
+  const sizes = page?.sizes || {};
+  const sized = (id) => (sizes[id] === 'small' || sizes[id] === 'medium' ? String(all[id]).replace(/^(\s*<[a-z]+)/i, `$1 data-size="${sizes[id]}"`) : all[id]);
+  return { html: ids.map(sized).join(''), rail, ids, hidden };
 }

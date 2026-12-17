@@ -158,6 +158,7 @@ export default {
       panel.append(h('h2', { id: 'pe-sec-h', class: 'a-h2-serif' }, s.name),
         blockType ? guideBox(blockType) : h('p', { class: 'a-help' }, s.help || 'Change any of these. The live preview shows the result, and visitors see it after you press Publish changes.'));
       if (hiddenList().includes(s.id)) panel.append(h('p', { class: 'note note-warn' }, 'This section is hidden on your website. Press Show in the list to bring it back.'));
+      if (!isFixed(pageId, s, app.draft) && def.hiddenPath) panel.append(roomControl(s, def, pageId));
       const fields = h('div', { class: 'fields' });
       if (s.block) {
         renderObjectInto(fields, s.paths[0], ctx);
@@ -250,4 +251,73 @@ const NICE = {
 };
 function sectionLabel(p, key) {
   return NICE[p] || labelFor(key);
+}
+
+/**
+ * How much room a section takes on the page, set by dragging the edge of a box like an event in a
+ * calendar, or by pressing Small, Medium or Large. Stored in <page>.sizes; Large is the normal width.
+ */
+const ROOMS = ['small', 'medium', 'large'];
+const ROOM_NAMES = { small: 'Small', medium: 'Medium', large: 'Large' };
+const ROOM_HELP = {
+  reach: { small: 'The map is shorter and lists the 4 countries with the most. The rest open from an underlined line below the list.', medium: 'Lists the 6 countries with the most. The rest open from an underlined line below the list.', large: 'Lists the 10 countries with the most. The rest open from an underlined line below the list.' },
+  any: { small: 'A narrow column, about half the page.', medium: 'A little narrower than the page.', large: 'The full width of the page.' },
+};
+function roomControl(s, def, pageId) {
+  const path = def.hiddenPath.replace(/hidden$/, 'sizes');
+  const now = () => (getPath(app.draft, path) || {})[s.id] || 'large';
+  let cur = now();
+  const help = h('p', { class: 'a-help room-help' });
+  const box = h('div', { class: 'room-box' }, h('span', { class: 'room-name' }));
+  const grip = h('span', { class: 'room-grip', role: 'slider', tabindex: '0', 'aria-label': 'Room on the page for ' + s.name, 'aria-valuemin': '1', 'aria-valuemax': '3' });
+  box.append(grip);
+  const track = h('div', { class: 'room-track' }, h('span', { class: 'room-stop', style: { left: '33.3%' } }), h('span', { class: 'room-stop', style: { left: '66.6%' } }), box);
+  const chips = ROOMS.map((r) => h('button', { type: 'button', class: 'btn room-chip', dataset: { room: r }, onclick: () => set(r) }, ROOM_NAMES[r]));
+  const show = (r) => {
+    box.style.width = ['34%', '67%', '100%'][ROOMS.indexOf(r)];
+    box.querySelector('.room-name').textContent = ROOM_NAMES[r];
+    grip.setAttribute('aria-valuenow', String(ROOMS.indexOf(r) + 1));
+    grip.setAttribute('aria-valuetext', ROOM_NAMES[r]);
+    for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.room === r));
+    help.textContent = (ROOM_HELP[s.id] || ROOM_HELP.any)[r];
+  };
+  const set = (r) => {
+    if (r === cur) { show(r); return; }
+    cur = r; show(r);
+    edit((d) => {
+      const parts = path.split('.');
+      let o = d;
+      for (const p of parts.slice(0, -1)) o = o[p] ??= {};
+      const m = { ...(o[parts.at(-1)] || {}) };
+      if (r === 'large') delete m[s.id]; else m[s.id] = r;
+      o[parts.at(-1)] = m;
+    }, def.name + ': made ' + s.name + ' ' + ROOM_NAMES[r].toLowerCase());
+  };
+  // Drag the right edge; it snaps to the nearest size when let go.
+  grip.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    grip.setPointerCapture(e.pointerId);
+    box.classList.add('dragging');
+    const rect = track.getBoundingClientRect();
+    const at = (x) => Math.min(1, Math.max(0.2, (x - rect.left) / rect.width));
+    const move = (ev) => { box.style.width = (at(ev.clientX) * 100).toFixed(1) + '%'; };
+    const up = (ev) => {
+      grip.removeEventListener('pointermove', move);
+      box.classList.remove('dragging');
+      const f = at(ev.clientX);
+      set(f < 0.5 ? 'small' : f < 0.84 ? 'medium' : 'large');
+    };
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', up, { once: true });
+    grip.addEventListener('pointercancel', () => { box.classList.remove('dragging'); show(cur); }, { once: true });
+  });
+  grip.addEventListener('keydown', (e) => {
+    const i = ROOMS.indexOf(cur);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); set(ROOMS[Math.min(2, i + 1)]); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); set(ROOMS[Math.max(0, i - 1)]); }
+  });
+  show(cur);
+  return h('div', { class: 'room' }, h('h3', { class: 'room-h' }, 'Room on the page'),
+    h('p', { class: 'a-help' }, 'Drag the edge of the box to make this section bigger or smaller, or press a size.'),
+    track, h('div', { class: 'room-chips' }, ...chips), help);
 }

@@ -109,10 +109,10 @@ const PATH_LABELS = [
   [/^lab\.home\.reach\.summary\.students$/, 'Students total ({n} is the number of countries)'],
   [/^lab\.home\.reach\.summary\.alumni$/, 'Alumni total ({n} is the number of countries)'],
   [/^lab\.home\.reach\.summary\.partners$/, 'Partners total (leave empty to hide)'],
-  [/^lab\.home\.reach\.hide$/, 'Places to leave off the map'],
-  [/^lab\.home\.reach\.maxLabels$/, 'How many places get a name on the map'],
-  [/^lab\.home\.reach\.listMax$/, 'How many places are listed beside the map'],
-  [/^lab\.home\.reach\.moreLabel$/, 'Line after the list ({n} is how many more)'],
+  [/^lab\.home\.reach\.hide$/, 'Countries or places to leave off the map'],
+  [/^lab\.home\.reach\.maxLabels$/, 'How many countries get a name on the map'],
+  [/^lab\.home\.reach\.listMax$/, 'How many countries are listed when the section is Large'],
+  [/^lab\.home\.reach\.moreLabel$/, 'Underlined line that opens the rest ({n} is how many more)'],
   [/^lab\.home\.reach\.places$/, 'Places you add yourself'],
   [/^lab\.home\.reach\.(places\.\d+|home)\.lat$/, 'Latitude (leave empty, it is found from the name)'],
   [/^lab\.home\.reach\.(places\.\d+|home)\.lon$/, 'Longitude (leave empty, it is found from the name)'],
@@ -219,7 +219,7 @@ export const labelFor = (key, path = '') => {
   return humanize(key).replace(/\bHref\b|\bhref\b/g, 'link').replace(/\bUrl\b|\burl\b/g, 'web address');
 };
 
-const SKIP = new Set(['sectionOrder', 'hidden', 'focus', 'zoom', 'fix', 'pinned', 'pinnedOn', 'pinnedUntil', 'major', 'auto', 'width', 'height', 'originalWidth', 'originalHeight', 'id', 'version']);
+const SKIP = new Set(['sectionOrder', 'hidden', 'sizes', 'focus', 'zoom', 'fix', 'pinned', 'pinnedOn', 'pinnedUntil', 'major', 'auto', 'width', 'height', 'originalWidth', 'originalHeight', 'id', 'version']);
 const PHOTO_KEYS = new Set(['src', 'img', 'cover', 'logo', 'logoReversed', 'image']);
 const NO_CHECK = new Set(['name', 'names', 'emails', 'phone', 'phoneHref', 'code', 'doi', 'icon', 'id', 'tone', 'theme', 'link', 'where', 'authors', 'venue', 'funder', 'shortFunder', 'outlet', 'source', 'place', 'degree', 'year', 'years', 'date', 'when', 'chip', 'chips', 'nameLines', 'personLabel', 'office', 'address', 'value', 'defaultNumber']);
 const LONG = new Set(['text', 'lead', 'intro', 'detail', 'lede', 'note', 'credits', 'visiting', 'community', 'paragraphs', 'fundingText', 'publicationsIntro', 'grantsNote', 'coursesNote', 'talksNote', 'research', 'headline', 'chartLabel', 'notes']);

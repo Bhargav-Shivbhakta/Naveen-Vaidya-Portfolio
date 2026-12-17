@@ -38,3 +38,41 @@ test('in the editor, a typed place says whether the map found it', async ({ page
   await box.fill('Atlantis');
   await expect(page.locator('.place-note').first()).toContainText('Not found on the map');
 });
+
+test('the map lists countries, and a smaller section lists fewer with the rest under an underlined line', async ({ page }) => {
+  const c = structuredClone(seed);
+  ['Vietnam', 'India', 'Brazil', 'Kenya', 'Peru'].forEach((k, i) => { c.lab.people.list[i].country = k; });
+  c.lab.home.sizes = { reach: 'small' };
+  await page.addInitScript((x) => localStorage.setItem('nv-published', JSON.stringify(x)), c);
+  await page.goto('dimolab/index.html');
+  await ready(page);
+  const shown = page.locator('.reach-box > div:last-child > .places > li');
+  await expect(shown).toHaveCount(4);
+  await expect(shown.first()).toContainText('United States');
+  const more = page.locator('.more-c summary');
+  await expect(more).toHaveText(/and \d+ more countries/);
+  await expect(page.getByText('1 student from here').first()).toBeHidden();
+  await more.click();
+  await expect(page.getByText('1 student from here').first()).toBeVisible();
+});
+
+test('dragging the edge of the box changes how much room a section takes', async ({ page }) => {
+  await signIn(page);
+  await page.goto('admin/#/page/lab-home?section=reach');
+  const grip = page.getByRole('slider', { name: /Room on the page/ });
+  await expect(grip).toHaveAttribute('aria-valuetext', 'Large');
+  const track = await page.locator('.room-track').boundingBox();
+  const g = await grip.boundingBox();
+  await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(track.x + track.width * 0.3, g.y + g.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect(grip).toHaveAttribute('aria-valuetext', 'Small');
+  await expect(page.locator('.room-help')).toContainText('4 countries');
+  await page.screenshot({ path: 'test-results/room.png' });
+  await grip.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(grip).toHaveAttribute('aria-valuetext', 'Medium');
+  await page.getByRole('button', { name: 'Large', exact: true }).click();
+  await expect(grip).toHaveAttribute('aria-valuetext', 'Large');
+});

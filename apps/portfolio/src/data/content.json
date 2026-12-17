@@ -2074,7 +2074,7 @@
         "hide": [],
         "maxLabels": 8,
         "listMax": 10,
-        "moreLabel": "and {n} more places"
+        "moreLabel": "and {n} more countries"
       },
       "life": {
         "heading": "Lab life",

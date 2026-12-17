@@ -69,14 +69,26 @@ ${txt(hero.sub) ? `<p class="sub">${esc(hero.sub)}</p>` : ''}
 
   const R = H.reach || {};
   const found = reachPlaces(c);
-  const listMax = Math.max(1, Number(R.listMax ?? 10));
-  const places = [found.home, ...found.places].filter((p) => p && p.name && p.lat != null && p.lon != null);
-  const more = Math.max(0, places.length - listMax);
+  // How much room he gave this section decides how many countries are listed; the rest open under "and N more".
+  const size = ['small', 'medium'].includes(H.sizes?.reach) ? H.sizes.reach : 'large';
+  const listMax = Math.max(1, size === 'small' ? 4 : size === 'medium' ? 6 : Number(R.listMax ?? 10));
+  const home = found.home && found.home.lat != null && found.home.lon != null ? found.home : null;
+  const all = found.countries.filter((p) => p.lat != null && p.lon != null);
+  if (home && txt(home.detail)) {
+    const mine = all.find((x) => x.home);
+    if (mine) mine.detail = [home.detail, mine.detail].filter(txt).join('. ');
+    else all.unshift({ name: home.country || home.name, detail: home.detail, home: true, lat: home.lat, lon: home.lon });
+  }
+  all.sort((x, y) => (y.home ? 1 : 0) - (x.home ? 1 : 0));
+  const shown = all.slice(0, listMax), rest = all.slice(listMax);
+  const row = (p) => `<li><div class="n">${esc(p.name)}</div>${txt(p.detail) ? `<div class="d">${esc(p.detail)}</div>` : ''}</li>`;
+  const moreText = String(R.moreLabel || 'and {n} more countries').replace('{n}', rest.length).replace(/countries/, rest.length === 1 ? 'country' : 'countries');
   const summary = reachSummary(c, found.totals);
   const partners = (R.partners || []).filter((p) => p.name);
-  const reach = places.length || partners.length ? `<section id="s-reach" class="lab-sec" aria-labelledby="h-reach"><h2 id="h-reach" class="lab-h2">${esc(R.heading)}</h2>${txt(R.lead) ? `<p class="lab-lead" style="margin-bottom:56px">${esc(R.lead)}</p>` : ''}
+  const mapR = { ...R, maxLabels: Math.min(Number(R.maxLabels ?? 8), Math.max(0, listMax - 1)) };
+  const reach = all.length || partners.length ? `<section id="s-reach" class="lab-sec" aria-labelledby="h-reach"><h2 id="h-reach" class="lab-h2">${esc(R.heading)}</h2>${txt(R.lead) ? `<p class="lab-lead" style="margin-bottom:56px">${esc(R.lead)}</p>` : ''}
 ${summary.length ? `<p class="reach-sum">${summary.map(esc).join('<span aria-hidden="true"> · </span>')}</p>` : ''}
-${places.length ? `<div class="reach-box card"><div>${worldMap(R, found.home, found.places)}</div><ul class="places">${places.slice(0, listMax).map((p) => `<li><div class="n">${esc(p.name)}${p.country && p.country !== p.name && p !== found.home ? `<span class="c">, ${esc(p.country)}</span>` : ''}</div>${txt(p.detail) ? `<div class="d">${esc(p.detail)}</div>` : ''}</li>`).join('')}${more ? `<li class="more">${esc(String(R.moreLabel || 'and {n} more places').replace('{n}', more))}</li>` : ''}</ul></div>` : ''}
+${all.length ? `<div class="reach-box card size-${esc(size)}"><div>${worldMap(mapR, home, all.filter((p) => !p.home))}</div><div><ul class="places">${shown.map(row).join('')}</ul>${rest.length ? `<details class="more-c"><summary>${esc(moreText)}</summary><ul class="places">${rest.map(row).join('')}</ul></details>` : ''}</div></div>` : ''}
 ${partners.length ? `<div class="partners">${partners.map((p) => `<div><div class="n">${esc(p.name)}</div>${txt(p.text) ? `<div class="t">${esc(p.text)}</div>` : ''}</div>`).join('')}</div>` : ''}</section>` : '';
 
   const L = H.life || {};

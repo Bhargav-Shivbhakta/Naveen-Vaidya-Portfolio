@@ -79,7 +79,7 @@ export const PAGES = {
       { id: 'hero', name: 'Top of the page', sub: 'Title, mission and group photo', paths: ['lab.home.hero'], fixed: true },
       { id: 'what', name: 'What we study', sub: 'Three cards', paths: ['lab.home.what'] },
       { id: 'guide', name: 'Director’s note', sub: 'Photo and note', paths: ['lab.home.guide'] },
-      { id: 'reach', name: 'Our reach', sub: 'Map, places and partners', paths: ['lab.home.reach'], help: 'The map fills itself: every talk, collaborator, student home country and alumni job adds a dot, found by its name. Switch any kind off below. To add a place yourself, type its name, such as Pokhara, Nepal. To take a dot off, add its name to Places to leave off the map.' },
+      { id: 'reach', name: 'Our reach', sub: 'Map of countries and partners', paths: ['lab.home.reach'], help: 'The map shows countries and fills itself: every talk, collaborator, student home country and alumni job counts for its country, found by name. Countries with the most come first. Switch any kind off below. To add a place yourself, type its name, such as Pokhara, Nepal. To take a country off, add its name to Places to leave off the map.' },
       { id: 'life', name: 'Lab life', sub: 'Photo tiles and points', paths: ['lab.home.life'], help: 'The smaller tiles fill themselves with the newest News stories that have photos.' },
       { id: 'join', name: 'Join the lab', sub: 'Closing cards', paths: ['lab.home.join'] },
       { id: 'rail', name: 'Side menu', sub: 'Links down the side of the page', paths: ['lab.home.rail'], fixed: true },
