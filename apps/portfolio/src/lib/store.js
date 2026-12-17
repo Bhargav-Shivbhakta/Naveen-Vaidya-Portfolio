@@ -253,12 +253,7 @@ const demo = {
   async listJoins() {
     return (lsGet(KEYS.joins) || []).sort((a, b) => (a.at < b.at ? 1 : -1));
   },
-  async insertJoin(req, cv) {
-    if (cv) {
-      const cvs = lsGet(KEYS.cvs, {});
-      cvs[req.id] = await blobToDataURL(cv);
-      try { lsSet(KEYS.cvs, cvs); req.cv_path = req.id; } catch { req.cv_path = ''; req.cv_note = 'The CV was too large to keep in this browser.'; }
-    }
+  async insertJoin(req) {
     const list = lsGet(KEYS.joins) || [];
     list.unshift(req);
     lsSet(KEYS.joins, list);
@@ -340,14 +335,10 @@ const supa = {
     const c = await sb();
     return check(await c.from('join_requests').select('*').order('at', { ascending: false }).limit(500)) || [];
   },
-  async insertJoin(req, cv) {
+  async insertJoin(req) {
     const c = await sb();
-    // The row goes in first, so the database can refuse repeat requests before any file is stored.
-    // Storage then accepts one PDF for that new row only.
-    if (cv) req.cv_path = req.id + '.pdf';
     const { error } = await c.from('join_requests').insert(req);
     if (error) throw new Error(/recent request/i.test(error.message) ? 'We already have a recent request from this email. Dr. Vaidya will reply to it soon.' : error.message);
-    if (cv) check(await c.storage.from('cvs').upload(req.cv_path, cv, { contentType: 'application/pdf', upsert: false }));
   },
   async updateJoin(id, patch) {
     const c = await sb();
@@ -705,9 +696,9 @@ const JOIN_LIMITS = { path: 10, name: 120, email: 200, major: 200, level: 80, pr
 
 /**
  * Used by the DiMoLab Join page. req: { path, name, email, major, level, program, hours, start, areas[], skills[], why, link }.
- * cv: a PDF File or null. Rules (days between requests, size) come from content lab.join.form.
+ * Rules (days between requests) come from content lab.join.form. Applicants share a CV as a link, not a file.
  */
-export async function sendJoinRequest(req = {}, cv = null, rules = {}) {
+export async function sendJoinRequest(req = {}, rules = {}) {
   const clean = { id: uid(), at: new Date().toISOString(), read: false, status: 'new' };
   for (const [k, max] of Object.entries(JOIN_LIMITS)) clean[k] = String(req[k] ?? '').trim().slice(0, max);
   clean.areas = (Array.isArray(req.areas) ? req.areas : []).slice(0, 12).map((x) => String(x).slice(0, 80));
@@ -715,11 +706,6 @@ export async function sendJoinRequest(req = {}, cv = null, rules = {}) {
   clean.email = clean.email.toLowerCase();
   if (!clean.name || !/^\S+@\S+\.\S+$/.test(clean.email)) throw new Error('Please check your name and email.');
   if (clean.link && !/^https:\/\//i.test(clean.link)) throw new Error('The link must start with https://');
-  if (cv) {
-    const max = (Number(rules.cvMaxMB) || 5) * 1024 * 1024;
-    if (cv.size > max) throw new Error('The CV is too large.');
-    if (cv.type && cv.type !== 'application/pdf') throw new Error('The CV must be a PDF.');
-  }
   if (mode === 'demo') {
     const days = Number(rules.daysBetween) || 30;
     const since = Date.now() - days * 86400000;
@@ -727,7 +713,7 @@ export async function sendJoinRequest(req = {}, cv = null, rules = {}) {
       throw new Error('We already have a recent request from this email. Dr. Vaidya will reply to it soon.');
     }
   }
-  await backend.insertJoin(clean, cv);
+  await backend.insertJoin(clean);
   emit('joins');
   return { ok: true, id: clean.id };
 }
@@ -749,7 +735,7 @@ export async function deleteJoinRequest(id) {
   emit('joins');
 }
 
-/** A link to download a request's CV (short lived with Supabase). */
+/** A link to download the CV of a request sent before CVs became links (short lived with Supabase). */
 export async function getCvUrl(req) {
   if (!req?.cv_path) return '';
   return backend.cvUrl(req.cv_path);

@@ -40,6 +40,9 @@ export async function ready(page) {
 
 /** Sign in to the editor in demo mode. */
 export async function signIn(page) {
+  // The Dashboard asks GitHub and nvaidya.sdsu.edu which website version is newest. Tests stay offline.
+  await page.route('https://api.github.com/**', (r) => r.fulfill({ json: { body: '', assets: [] } }));
+  await page.route('https://nvaidya.sdsu.edu/version.json', (r) => r.fulfill({ json: { commit: 'local' } }));
   await page.goto('admin/');
   await page.getByLabel('Email').fill('nvaidya@sdsu.edu');
   await page.getByLabel('Password').fill('DiMoLab2026');

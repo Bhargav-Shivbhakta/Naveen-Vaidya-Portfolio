@@ -34,14 +34,22 @@ update public.settings set value = 'your.address@example.edu' where key = 'owner
 
 Only that address can make changes. Anyone else who signs in sees nothing and can change nothing.
 
+To let one more person edit with the same rights (for example the person who looks after the site), run this with their address. Their email stays in Supabase, never in the code:
+
+```sql
+insert into public.settings (key, value) values ('editor_email_1', 'their.address@example.edu');
+```
+
+Use `editor_email_2` and so on for more people, and `delete from public.settings where key = 'editor_email_1';` to take access away. They can read messages and join requests too, so add only people the professor trusts.
+
 ## 4. Turn on sign in by email link
 
 1. Open **Authentication**, then **Sign In / Providers**.
 2. Make sure **Email** is turned on. Turn off **Allow new users to sign up**, so strangers cannot make accounts.
 3. Open **Authentication**, then **Users**, press **Add user**, choose **Send invitation** and enter the owner email. Accept the invitation from your inbox.
 4. Open **Authentication**, then **URL Configuration**:
-   - **Site URL**: `https://<your GitHub user name>.github.io/Naveen-Vaidya-Portfolio/admin/`
-   - **Redirect URLs**: add the same address, and `http://localhost:5173/**` if someone works on the site on their computer.
+   - **Site URL**: `https://nvaidya.sdsu.edu/admin/`
+   - **Redirect URLs**: add both editor addresses with two stars at the end, `https://nvaidya.sdsu.edu/admin/**` and `https://dimolab.github.io/Naveen-Vaidya-Portfolio/admin/**`. The stars matter, because the sign in link comes back to `admin/#/dashboard`. Also add `http://localhost:5173/**` if someone works on the site on their computer. The sign in link then brings you back to whichever copy of the editor you started from.
 
 ## 5. Turn on Continue with Google
 

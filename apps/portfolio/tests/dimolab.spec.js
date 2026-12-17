@@ -110,15 +110,19 @@ test.describe('DiMoLab', () => {
     await page.getByRole('button', { name: 'Send my request' }).click();
     await expect(page.locator('#email-err')).toContainText('sdsu.edu');
     await page.locator('#email').fill('tstudent@sdsu.edu');
-    // A PDF that is not a PDF is refused.
-    await page.locator('#cv').setInputFiles({ name: 'cv.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
-    await expect(page.locator('#cv-err')).toContainText('PDF');
-    await page.getByRole('button', { name: 'Remove' }).click();
-    await page.locator('#cv').setInputFiles({ name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test') });
+    // There is no file upload. A CV is shared as a link.
+    await expect(page.locator('input[type="file"]')).toHaveCount(0);
+    // Too many web links in the answer are refused.
+    const why = await page.locator('#why').inputValue();
+    await page.locator('#why').fill(why + ' https://a.example https://b.example https://c.example https://d.example');
+    await page.getByRole('button', { name: 'Send my request' }).click();
+    await expect(page.locator('#why-err')).toContainText('web links');
+    await page.locator('#why').fill(why);
+    await page.locator('#link').fill('https://example.edu/tstudent-cv.pdf');
     await page.getByRole('button', { name: 'Send my request' }).click();
     await expect(page.locator('#jdone h2')).toHaveText('Thank you, Test.');
     await expect(page.locator('#jdone')).toBeFocused();
-    // The same email cannot send again within 30 days.
+    // The same browser, and the same email, cannot send again within the days he set.
     await page.getByRole('button', { name: 'Send another request' }).click();
     await ready(page);
     await page.getByRole('radio', { name: /Undergraduate/ }).click();
@@ -132,10 +136,32 @@ test.describe('DiMoLab', () => {
     await page.locator('#why').fill('x'.repeat(200));
     await page.locator('#consent').check();
     await page.getByRole('button', { name: 'Send my request' }).click();
-    await expect(page.locator('#send-err')).toContainText('recent request');
+    await expect(page.locator('#send-err')).toContainText('recent request from this browser');
+    await page.evaluate(() => localStorage.removeItem('nv-sent-join'));
+    await page.getByRole('button', { name: 'Send my request' }).click();
+    await expect(page.locator('#send-err')).toContainText('recent request from this email');
   });
 
-  test('join: a PhD request needs a CV and lands in the Join requests inbox with it', async ({ page }) => {
+  test('join: a program that fills the hidden field gets a thank you but nothing is sent', async ({ page }) => {
+    test.skip(desktopOnly({ viewport: page.viewportSize() }), 'Runs once, on desktop');
+    await page.goto('dimolab/join.html#phd');
+    await ready(page);
+    await page.getByLabel(/Full name/).fill('Spam Program');
+    await page.locator('#email').fill('spam@example.com');
+    await page.locator('#major').fill('Spam');
+    await page.locator('#level').selectOption({ index: 1 });
+    await page.locator('#hours').selectOption({ index: 1 });
+    await page.locator('#start').selectOption({ index: 1 });
+    await page.locator('input[name="areas"]').first().check();
+    await page.locator('#why').fill('z'.repeat(200));
+    await page.locator('#consent').check();
+    await page.locator('input[name="website"]').evaluate((el) => { el.value = 'http://spam.example'; });
+    await page.getByRole('button', { name: 'Send my request' }).click();
+    await expect(page.locator('#jdone')).toBeVisible();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nv-joins') || '[]').some((r) => r.name === 'Spam Program'))).toBe(false);
+  });
+
+  test('join: a PhD request with a CV link lands in the Join requests inbox', async ({ page }) => {
     test.skip(desktopOnly({ viewport: page.viewportSize() }), 'Runs once, on desktop');
     await page.goto('dimolab/join.html#phd');
     await ready(page);
@@ -149,9 +175,7 @@ test.describe('DiMoLab', () => {
     await page.locator('input[name="areas"]').nth(1).check();
     await page.locator('#why').fill('y'.repeat(180));
     await page.locator('#consent').check();
-    await page.getByRole('button', { name: 'Send my request' }).click();
-    await expect(page.locator('#cv-err')).toContainText('CV');
-    await page.locator('#cv').setInputFiles({ name: 'pat-cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 pat') });
+    await page.locator('#link').fill('https://example.edu/pat-cv.pdf');
     await page.getByRole('button', { name: 'Send my request' }).click();
     await expect(page.locator('#jdone .phd')).toBeVisible();
 
@@ -159,9 +183,8 @@ test.describe('DiMoLab', () => {
     await page.goto('admin/#/join-requests');
     await page.getByRole('button', { name: /Pat Applicant/ }).click();
     await expect(page.locator('#jr-name')).toHaveText('Pat Applicant');
-    const download = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Download CV' }).click();
-    expect((await download).suggestedFilename()).toMatch(/cv\.pdf$/);
+    await expect(page.getByRole('link', { name: 'https://example.edu/pat-cv.pdf' })).toHaveAttribute('rel', /noopener/);
+    await expect(page.getByRole('button', { name: 'Download CV' })).toHaveCount(0);
     await page.getByLabel('Status', { exact: true }).selectOption('replied');
     await expect(page.getByText('Status saved.')).toBeVisible();
   });

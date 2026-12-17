@@ -41,15 +41,13 @@ async function liveContent() {
   }
 }
 
-/** The public address of the site: SITE_URL, else the GitHub Pages address of this repository. */
-function siteUrl(base) {
-  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/?$/, '/');
-  const repo = process.env.GITHUB_REPOSITORY;
-  if (repo) {
-    const [owner, name] = repo.split('/');
-    return `https://${owner.toLowerCase()}.github.io/${name}/`;
-  }
-  return `https://dimolab.github.io${base}`;
+// The official address. Every copy of the site (RohanCP and GitHub Pages) names it as the real one,
+// so search engines and AI tools send people there.
+export const OFFICIAL_URL = 'https://nvaidya.sdsu.edu/';
+
+/** The public address of the site: SITE_URL, else the official address. */
+function siteUrl() {
+  return (process.env.SITE_URL || OFFICIAL_URL).replace(/\/?$/, '/');
 }
 
 const PLACEHOLDER = /\b(to add|placeholder|tbd|todo)\b/i;
@@ -221,7 +219,11 @@ const ldScript = (items) => `<script type="application/ld+json">${JSON.stringify
 /** The Vite plugin. */
 export function discovery({ base }) {
   let m;
-  const site = siteUrl(base);
+  const site = siteUrl();
+  // A copy served from a sub-folder (GitHub Pages) stays out of search results. The official
+  // site is always built for the top of its address (npm run build:sdsu).
+  const copy = base !== '/';
+  const noindex = copy ? '<meta name="robots" content="noindex">\n' : '';
   return {
     name: 'discovery',
     apply: 'build',
@@ -230,14 +232,14 @@ export function discovery({ base }) {
     },
     transformIndexHtml(html, ctx) {
       const page = (ctx.path || ctx.filename || '').replace(/^.*?\/apps\/portfolio\//, '').replace(/^\//, '');
-      if (!page || page.startsWith('admin') || page === '404.html' || !m) return html;
+      if (!page || page.startsWith('admin') || page === '404.html' || !m) return noindex && !page.startsWith('admin') ? html.replace('</head>', noindex + '</head>') : html;
       const canonical = page.endsWith('page.html') ? '' : `<link rel="canonical" href="${m.abs(page)}">`;
       const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
       const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
       const img = t(m.p.portrait?.src) && !/^data:/.test(m.p.portrait.src) ? m.abs(m.p.portrait.src) : '';
       const og = [`<meta property="og:type" content="website">`, `<meta property="og:title" content="${title}">`, desc ? `<meta property="og:description" content="${desc}">` : '', page.endsWith('page.html') ? '' : `<meta property="og:url" content="${m.abs(page)}">`, img ? `<meta property="og:image" content="${img}">` : '', `<link rel="alternate" type="text/plain" title="For AI tools" href="${m.abs('llms.txt')}">`].filter(Boolean).join('\n');
       const ld = ldFor(page, m);
-      return html.replace('</head>', `${canonical}\n${og}\n${ld.length ? ldScript(ld) + '\n' : ''}</head>`);
+      return html.replace('</head>', `${noindex}${canonical}\n${og}\n${ld.length ? ldScript(ld) + '\n' : ''}</head>`);
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llms(m) });

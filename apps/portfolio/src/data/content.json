@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "settings": {
     "layout": "1",
     "theme": "sdsu-classic",
@@ -133,6 +133,12 @@
           "about": "your question"
         }
       ],
+      "form": {
+        "minChars": 20,
+        "maxChars": 2000,
+        "maxLinks": 3,
+        "minutesBetween": 2
+      },
       "blocks": []
     }
   },
@@ -4176,20 +4182,9 @@
         "whyHint": "Between {min} and {max} characters. A few honest sentences are better than a long essay.",
         "minChars": 150,
         "maxChars": 2000,
-        "cvLabel": "Your CV or resume",
-        "cvHint": "PDF only, up to {mb} MB.",
-        "cvHintRequired": "Required for your path.",
-        "cvHintOptional": "Optional for your path, but it helps.",
-        "cvChoose": "Choose a PDF",
-        "cvChooseRest": "from your computer",
-        "cvRemove": "Remove",
-        "cvMaxMB": 5,
-        "cvRequiredFor": [
-          "ms",
-          "phd"
-        ],
+        "maxLinks": 3,
         "linkLabel": "A link to your work",
-        "linkHint": "Optional. GitHub, a project, a poster or a personal site. It must start with https://",
+        "linkHint": "Optional. Your CV, GitHub, a project, a poster or a personal site. It must start with https://",
         "undergradEmailDomain": "sdsu.edu",
         "consent": "I agree that my details are used only to review my request to join the lab.",
         "requiredNote": "Required",

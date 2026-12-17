@@ -15,8 +15,9 @@ Two public websites and one editor, built as one static site.
 | His own pages | `/page.html?p=…` and `/dimolab/page.html?p=…` | Pages he creates in the editor, built from blocks |
 | Editor | `/admin/` | Where he changes every word, photo, link, list, section, block, page and theme |
 
-- Code lives in `apps/portfolio`. Plain JavaScript and CSS, built with Vite, hosted on GitHub Pages.
-- Supabase stores the live content, drafts, History, contact messages, join requests, CVs, photos and paper PDFs.
+- Code lives in `apps/portfolio`. Plain JavaScript and CSS, built with Vite.
+- The live site is hosted on RohanCP, SDSU's web hosting, at `https://nvaidya.sdsu.edu/`. GitHub Actions builds a ready-to-upload folder after every change to `main` (`nvaidya-website.zip`, under Releases, tag `website`), and the owner uploads it to `public_html`. `apps/portfolio/public/.htaccess` holds the Apache settings: security headers, the 404 page and redirects from the old site's addresses. GitHub Pages hosts a working copy of the same site and editor at `https://dimolab.github.io/Naveen-Vaidya-Portfolio/`, on unless the repository variable `PUBLISH_TO_GITHUB_PAGES` is `false`. Every copy names `nvaidya.sdsu.edu` as the official address, and the GitHub copy tells search engines to skip it. The editor's Dashboard offers the folder and says whether nvaidya.sdsu.edu is up to date, using `version.json`.
+- Supabase stores the live content, drafts, History, contact messages, join requests, photos and paper PDFs.
 - Until Supabase keys exist, the editor runs in demo mode and saves in the visitor's own browser.
 
 **The professor maintains the site himself, through the editor. He does not code.** Everything you build must stay editable by him in `/admin/`, and must keep working when he changes the content in ways you did not expect: more people, fewer people, empty lists, long names, a new theme.
@@ -131,6 +132,7 @@ Run these in `apps/portfolio` and fix every failure:
 
 ```
 npm run build
+npm run build:sdsu         # the same site for nvaidya.sdsu.edu, in dist-sdsu/
 npm test                 # Playwright and accessibility tests at 1440, 768 and 390 pixels
 npm run check:writing    # writing rules on every public page
 npm run check:rules      # secrets, content shape, migrations and other repository rules

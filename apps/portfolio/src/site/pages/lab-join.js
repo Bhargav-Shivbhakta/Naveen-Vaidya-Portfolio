@@ -1,6 +1,7 @@
 // DiMoLab Join the lab: a form with its own rules. Every label, list and limit comes from
 // lab.join in content, so the professor can change them in the admin.
 import { bootLab, esc, txt, href, button, fill } from '../lab-common.js';
+import { HONEYPOT, isBot, linkCount, EMAIL, waitLeft, markSent, waitWords, clampNum } from '../form-guard.js';
 
 const storeModules = import.meta.glob('../../lib/store.js');
 
@@ -11,7 +12,9 @@ const c = await bootLab('join');
 const J = c.lab?.join || {};
 const F = J.form || {};
 const paths = (F.paths || []).filter((p) => p.id && p.label);
-const st = { path: '', cv: null };
+const st = { path: '' };
+const days = clampNum(F.daysBetween, 1, 365, 30);
+const maxLinks = clampNum(F.maxLinks, 1, 50, 3);
 
 const req = `<span class="req" aria-hidden="true"> *</span>`;
 const opts = (list, ph = 'Choose one') => `<option value="">${esc(ph)}</option>` + (list || []).map((x) => `<option>${esc(x)}</option>`).join('');
@@ -36,12 +39,9 @@ ${(F.skills || []).length ? `<fieldset><legend>${esc(F.skillsLabel)}${txt(F.skil
 <div class="h">${esc(F.yourselfHeading)}</div>
 <div class="fw" data-for="why"><label class="lab" for="why" style="display:flex;gap:12px;align-items:baseline"><span>${esc(F.whyLabel)}${req}</span><span class="count" id="why-count" aria-hidden="true"></span></label><span class="hint" id="why-hint">${esc(fill(F.whyHint, { min: F.minChars, max: F.maxChars }))}</span><textarea class="fld" id="why" name="why" maxlength="${Number(F.maxChars) || 2000}" aria-describedby="why-hint why-err"></textarea><span class="err" id="why-err" hidden></span></div>
 <div class="gap"></div>
-<div class="fw" data-for="cv"><span class="lab" id="cv-label">${esc(F.cvLabel)}<span class="req" id="cv-req" aria-hidden="true" hidden> *</span><span class="hint" id="cv-hint"></span></span>
-<label class="drop" id="cv-drop"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong style="color:var(--accent)">${esc(F.cvChoose)}</strong> ${esc(F.cvChooseRest)}</span><input type="file" id="cv" accept="application/pdf,.pdf" aria-labelledby="cv-label" aria-describedby="cv-hint cv-err"></label>
-<div class="file" id="cv-file" hidden><span id="cv-name"></span><button type="button" id="cv-remove">${esc(F.cvRemove)}</button></div><span class="err" id="cv-err" hidden></span></div>
 <div class="gap"></div>
 ${fieldWrap('link', F.linkLabel, input('link', 'url', 'inputmode="url" maxlength="300" spellcheck="false" placeholder="https://"'), F.linkHint, false)}
-<div class="honey" aria-hidden="true"><label>Leave this empty <input type="text" name="website" id="website" tabindex="-1" autocomplete="off"></label></div>
+${HONEYPOT}
 <div class="h" style="border:0;margin:20px 0 0;padding:0"></div>
 <div class="fw" data-for="consent"><label class="consent"><input type="checkbox" id="consent" aria-describedby="consent-err"><span>${esc(F.consent)}${req}</span></label><span class="err" id="consent-err" hidden></span></div>
 <p class="err" id="send-err" role="alert" hidden></p>
@@ -70,9 +70,6 @@ function choose(id, focus) {
   $('prog-wrap').hidden = id !== 'ms';
   const ug = id === 'ug';
   $('email-hint').textContent = ug ? F.emailHintUg : F.emailHint;
-  const needCv = (F.cvRequiredFor || []).includes(id);
-  $('cv-req').hidden = !needCv;
-  $('cv-hint').textContent = fill(F.cvHint, { mb: F.cvMaxMB }) + ' ' + (needCv ? F.cvHintRequired : F.cvHintOptional);
   clearErr('path');
 }
 radios.forEach((r, i) => {
@@ -83,7 +80,6 @@ radios.forEach((r, i) => {
     choose(radios[(i + d + radios.length) % radios.length].dataset.path, true);
   });
 });
-$('cv-hint').textContent = fill(F.cvHint, { mb: F.cvMaxMB });
 $('level').innerHTML = opts([]);
 
 /* ---------- areas: "Not sure yet" stands alone ---------- */
@@ -101,27 +97,6 @@ function count() {
   el.className = 'count' + (n >= min && n <= max ? ' ok' : n > max ? ' over' : '');
 }
 $('why').addEventListener('input', count); count();
-
-/* ---------- CV ---------- */
-function setCv(file) {
-  st.cv = file;
-  $('cv-drop').hidden = !!file; $('cv-file').hidden = !file;
-  $('cv-name').textContent = file ? `${file.name}, ${(file.size / 1048576).toFixed(1)} MB` : '';
-  if (file) cvCheck(true);
-}
-$('cv').addEventListener('change', (e) => setCv(e.target.files[0] || null));
-$('cv-remove').addEventListener('click', () => { $('cv').value = ''; setCv(null); $('cv').focus(); });
-const drop = $('cv-drop');
-drop.addEventListener('dragover', (e) => { e.preventDefault(); });
-drop.addEventListener('drop', (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) setCv(f); });
-function cvCheck(show) {
-  const f = st.cv; let msg = '';
-  if (f && !(f.type === 'application/pdf' || /\.pdf$/i.test(f.name))) msg = 'Please choose a PDF file.';
-  else if (f && f.size > (Number(F.cvMaxMB) || 5) * 1048576) msg = `This file is larger than ${F.cvMaxMB} MB. Please choose a smaller PDF.`;
-  else if (!f && (F.cvRequiredFor || []).includes(st.path)) msg = 'Please add your CV as a PDF.';
-  if (show) { if (msg) setErr('cv', msg); else clearErr('cv'); }
-  return msg;
-}
 
 /* ---------- errors ---------- */
 function setErr(id, msg) {
@@ -148,10 +123,10 @@ function values() {
 function validate(d) {
   const errs = [];
   const add = (id, msg, focus = id) => { errs.push({ id, msg, focus }); setErr(id, msg); };
-  ['path', 'name', 'email', 'major', 'level', 'program', 'hours', 'start', 'areas', 'why', 'cv', 'link', 'consent'].forEach(clearErr);
+  ['path', 'name', 'email', 'major', 'level', 'program', 'hours', 'start', 'areas', 'why', 'link', 'consent'].forEach(clearErr);
   if (!d.path) add('path', 'Choose how you want to join.', radios[0]?.id || 'path');
-  if (!d.name) add('name', 'Please enter your full name.');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) add('email', 'Please enter an email address like name@example.com.');
+  if (d.name.length < 2) add('name', 'Please enter your full name.');
+  if (!EMAIL.test(d.email)) add('email', 'Please enter an email address like name@example.com.');
   else if (d.path === 'ug' && F.undergradEmailDomain && !new RegExp('[@.]' + F.undergradEmailDomain.replace(/\./g, '\\.') + '$', 'i').test(d.email)) add('email', `Undergraduates, please use your ${F.undergradEmailDomain} email.`);
   if (!d.major) add('major', 'Please enter your major or program.');
   if (!d.level) add('level', 'Please choose where you are now.');
@@ -161,7 +136,7 @@ function validate(d) {
   if (!d.areas.length) add('areas', 'Pick at least one research area, or Not sure yet.', 'areas-first');
   if (d.why.length < min) add('why', `Please write at least ${min} characters. You have ${d.why.length}.`);
   else if (d.why.length > max) add('why', `Please keep it under ${max} characters.`);
-  const cvMsg = cvCheck(false); if (cvMsg) add('cv', cvMsg, st.cv ? 'cv-remove' : 'cv');
+  else if (linkCount(d.why) > maxLinks) add('why', maxLinks === 1 ? 'Please keep it to one web link.' : `Please keep it to ${maxLinks} web links or fewer.`);
   if (d.link && !/^https:\/\/\S+\.\S+/i.test(d.link)) add('link', 'The link must start with https://');
   if (!$('consent').checked) add('consent', 'Please agree so we can review your request.');
   return errs;
@@ -193,13 +168,20 @@ form.addEventListener('submit', async (e) => {
   const errs = validate(d);
   summary(errs);
   if (errs.length) return;
-  if ($('website').value) { thanks(d); return; } // a bot filled the hidden field
+  if (isBot(form)) { thanks(d); return; } // a program filled the hidden field
+  const wait = waitLeft('join', days * 86400000);
+  if (wait) {
+    const m = $('send-err'); m.hidden = false;
+    m.textContent = `We already have a recent request from this browser. Dr. Vaidya will reply to it soon. You can send another in ${waitWords(wait)}` + (J.email ? `, or email ${J.email}.` : '.');
+    return;
+  }
   const btn = $('send'); btn.disabled = true; btn.textContent = F.sendingLabel || 'Sending';
   try {
     const load = storeModules['../../lib/store.js'];
     const store = load ? await load() : null;
     if (!store?.sendJoinRequest) throw new Error('Sending is not available right now. Please email ' + (J.email || 'the lab') + '.');
-    await store.sendJoinRequest(d, st.cv, { cvMaxMB: F.cvMaxMB, daysBetween: F.daysBetween });
+    await store.sendJoinRequest(d, { daysBetween: days });
+    markSent('join');
     thanks(d);
   } catch (err) {
     const m = $('send-err'); m.textContent = err.message || 'Something went wrong. Please try again.'; m.hidden = false;

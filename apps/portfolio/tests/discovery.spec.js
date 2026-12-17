@@ -34,3 +34,13 @@ test('pages carry valid schema.org data', async ({ request }) => {
   const admin = await (await request.get('admin/')).text();
   expect(admin).not.toContain('application/ld+json');
 });
+
+test('this copy names nvaidya.sdsu.edu as the official address and stays out of search results', async ({ request }) => {
+  for (const path of ['index.html', 'dimolab/research.html']) {
+    const html = await (await request.get(path)).text();
+    expect(html).toContain(`<link rel="canonical" href="https://nvaidya.sdsu.edu/${path}">`);
+    expect(html).toContain('<meta name="robots" content="noindex">');
+  }
+  const map = await (await request.get('sitemap.xml')).text();
+  expect(map).toContain('<loc>https://nvaidya.sdsu.edu/');
+});

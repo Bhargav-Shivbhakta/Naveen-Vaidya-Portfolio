@@ -118,6 +118,14 @@ export const MIGRATIONS = {
     }
     return c;
   },
+  // Version 3 to 4: Join the lab no longer takes a CV file. Applicants can share a link to it instead.
+  3: (c) => {
+    const f = c.lab?.join?.form;
+    if (f && typeof f === 'object') {
+      for (const k of ['cvLabel', 'cvHint', 'cvHintRequired', 'cvHintOptional', 'cvChoose', 'cvChooseRest', 'cvRemove', 'cvMaxMB', 'cvRequiredFor']) delete f[k];
+    }
+    return c;
+  },
 };
 
 function isPlainObject(v) {

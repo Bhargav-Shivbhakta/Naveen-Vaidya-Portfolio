@@ -3,6 +3,7 @@ import * as store from '../../lib/store.js';
 import { h, when } from '../ui.js';
 import { app, publishParts, undoEntry } from '../app.js';
 import { siteNumbers } from '../auto.js';
+import { siteFilesCard } from '../site-files.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -72,7 +73,9 @@ export default {
               h('a', { href: '#/history', class: 'btn-link', style: { display: 'inline-flex', alignItems: 'center' } }, 'See full history')),
             hist.length
               ? h('ul', { class: 'rows' }, hist.slice(0, 5).map((e) => changeRow(e, { onDone: draw })))
-              : h('p', { class: 'empty' }, 'No changes yet. Edit a page and it shows here, ready to publish or undo.'))));
+              : h('p', { class: 'empty' }, 'No changes yet. Edit a page and it shows here, ready to publish or undo.')),
+
+          siteFilesCard()));
     };
     view.refresh = draw;
     await draw();

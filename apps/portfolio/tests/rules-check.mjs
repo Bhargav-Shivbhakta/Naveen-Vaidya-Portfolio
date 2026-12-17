@@ -17,6 +17,7 @@ const files = execSync('git ls-files', { cwd: repo, encoding: 'utf8' }).split('\
 const SECRET = [
   [/sb_secret_[A-Za-z0-9_-]{10,}/, 'a Supabase secret key'],
   [/service_role["'\s]*[:=]\s*["']?eyJ/i, 'a Supabase service_role key'],
+  [/sb_secret_[A-Za-z0-9_-]{10,}/, 'a Supabase secret key'],
   [/eyJ[A-Za-z0-9_-]{20,}\.eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/, 'a signed token (JWT)'],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'a private key'],
   [/(ghp|gho|github_pat)_[A-Za-z0-9_]{20,}/, 'a GitHub token'],
@@ -83,6 +84,11 @@ for (const f of files.filter((x) => /^apps\/portfolio\/src\/site\/.*\.js$/.test(
   const text = read(f);
   for (const m of text.matchAll(/(href|src)="\$\{(?!esc\()([^}]{0,60})/g)) fail('Rule 7, security', f, `${m[1]}="\${${m[2]}…}" must use esc(), and links must also pass through url() or linkAttrs().`);
 }
+
+/* The Apache settings for RohanCP keep hidden files private. */
+const ht = existsSync(resolve(app, 'public/.htaccess')) ? read('apps/portfolio/public/.htaccess') : '';
+if (!/<FilesMatch "\^\\\.">\s*Require all denied/.test(ht)) fail('Rule 7, security', 'public/.htaccess', 'The Apache settings must keep hidden files such as .git and .env from being served.');
+if (!/Options -Indexes/.test(ht)) fail('Rule 7, security', 'public/.htaccess', 'The Apache settings must keep folder listings off.');
 
 /* Tests stay complete. */
 for (const f of files.filter((x) => /^apps\/portfolio\/tests\/.*\.spec\.js$/.test(x))) {

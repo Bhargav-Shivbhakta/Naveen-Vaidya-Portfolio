@@ -46,7 +46,7 @@ export default {
           h('dl', { class: 'meta-list' },
             row('Email', req.email), row('Major or program', req.major), row('Where they are now', req.level), row('Master’s program', req.program),
             row('Hours each week', req.hours), row('Start', req.start), row('Research areas', (req.areas || []).join(', ')), row('Skills', (req.skills || []).join(', ')),
-            row('Link', req.link), row('CV', req.cv_path ? 'Attached' : req.cv_note || 'None'), row('Sent', when(req.at, true))),
+            row('Link', /^https:\/\//i.test(req.link || '') ? h('a', { href: req.link, target: '_blank', rel: 'noopener noreferrer' }, req.link) : req.link), row('CV', req.cv_path ? 'Attached' : ''), row('Sent', when(req.at, true))),
           h('div', { class: 'msg-body' }, req.why || ''),
           h('div', { class: 'f', style: { maxWidth: '320px', marginTop: '18px' } },
             h('label', { class: 'f-label', for: 'jr-status' }, 'Status'),
