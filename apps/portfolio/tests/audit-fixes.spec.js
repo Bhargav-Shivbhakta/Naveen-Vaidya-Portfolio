@@ -151,3 +151,15 @@ test('the editor offers Add a section on Publications and Join the lab', async (
     await expect(page.locator('#view')).toContainText(/Add a section|Add a block/);
   }
 });
+
+test('every saved change offers Undo for a few seconds', async ({ page }) => {
+  await signIn(page);
+  await page.goto('admin/#/page/site-words');
+  const box = page.getByLabel('CV button at the top');
+  await box.fill('My CV');
+  const t = page.locator('.toast', { hasText: 'Saved as a draft' });
+  await expect(t).toBeVisible();
+  await t.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.locator('.toast', { hasText: 'Undone' })).toBeVisible();
+  await expect(page.getByLabel('CV button at the top')).toHaveValue(seed.settings.words.downloadCv);
+});

@@ -278,9 +278,9 @@ export default {
           const ref = editing;
           const old = JSON.parse(JSON.stringify(ref.list === 'lead' ? app.draft.news.lead : app.draft.news[ref.list][ref.index]));
           if (ref.list === 'lead') { toast('The lead story cannot be deleted. Change it instead, or hide it on the News page editor.', { kind: 'err' }); return; }
-          edit((d) => d.news[ref.list].splice(ref.index, 1), 'News: deleted “' + (f.title || 'an item').slice(0, 60) + '”', { immediate: true });
+          edit((d) => d.news[ref.list].splice(ref.index, 1), 'News: deleted “' + (f.title || 'an item').slice(0, 60) + '”', { immediate: true, quiet: true });
           editing = null; form = null; drawList(); drawForm();
-          toast('Deleted. It stays on your website until you publish.', { action: 'Undo', onAction: () => { edit((d) => d.news[ref.list].splice(ref.index, 0, old), 'News: put back “' + (f.title || 'an item').slice(0, 60) + '”', { immediate: true }); drawList(); } });
+          toast('Deleted. It stays on your website until you publish.', { action: 'Undo', onAction: () => { edit((d) => d.news[ref.list].splice(ref.index, 0, old), 'News: put back “' + (f.title || 'an item').slice(0, 60) + '”', { immediate: true, quiet: true }); drawList(); } });
         } }, 'Delete this item'));
       }
       if (focus) (aside.querySelector('h2'))?.focus();

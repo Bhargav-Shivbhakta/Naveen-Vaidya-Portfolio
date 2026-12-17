@@ -747,9 +747,9 @@ function stringList(path, key, label, ctx) {
   };
   const remove = (i) => {
     const old = at(path)[i];
-    edit((dr) => getPath(dr, path).splice(i, 1), ctx.note);
+    edit((dr) => getPath(dr, path).splice(i, 1), ctx.note, { quiet: true });
     draw();
-    toast('Deleted “' + String(old).slice(0, 40) + '”.', { action: 'Undo', onAction: () => { edit((dr) => getPath(dr, path).splice(i, 0, old), ctx.note); draw(i); } });
+    toast('Deleted “' + String(old).slice(0, 40) + '”.', { action: 'Undo', onAction: () => { edit((dr) => getPath(dr, path).splice(i, 0, old), ctx.note, { quiet: true }); draw(i); } });
   };
   const add = () => {
     edit((dr) => getPath(dr, path).push(''), ctx.note);
@@ -847,7 +847,7 @@ export function itemList(path, key, label, ctx, { addAtTop } = {}) {
     if (to === from) return;
     const wasOpen = open.has(from);
     const title = itemTitle(arr[from]);
-    edit((dr) => { const a = getPath(dr, path); const [x] = a.splice(from, 1); a.splice(to, 0, x); }, ctx.note);
+    edit((dr) => { const a = getPath(dr, path); const [x] = a.splice(from, 1); a.splice(to, 0, x); }, ctx.note, { quiet: true });
     open.clear();
     if (wasOpen) open.add(to);
     draw();
@@ -858,7 +858,7 @@ export function itemList(path, key, label, ctx, { addAtTop } = {}) {
     moved?.querySelector('.item-toggle')?.focus({ preventScroll: true });
     toast('Moved “' + title.slice(0, 50) + '” to place ' + (to + 1) + ' of ' + arr.length + '.', {
       action: 'Undo',
-      onAction: () => { edit((dr) => { const a = getPath(dr, path); const [x] = a.splice(to, 1); a.splice(from, 0, x); }, ctx.note); open.clear(); draw(); },
+      onAction: () => { edit((dr) => { const a = getPath(dr, path); const [x] = a.splice(to, 1); a.splice(from, 0, x); }, ctx.note, { quiet: true }); open.clear(); draw(); },
     });
   };
 
@@ -935,12 +935,12 @@ export function itemList(path, key, label, ctx, { addAtTop } = {}) {
   };
   const remove = (i) => {
     const old = JSON.parse(JSON.stringify(at(path)[i]));
-    edit((dr) => getPath(dr, path).splice(i, 1), ctx.note);
+    edit((dr) => getPath(dr, path).splice(i, 1), ctx.note, { quiet: true });
     shiftOpen((x) => (x === i ? -1 : x > i ? x - 1 : x));
     draw();
     toast('Deleted “' + itemTitle(old).slice(0, 50) + '”.', {
       action: 'Undo',
-      onAction: () => { edit((dr) => getPath(dr, path).splice(i, 0, old), ctx.note); shiftOpen((x) => (x >= i ? x + 1 : x)); open.add(i); draw('[data-i="' + i + '"]'); },
+      onAction: () => { edit((dr) => getPath(dr, path).splice(i, 0, old), ctx.note, { quiet: true }); shiftOpen((x) => (x >= i ? x + 1 : x)); open.add(i); draw('[data-i="' + i + '"]'); },
     });
   };
   const add = () => {
