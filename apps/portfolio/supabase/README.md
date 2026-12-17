@@ -51,6 +51,23 @@ Use `editor_email_2` and so on for more people, and `delete from public.settings
    - **Site URL**: `https://nvaidya.sdsu.edu/admin/`
    - **Redirect URLs**: add both editor addresses with two stars at the end, `https://nvaidya.sdsu.edu/admin/**` and `https://dimolab.github.io/Naveen-Vaidya-Portfolio/admin/**`. The stars matter, because the sign in link comes back with a code added, like `admin/?code=…`. Also add `http://localhost:5173/**` if someone works on the site on their computer. The sign in link then brings you back to whichever copy of the editor you started from.
 
+5. Open **Authentication**, then **Emails** (or **Email Templates**). Replace two templates so their links work in any browser and are not used up by email safety scanners, and so each email also carries a code that can be typed in instead:
+   - **Reset Password**. Subject `Choose your website password`. Message:
+     ```html
+     <h2>Choose your website password</h2>
+     <p>Open this link to choose your password for the website editor:</p>
+     <p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery">Choose my password</a></p>
+     <p>If the link does not open the editor, type this code on the sign in screen: <strong>{{ .Token }}</strong></p>
+     <p>If you did not ask for this, you can ignore this email.</p>
+     ```
+   - **Magic Link**. Subject `Your sign in link`. Message:
+     ```html
+     <h2>Sign in to your website editor</h2>
+     <p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=magiclink">Sign in</a></p>
+     <p>Or type this code on the sign in screen: <strong>{{ .Token }}</strong></p>
+     ```
+   The Reset Password link uses `&` and the Magic Link uses `?`, because the editor's password address already has `?reset=1` in it. With Supabase's own templates the links still work, but only in the browser that asked for them.
+
 The editor signs in with email and password. The first time, each person presses **First time here, or forgot your password?** on the sign in screen, opens the emailed link and chooses a password of at least 10 characters. In **Authentication**, **Sign In / Providers**, **Email**, you can set **Minimum password length** to 10 to match.
 
 ## 5. Turn on Continue with Google (optional)
