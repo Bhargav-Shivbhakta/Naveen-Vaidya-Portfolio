@@ -1,6 +1,6 @@
 // DiMoLab Publications: every paper with smart search (synonyms, close spellings, best match),
 // area filters, Jump to year, BibTeX export, Copy citation and Download PDF.
-import { bootLab, esc, txt, href, fill, papers, areaMap, studentKeys, authorTokens, authorsHtml, url, keepNames } from '../lab-common.js';
+import { bootLab, esc, txt, href, fill, papers, areaMap, studentKeys, authorTokens, authorsHtml, url, keepNames, arrange } from '../lab-common.js';
 import { search, nz, reEsc } from '../paper-search.js';
 
 function mark(title, hits) {
@@ -55,13 +55,16 @@ const chips = [{ id: 'all', name: L.allLabel || 'All papers' }, ...Object.values
   return `<button type="button" class="chip2" id="${esc(a.id)}" data-f="${esc(a.id)}" aria-pressed="${a.id === state.filter}">${a.color ? `<span class="dot" style="background:${esc(a.color)}"></span>` : ''}${esc(a.name)} <span class="n">${n}</span></button>`;
 }).join('');
 
+// Sections he adds himself, under the paper list, in the order and with the Hide switches he chose.
+const OWN = arrange(L, {}).html;
+const HIDE = new Set(L.hidden || []);
 document.getElementById('main').innerHTML = `<div class="pb-top"><h1 class="lab-h1">${esc(L.title)}</h1>${txt(L.lead) ? `<p class="lab-lead">${esc(fill(L.lead, { n: all.length, first }))}</p>` : ''}
 <div class="card pb-tools"><div class="pb-row" style="flex-wrap:wrap"><label class="pb-search"><span class="sr-only">${esc(L.searchLabel)}</span>${SEARCH_ICON}<input id="pb-q" value="${esc(state.q)}" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(L.searchPlaceholder)}" data-short="${esc(L.searchPlaceholderShort || L.searchPlaceholder)}"></label>
 <button type="button" class="pb-btn" id="pb-sort" aria-live="polite"></button><button type="button" class="pb-bib" id="pb-bib">${DL_ICON}${esc(L.bibtexLabel)}</button></div>
 <div class="chips" role="group" aria-label="Research area">${chips}</div>
 <div class="pb-meta"><div><span id="pb-count" aria-live="polite"></span><span class="also" id="pb-also"></span></div>
 <div class="pb-key"><span><strong style="color:var(--ink)">${esc(c.lab?.publications?.boldName || 'N. K. Vaidya')}</strong> ${esc(L.boldNote)}</span><span><span class="st-u">${esc(L.studentWord)}</span> ${esc(L.studentNote)}</span>${L.researchLinkLabel ? `<a class="tlink"${href(L.researchLinkHref)}>${esc(L.researchLinkLabel)}</a>` : ''}</div></div></div></div>
-<div class="lab-wrap lab-cols"><div id="pb-out"></div><aside class="lab-rail" id="pb-rail"><nav aria-label="${esc(L.jumpLabel)}"><div class="rt">${esc(L.jumpLabel)}</div><div class="years" id="pb-years"></div></nav></aside></div>`;
+<div class="lab-wrap lab-cols"><div id="pb-out"></div><aside class="lab-rail" id="pb-rail"><nav aria-label="${esc(L.jumpLabel)}"><div class="rt">${esc(L.jumpLabel)}</div><div class="years" id="pb-years"></div></nav></aside></div>${OWN ? `<div class="lab-wrap lab-own">${OWN}</div>` : ''}`;
 
 const out = document.getElementById('pb-out'), yearsBox = document.getElementById('pb-years');
 
@@ -82,7 +85,7 @@ function draw() {
   document.getElementById('pb-also').textContent = r.searching && rows.length ? (ex.length ? 'Also searched ' + ex.join(', ') : '') + (r.fuzzy ? (ex.length ? ', and close spellings' : 'Including close spellings') : '') : '';
   const byYear = mode !== 'best';
   let prev = null; let html = '';
-  const subHtml = subRows.length ? `<h2 class="pb-year pb-sub" id="y-submitted">${esc(L.submittedHeading || 'Submitted')}</h2>${txt(L.submittedNote) ? `<p class="pb-sub-note">${esc(L.submittedNote)}</p>` : ''}<ol class="pb-list">${subRows.map(({ p, hits }) => {
+  const subHtml = subRows.length && !HIDE.has('submitted') ? `<h2 class="pb-year pb-sub" id="y-submitted">${esc(L.submittedHeading || 'Submitted')}</h2>${txt(L.submittedNote) ? `<p class="pb-sub-note">${esc(L.submittedNote)}</p>` : ''}<ol class="pb-list">${subRows.map(({ p, hits }) => {
     const a = areas[p.theme];
     return `<li class="paper"><span class="dot" style="background:${esc(a?.color || '#B9B4A8')}" aria-hidden="true"></span><div>
 <h3>${keepNames(mark(p.title, hits))}</h3><div class="au">${authorsHtml(p.au)}</div><div class="ve">${esc(p.status || 'Submitted')}${a ? `<span class="ar">${esc(a.name)}</span>` : ''}</div></div></li>`;

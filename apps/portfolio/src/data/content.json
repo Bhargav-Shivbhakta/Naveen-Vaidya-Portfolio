@@ -2714,7 +2714,15 @@
       "submittedHeading": "Submitted or in revision",
       "submittedNote": "",
       "submittedJump": "Submitted",
-      "submittedCount": ", plus {n} submitted"
+      "submittedCount": ", plus {n} submitted",
+      "sectionOrder": [
+        "top",
+        "paper",
+        "search",
+        "submitted"
+      ],
+      "hidden": [],
+      "blocks": []
     },
     "people": {
       "sectionOrder": [
@@ -4456,7 +4464,16 @@
         ],
         "againLabel": "Send another request",
         "daysBetween": 30
-      }
+      },
+      "sectionOrder": [
+        "intro",
+        "paths",
+        "questions",
+        "rules",
+        "thanks"
+      ],
+      "hidden": [],
+      "blocks": []
     }
   },
   "pages": [],

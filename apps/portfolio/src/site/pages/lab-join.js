@@ -1,6 +1,6 @@
 // DiMoLab Join the lab: a form with its own rules. Every label, list and limit comes from
 // lab.join in content, so the professor can change them in the admin.
-import { bootLab, esc, txt, href, button, fill } from '../lab-common.js';
+import { bootLab, esc, txt, href, button, fill, arrange } from '../lab-common.js';
 import { HONEYPOT, isBot, linkCount, EMAIL, waitLeft, markSent, waitWords, clampNum } from '../form-guard.js';
 
 const storeModules = import.meta.glob('../../lib/store.js');
@@ -51,9 +51,12 @@ ${HONEYPOT}
 
 const people = J.peopleLink ? `<a${href('dimolab/people.html')}>${esc(J.peopleLink)}</a>` : '';
 const mail = J.email ? `<a href="mailto:${esc(J.email)}">${esc(J.email)}</a>` : '';
-document.getElementById('main').innerHTML = `<div class="jn"><div class="jn-intro"><h1 class="lab-h1">${esc(J.title)}</h1>${txt(J.text) ? `<p class="lab-lead">${esc(J.text)}</p>` : ''}
+// Sections he adds himself go under the form. Hiding the introduction leaves the form on its own.
+const OWN = arrange(J, {}).html;
+const NO_INTRO = (J.hidden || []).includes('intro');
+document.getElementById('main').innerHTML = `<div class="jn${NO_INTRO ? ' jn-solo' : ''}">${NO_INTRO ? `<h1 class="sr-only">${esc(J.title)}</h1>` : `<div class="jn-intro"><h1 class="lab-h1">${esc(J.title)}</h1>${txt(J.text) ? `<p class="lab-lead">${esc(J.text)}</p>` : ''}
 ${(J.steps || []).length ? `<div class="jn-next">${esc(J.nextHeading)}</div><ol class="jn-steps">${J.steps.map((s, i) => `<li><span class="k" aria-hidden="true">${i + 1}</span><span><strong>${esc(s.title)}</strong><span>${esc(s.text)}</span></span></li>`).join('')}</ol>` : ''}
-${J.emailNote && J.email ? `<p class="jn-mail">${fill(esc(J.emailNote), { email: mail, people })}</p>` : ''}</div><div id="jbox">${formHtml()}</div></div>`;
+${J.emailNote && J.email ? `<p class="jn-mail">${fill(esc(J.emailNote), { email: mail, people })}</p>` : ''}`}${NO_INTRO ? '' : '</div>'}<div id="jbox">${formHtml()}</div></div>${OWN ? `<div class="lab-wrap lab-own">${OWN}</div>` : ''}`;
 
 const $ = (id) => document.getElementById(id);
 const form = $('jform');

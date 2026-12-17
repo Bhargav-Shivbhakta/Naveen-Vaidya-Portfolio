@@ -122,4 +122,32 @@ test('a photo can be removed and comes back with Undo; a person without one show
   await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
   await expect(field.locator('img')).toHaveCount(1);
   await expect(field.getByRole('button', { name: 'Remove photo' })).toBeVisible();
+test('Publications and Join the lab take his own sections, and their optional parts hide', async ({ page }) => {
+  await withCopy(page, (c) => {
+    const blk = { id: 'blk-own1', type: 'text', heading: 'A section of his own', paragraphs: ['Words he added himself.'] };
+    c.lab.publications.blocks = [blk];
+    c.lab.publications.hidden = ['submitted'];
+    c.lab.join.blocks = [{ ...blk, id: 'blk-own2' }];
+    c.lab.join.hidden = ['intro'];
+  });
+  const errors = await watch(page);
+  await page.goto('dimolab/publications.html');
+  await ready(page);
+  await expect(page.locator('.lab-own')).toContainText('A section of his own');
+  await expect(page.locator('#y-submitted')).toHaveCount(0);
+  await page.goto('dimolab/join.html');
+  await ready(page);
+  await expect(page.locator('.jn-intro')).toHaveCount(0);
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('#jform')).toBeVisible();
+  await expect(page.locator('.lab-own')).toContainText('A section of his own');
+  expect(errors).toEqual([]);
+});
+
+test('the editor offers Add a section on Publications and Join the lab', async ({ page }) => {
+  await signIn(page);
+  for (const id of ['lab-publications', 'lab-join']) {
+    await page.goto(`admin/#/page/${id}`);
+    await expect(page.locator('#view')).toContainText(/Add a section|Add a block/);
+  }
 });

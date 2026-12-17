@@ -549,3 +549,8 @@ html { scroll-padding-top: calc(var(--header-h, 72px) + 16px); }
   .pb-search svg { left: 14px; }
   .pb-search input { padding-left: 46px; font-size: 17px; }
 }
+
+/* Join the lab with its introduction hidden: the form alone, centred. */
+.jn.jn-solo { grid-template-columns: minmax(0, 820px); justify-content: center; }
+/* Sections he adds himself under the Publications list or the Join form. */
+.lab-own { padding-top: 0; padding-bottom: 96px; }
