@@ -139,6 +139,12 @@ export function livePreview(file, onPick) {
   const unmain = () => {
     try { frame.contentDocument?.querySelectorAll('main').forEach((m) => { m.setAttribute('role', 'region'); m.setAttribute('aria-label', 'Preview of the page'); }); } catch { /* another origin */ }
   };
+  // The page can be drawn and clicked before its photos finish loading, which is when 'load' fires.
+  // So clicks are wired as soon as the page's document exists, and again on 'load'.
+  const early = setInterval(() => {
+    if (!frame.isConnected) { clearInterval(early); return; }
+    try { const d = frame.contentDocument; if (d && d.readyState !== 'loading' && !d.__nvWired) { wire(); unmain(); } } catch { /* another origin */ }
+  }, 100);
   frame.addEventListener('load', () => {
     unmain();
     setTimeout(unmain, 300);
