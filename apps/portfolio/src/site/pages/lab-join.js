@@ -142,13 +142,16 @@ function validate(d) {
   return errs;
 }
 
-function summary(errs) {
+function summary(errs, focus = true) {
   const box = $('jsum');
   if (!errs.length) { box.hidden = true; return; }
   $('jsum-t').textContent = errs.length === 1 ? F.errorsOne : fill(F.errorsMany, { n: errs.length });
   $('jsum-l').innerHTML = errs.map((e) => `<li><a href="#${esc(e.focus)}" data-focus="${esc(e.focus)}">${esc(e.msg)}</a></li>`).join('');
-  box.hidden = false; box.focus();
+  box.hidden = false;
+  if (focus) box.focus();
 }
+// Once the list of things to fix is showing, it follows every change, so a fixed item leaves it.
+['input', 'change'].forEach((ev) => form.addEventListener(ev, () => { if (!$('jsum').hidden) summary(validate(values()), false); }));
 $('jsum').addEventListener('click', (e) => { const a = e.target.closest('[data-focus]'); if (!a) return; e.preventDefault(); const el = $(a.dataset.focus) || radios[0]; el?.focus(); el?.scrollIntoView({ block: 'center' }); });
 
 function thanks(d) {

@@ -1,5 +1,6 @@
 // Numbers that count by themselves from the content.
 import { shortMoney } from './ui.js';
+import { countValue } from '../lib/counts.js';
 
 const nsf = (g) => /national science foundation|\bnsf\b/i.test(String(g.funder || '') + ' ' + String(g.shortFunder || ''));
 
@@ -13,27 +14,22 @@ export const AUTO_RULES = {
   honors: { label: 'Counts your honors', run: (c) => String((c.about?.honors || []).length) },
 };
 
-// People in the lab now, the same way the People page decides it.
-const year = () => new Date().getFullYear();
-const ended = (end) => { const m = String(end || '').match(/\d{4}/); return !!m && Number(m[0]) <= year(); };
-const labPeople = (c) => (c.lab?.people?.list || []).filter((r) => r && String(r.name || '').trim());
-const currentMembers = (c) => labPeople(c).filter((r) => r.group !== 'alum' && !ended(r.end)).length;
-const rows = (c, k) => (c.teaching?.panels?.[k]?.rows || []).filter((r) => r && String(r.name || '').trim());
-const graduated = (r) => /graduat/i.test(String(r.status || ''));
+// Counts are shared with Numbers blocks and match what the pages show (src/lib/counts.js).
+const cnt = (id) => (c) => countValue(id, c);
 
 /** Rules that depend on which list the number sits in, because the same id can mean different things. */
 const LIST_RULES = {
   'home.stats': {
-    talks: { label: 'Counts the talks listed in News', what: 'talks listed in News', run: (c) => String((c.news?.talks || []).filter((t) => t && String(t.title || t.venue || '').trim()).length) },
-    members: { label: 'Counts current members in People', what: 'current members in People', run: (c) => String(currentMembers(c)) },
-    phd: { label: 'Counts graduated PhD students in Teaching', what: 'graduated PhD students in Teaching', run: (c) => String(rows(c, 'phd').filter(graduated).length) },
+    talks: { label: 'Counts the talks listed in News', what: 'talks listed in News', run: cnt('talks') },
+    members: { label: 'Counts current members in People', what: 'people in the lab, the director included', run: cnt('members') },
+    phd: { label: 'Counts graduated PhD students in Teaching', what: 'graduated PhD students in Teaching', run: cnt('phdGrads') },
   },
   'teaching.numbers': {
-    phd: { label: 'Counts the PhD students listed', what: 'PhD students listed below', run: (c) => String(rows(c, 'phd').length) },
-    ms: { label: 'Counts the master’s students listed', what: 'master’s students listed below', run: (c) => String(rows(c, 'ms').length) },
-    ug: { label: 'Counts the undergraduates listed', what: 'undergraduates listed below', run: (c) => String(rows(c, 'ug').length) },
-    aw: { label: 'Counts the awards listed', what: 'awards listed below', run: (c) => String(rows(c, 'aw').length) },
-    all: { label: 'Adds up the students listed', what: 'students listed below', run: (c) => String(rows(c, 'phd').length + rows(c, 'ms').length + rows(c, 'ug').length) },
+    phd: { label: 'Counts the PhD students listed', what: 'PhD students listed below', run: cnt('phd') },
+    ms: { label: 'Counts the master’s students listed', what: 'master’s students listed below', run: cnt('ms') },
+    ug: { label: 'Counts the undergraduates listed', what: 'undergraduates listed below', run: cnt('ug') },
+    aw: { label: 'Counts the awards listed', what: 'awards listed below', run: cnt('awards') },
+    all: { label: 'Adds up the students listed', what: 'students listed below', run: cnt('advised') },
   },
 };
 

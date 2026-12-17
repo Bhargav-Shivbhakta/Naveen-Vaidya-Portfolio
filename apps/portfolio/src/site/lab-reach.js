@@ -97,7 +97,10 @@ function byCountry(places, home, homeFound) {
   const list = [...map.values()];
   for (const e of list) {
     const counted = REACH_SOURCES.filter((s) => e.count[s]).map((s) => e.count[s] + ' ' + (e.count[s] === 1 ? SOURCES[s].one : SOURCES[s].many));
-    e.detail = [...e.notes, ...counted].join(', ');
+    // His own notes are sentences; the counts are a list. Keep them apart so they read well.
+    const notes = e.notes.map((n) => String(n).trim().replace(/[.;,]+$/, '')).filter(Boolean);
+    const tally = counted.join(', ');
+    e.detail = [...notes, tally ? tally.charAt(0).toUpperCase() + tally.slice(1) : ''].filter(Boolean).join('. ');
     e.weight = (e.manual ? 100 : 0) + Object.values(e.count).reduce((a, b) => a + b, 0);
   }
   return list.sort((a, b) => b.weight - a.weight || a.name.localeCompare(b.name));

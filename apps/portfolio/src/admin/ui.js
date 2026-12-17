@@ -182,8 +182,16 @@ export function textField(opts) {
     if (counter) counter.textContent = countWords(ctl.value) + ' words';
   };
   refresh();
+  // A text box grows with what he writes, so the whole text is always in view.
+  const grow = () => {
+    if (!multiline || !ctl.isConnected) return;
+    ctl.style.height = 'auto';
+    ctl.style.height = Math.min(ctl.scrollHeight + 2, 640) + 'px';
+  };
+  if (multiline) { requestAnimationFrame(grow); setTimeout(grow, 120); }
   ctl.addEventListener('input', () => {
     refresh();
+    grow();
     opts.oninput?.(ctl.value);
   });
   if (opts.onchange) ctl.addEventListener('change', () => opts.onchange(ctl.value));

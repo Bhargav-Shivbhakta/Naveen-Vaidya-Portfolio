@@ -55,8 +55,10 @@ export function areaMap(c) {
 /** People split into current members (by group) and alumni records, using end dates. */
 export function people(c, now = today()) {
   const list = (c.lab?.people?.list || []).filter((r) => r && r.name);
+  // Someone marked Alumni counts as an alumnus even before the end date passes (for example
+  // "2026" while 2026 is still running), so nobody falls between the two lists.
   const current = list.filter((r) => r.group !== 'alum' && !ended(r.end, now));
-  const alumni = list.filter((r) => r.end && ended(r.end, now));
+  const alumni = list.filter((r) => r.group === 'alum' || (r.end && ended(r.end, now)));
   return { list, current, alumni };
 }
 
@@ -102,10 +104,10 @@ export function header(c, active, { dock = false } = {}) {
   const brand = dock
     ? `<a class="lh-home" data-docked="false"${href(home)} aria-label="DiMoLab home"><span class="word">${esc(h.wordmark || 'DiMoLab')}</span>${img(h.logo, 'mark', 'aria-hidden="true"').replace(/alt="[^"]*"/, 'alt=""')}</a>`
     : `<a class="lh-home" data-docked="true"${href(home)} aria-label="DiMoLab home">${img(h.logo, 'mark').replace(/alt="[^"]*"/, 'alt=""')}</a>`;
-  return `<a class="skip-link" href="#main">Skip to content</a><div class="lh-bar"><div class="lab-wrap"><header class="lh">
-<span class="lh-brand">${img(h.universityLogo, 'uni')}<span class="div" aria-hidden="true"></span>${brand}</span>
+  return `<a class="skip-link" href="#main">${esc(c.settings?.words?.skipLink || 'Skip to content')}</a><div class="lh-bar"><div class="lab-wrap"><header class="lh">
+<span class="lh-brand">${img(h.universityLogo, 'uni uni-std')}${c.person?.logoReversed ? img({ src: c.person.logoReversed, alt: h.universityLogo?.alt || c.person?.university || '' }, 'uni uni-rev') : ''}<span class="div" aria-hidden="true"></span>${brand}</span>
 <nav class="lh-nav" aria-label="DiMoLab">${links}${person}${join}</nav>
-<button type="button" class="lh-menu-btn" aria-expanded="false" aria-controls="lab-menu">${icon.menu()}Menu</button>
+<button type="button" class="lh-menu-btn" aria-expanded="false" aria-controls="lab-menu">${icon.menu()}${esc(c.settings?.words?.menu || 'Menu')}</button>
 </header></div></div>
 <div class="lh-panel" id="lab-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
 <div class="top">${img(h.logo, '').replace(/alt="[^"]*"/, 'alt=""')}<button type="button" class="lh-menu-btn lh-close" style="display:inline-flex">${icon.close()}Close</button></div>
@@ -180,6 +182,18 @@ export async function bootLab(active, opts = {}) {
 export function honorHash() {
   const id = decodeURIComponent(location.hash.slice(1));
   if (!id) return;
-  const el = document.getElementById(id);
-  if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+  const go = () => { const el = document.getElementById(id); if (el && !el.hidden) el.scrollIntoView({ block: 'start' }); };
+  requestAnimationFrame(go);
+  // Photos above the target load later and push it down, so land on it again once they have.
+  if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(go, 50), { once: true });
+  else setTimeout(go, 300);
+}
+
+/**
+ * Keeps short names with hyphens, such as SARS-CoV-2 or COVID-19, on one line.
+ * Takes HTML that is already escaped and only touches the text between tags.
+ */
+export function keepNames(html) {
+  return String(html).split(/(<[^>]*>)/).map((part) => (part.startsWith('<') ? part
+    : part.replace(/(^|[^\w-])([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)(?=$|[^\w-])/g, (m, pre, w) => (w.length <= 18 && /[A-Z0-9]/.test(w.replace(/^./, '')) ? `${pre}<span class="nw">${w}</span>` : m)))).join('');
 }

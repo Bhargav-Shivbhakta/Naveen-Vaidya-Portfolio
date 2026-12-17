@@ -76,7 +76,7 @@ ${txt(hero.sub) ? `<p class="sub">${esc(hero.sub)}</p>` : ''}
   const all = found.countries.filter((p) => p.lat != null && p.lon != null);
   if (home && txt(home.detail)) {
     const mine = all.find((x) => x.home);
-    if (mine) mine.detail = [home.detail, mine.detail].filter(txt).join('. ');
+    if (mine) mine.detail = [String(home.detail).trim().replace(/[.;,]+$/, ''), mine.detail].filter(txt).join('. ');
     else all.unshift({ name: home.country || home.name, detail: home.detail, home: true, lat: home.lat, lon: home.lon });
   }
   all.sort((x, y) => (y.home ? 1 : 0) - (x.home ? 1 : 0));
@@ -88,7 +88,7 @@ ${txt(hero.sub) ? `<p class="sub">${esc(hero.sub)}</p>` : ''}
   const mapR = { ...R, maxLabels: Math.min(Number(R.maxLabels ?? 8), Math.max(0, listMax - 1)) };
   const reach = all.length || partners.length ? `<section id="s-reach" class="lab-sec" aria-labelledby="h-reach"><h2 id="h-reach" class="lab-h2">${esc(R.heading)}</h2>${txt(R.lead) ? `<p class="lab-lead" style="margin-bottom:56px">${esc(R.lead)}</p>` : ''}
 ${summary.length ? `<p class="reach-sum">${summary.map(esc).join('<span aria-hidden="true"> · </span>')}</p>` : ''}
-${all.length ? `<div class="reach-box card size-${esc(size)}"><div>${worldMap(mapR, home, all.filter((p) => !p.home))}</div><div><ul class="places">${shown.map(row).join('')}</ul>${rest.length ? `<details class="more-c"><summary>${esc(moreText)}</summary><ul class="places">${rest.map(row).join('')}</ul></details>` : ''}</div></div>` : ''}
+${all.length ? `<div class="reach-box card size-${esc(size)}"><div class="map-scroll" tabindex="0" role="group" aria-label="${esc(R.mapLabel || 'World map')}">${worldMap(mapR, home, all.filter((p) => !p.home))}</div><div><ul class="places">${shown.map(row).join('')}</ul>${rest.length ? `<details class="more-c"><summary>${esc(moreText)}</summary><ul class="places">${rest.map(row).join('')}</ul></details>` : ''}</div></div>` : ''}
 ${partners.length ? `<div class="partners">${partners.map((p) => `<div><div class="n">${esc(p.name)}</div>${txt(p.text) ? `<div class="t">${esc(p.text)}</div>` : ''}</div>`).join('')}</div>` : ''}</section>` : '';
 
   const L = H.life || {};

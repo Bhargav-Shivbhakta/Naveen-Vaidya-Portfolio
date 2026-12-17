@@ -5,7 +5,7 @@ import { findPlace } from '../lib/places.js';
 import { h, textField, switchBtn, fileButton, asset, nextId, toast, getPath, humanize, slug } from './ui.js';
 import { app, edit } from './app.js';
 import { uploadPhotoSet } from '../lib/store.js';
-import { isPinList, pinPanel, getPin, pinActive, itemTitle } from './pins.js';
+import { isPinList, pinPanel, pinActive, itemTitle } from './pins.js';
 import { autoRule, autoValue, countedNote, countFor } from './auto.js';
 import { COUNTS, countValue, countWhat } from '../lib/counts.js';
 
@@ -43,7 +43,7 @@ const LABELS = {
   page: 'Page text', header: 'Header', hero: 'Top of the page', eyebrow: 'Small line above', chartLabel: 'Chart description for screen readers',
   scale: 'Cards', scaleHeading: 'Heading', themes: 'Themes', themesHeading: 'Heading', keyPapersLabel: 'Key papers label', keyPapers: 'Key papers',
   chip: 'Tag', seeAll: 'See all link text ({n} becomes the count)', fundingHeading: 'Heading', fundingText: 'Text',
-  publicationsHeading: 'Heading', publicationsIntro: 'Introduction', searchPlaceholder: 'Search box hint', bibtexLabel: 'BibTeX button',
+  publicationsHeading: 'Heading', publicationsIntro: 'Introduction', searchPlaceholder: 'Search box hint', searchPlaceholderShort: 'Shorter search box hint, for phones', bibtexLabel: 'BibTeX button',
   nav: 'Menu links', personLabel: 'Name link', expertiseHeading: 'Heading', careerHeading: 'Heading', recognitionHeading: 'Heading',
   outsideHeading: 'Heading', communityHeading: 'Heading', pipeline: 'Students', pipelineTitle: 'Title', pipelineSub: 'Small line',
   went: 'Graduates', wentTitle: 'Title', wentSub: 'Small line', steps: 'Steps', columns: 'Column names', rows: 'Rows', status: 'Status',
@@ -73,6 +73,8 @@ const LABELS = {
 
 // Fields that pick from a list. Each returns [[value, label], ...] or null.
 const CHOICES = [
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+$/, 'type', () => [['text', 'A line of text'], ['url', 'A web address'], ['date', 'A date'], ['email', 'An email address'], ['number', 'A number'], ['select', 'Pick from a list']]],
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+$/, 'inputmode', () => [['', 'Usual keyboard'], ['numeric', 'Numbers only']]],
   [/\.blocks\.\d+\.figures\.\d+$/, 'count', () => [['', 'No, I type the number'], ...COUNTS.map(([id, what]) => [id, 'Yes: ' + what])]],
   [/^teaching$/, 'defaultNumber', (c) => (c.teaching?.numbers || []).filter((n) => n && n.id).map((n) => [n.id, [n.value, n.label].filter(Boolean).join(' ') || n.id])],
   [/^lab\.people\.list\.\d+$/, 'group', (c) => [...(c.lab?.people?.groups || []).map((g) => [g.id, g.one]), ['alum', 'Alumni (finished with the lab)']]],
@@ -100,6 +102,87 @@ const HINTS = {
   pdf: 'Optional. Upload or link a PDF, and the paper shows a Download PDF link.',
 };
 const PATH_LABELS = [
+  [/^teaching\.panels$/, 'Student lists, one for each figure above'],
+  [/^teaching\.panels\.all$/, 'Students advised, all levels'],
+  [/^teaching\.panels\.phd$/, 'PhD students'],
+  [/^teaching\.panels\.ms$/, 'Master’s students'],
+  [/^teaching\.panels\.ug$/, 'Undergraduate students'],
+  [/^teaching\.panels\.aw$/, 'Student awards'],
+  [/^teaching\.panels\.co$/, 'Classes taught'],
+  [/^lab\.research\.funding\.titles$/, 'Shorter grant titles to show on the page'],
+  [/^lab\.research\.funding\.roles$/, 'How each role is written on the page'],
+  [/^lab\.publications\.synonyms$/, 'Words that find each other'],
+  [/^lab\.news\.sections\.\d+\.id$/, 'Section code (keep it the same)'],
+  [/^news\.lead$/, 'Lead story'],
+  [/^news\.lead\.source$/, 'Where it was published'],
+  [/^news\.lead\.text$/, 'Short summary'],
+  [/^news\.lead\.title$/, 'Headline'],
+  [/^news\.lead\.linkLabel$/, 'Link text'],
+  [/^contact\.page\.words$/, 'Words on the form'],
+  [/^contact\.page\.words\.topicLabel$/, 'Question above the topics'],
+  [/^contact\.page\.words\.topicError$/, 'Note when no topic is picked'],
+  [/^contact\.page\.words\.nameLabel$/, 'Name box label'],
+  [/^contact\.page\.words\.nameError$/, 'Note when the name is missing'],
+  [/^contact\.page\.words\.emailLabel$/, 'Email box label'],
+  [/^contact\.page\.words\.emailError$/, 'Note when the email is wrong'],
+  [/^contact\.page\.words\.orgLabel$/, 'University or organization box label'],
+  [/^contact\.page\.words\.roleLabel$/, 'Role box label'],
+  [/^contact\.page\.words\.rolePlaceholder$/, 'Grey example inside the role box (leave empty for none)'],
+  [/^contact\.page\.words\.subjectLabel$/, 'Subject box label'],
+  [/^contact\.page\.words\.subjectError$/, 'Note when the subject is missing'],
+  [/^contact\.page\.words\.messageLabel$/, 'Message box label'],
+  [/^contact\.page\.words\.messageError$/, 'Note when the message is too short'],
+  [/^contact\.page\.words\.linksErrorOne$/, 'Note when there are too many links (one allowed)'],
+  [/^contact\.page\.words\.linksErrorMany$/, 'Note when there are too many links ({n} is how many are allowed)'],
+  [/^contact\.page\.words\.agreeLabel$/, 'Tick box text'],
+  [/^contact\.page\.words\.agreeError$/, 'Note when the box is not ticked'],
+  [/^contact\.page\.words\.requiredNote$/, 'Word next to the star at the bottom'],
+  [/^contact\.page\.words\.sendLabel$/, 'Send button'],
+  [/^contact\.page\.words\.sentTitle$/, 'Heading after sending'],
+  [/^contact\.page\.words\.sentText$/, 'Thank-you note ({first}, {about} and {email} are filled in)'],
+  [/^contact\.page\.words\.againLabel$/, 'Button to write another message'],
+  [/^contact\.page\.words\.waitError$/, 'Note when someone sends again too soon ({time} is filled in)'],
+  [/^contact\.page\.words\.failError$/, 'Note when the message could not be sent'],
+  [/^contact\.page\.words\.emailHeading$/, 'Heading for your email'],
+  [/^contact\.page\.words\.phoneHeading$/, 'Heading for your phone'],
+  [/^contact\.page\.words\.officeHeading$/, 'Heading for your office'],
+  [/^contact\.page\.words\.hoursHeading$/, 'Heading for office hours'],
+  [/^contact\.page\.words\.chooseOne$/, 'First line of every drop-down list'],
+  [/^contact\.page\.words\.formHeading$/, 'Name of the form for screen readers'],
+  [/^contact\.page\.extras$/, 'Extra questions for each topic'],
+  [/^contact\.page\.extras\.[^.]+$/, 'Extra questions'],
+  [/^contact\.page\.extras\.[^.]+\.title$/, 'Heading above the extra questions (leave empty for none)'],
+  [/^contact\.page\.extras\.[^.]+\.fields$/, 'Questions'],
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+\.k$/, 'Short code for the question (letters only, keep it the same)'],
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+\.label$/, 'Question'],
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+\.placeholder$/, 'Grey example inside the box'],
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+\.options$/, 'Choices, for a drop-down list'],
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+\.wide$/, 'Full width'],
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+\.type$/, 'Kind of answer'],
+  [/^contact\.page\.extras\.[^.]+\.fields\.\d+\.inputmode$/, 'Phone keyboard'],
+  [/^about\.recognitionTabs$/, 'Tab names'],
+  [/^about\.recognitionTabs\.honors$/, 'Honors tab'],
+  [/^about\.recognitionTabs\.mentoring$/, 'Mentoring tab'],
+  [/^about\.recognitionTabs\.service$/, 'Service tab'],
+  [/^settings\.words$/, 'Words on buttons and labels'],
+  [/^settings\.words\.showAllCourses$/, 'Button under the courses ({n} is how many)'],
+  [/^settings\.words\.showAllHonors$/, 'Button under the honors ({n} is how many)'],
+  [/^settings\.words\.showAllHighlights$/, 'Button under the highlights ({n} is how many)'],
+  [/^settings\.words\.showAllStories$/, 'Button under the press stories ({n} is how many)'],
+  [/^settings\.words\.showAllTalks$/, 'Button under the talks ({n} is how many)'],
+  [/^settings\.words\.majorHonor$/, 'Tag on a major honor'],
+  [/^settings\.words\.downloadCv$/, 'CV button at the top'],
+  [/^settings\.words\.menu$/, 'Menu button on phones'],
+  [/^settings\.words\.copy$/, 'Copy button next to your email (leave empty to hide it)'],
+  [/^settings\.words\.copied$/, 'Word after copying'],
+  [/^settings\.words\.onThisPage$/, 'Heading of the side menu'],
+  [/^settings\.words\.skipLink$/, 'Skip link for keyboard users'],
+  [/^settings\.words\.notFoundTitle$/, 'Heading'],
+  [/^settings\.words\.notFoundText$/, 'Line under the heading'],
+  [/^settings\.words\.goHome$/, 'Button to your home page'],
+  [/^settings\.words\.goLab$/, 'Button to DiMoLab'],
+  [/^settings\.words\.goContact$/, 'Button to Contact'],
+  [/^settings\.words\.goLabHome$/, 'Link back to the lab home (on lab pages)'],
   [/^lab\.home\.reach\.auto$/, 'What puts a dot on the map by itself'],
   [/^lab\.home\.reach\.auto\.talks$/, 'Places of talks (from News, Talks)'],
   [/^lab\.home\.reach\.auto\.collaborators$/, 'Where collaborators work (from People, Who we work with)'],
@@ -216,6 +299,10 @@ const singularFor = (path, key) => (key === 'cards' && /\.blocks\./.test(path) ?
 export const labelFor = (key, path = '') => {
   if (/^\d+$/.test(String(key))) return null;
   for (const [re, l] of PATH_LABELS) if (re.test(path)) return l;
+  // Lists keyed by his own words: show the word itself, never a code name.
+  if (/\.synonyms\.[^.]+$/.test(path)) return 'Searching “' + key + '” also finds';
+  if (/\.funding\.titles\.[^.]+$/.test(path)) return 'Shown in place of “' + key + '”';
+  if (/\.funding\.roles\.[^.]+$/.test(path)) return 'Shown in place of “' + key + '”';
   if (LABELS[key]) return LABELS[key];
   // Never show code words. linkHref becomes "Where the link goes", buttonHref "Where the button goes".
   const m = String(key).match(/^(.*?)(Href|Url|Src)$/);
@@ -225,8 +312,10 @@ export const labelFor = (key, path = '') => {
 
 const SKIP = new Set(['sectionOrder', 'hidden', 'sizes', 'focus', 'zoom', 'fix', 'pinned', 'pinnedOn', 'pinnedUntil', 'major', 'auto', 'width', 'height', 'originalWidth', 'originalHeight', 'id', 'version']);
 const PHOTO_KEYS = new Set(['src', 'img', 'cover', 'logo', 'logoReversed', 'image']);
-const NO_CHECK = new Set(['name', 'names', 'emails', 'phone', 'phoneHref', 'code', 'doi', 'icon', 'id', 'tone', 'theme', 'link', 'where', 'authors', 'venue', 'funder', 'shortFunder', 'outlet', 'source', 'place', 'degree', 'year', 'years', 'date', 'when', 'chip', 'chips', 'nameLines', 'personLabel', 'office', 'address', 'value', 'defaultNumber']);
-const LONG = new Set(['text', 'lead', 'intro', 'detail', 'lede', 'note', 'credits', 'visiting', 'community', 'paragraphs', 'fundingText', 'publicationsIntro', 'grantsNote', 'coursesNote', 'talksNote', 'research', 'headline', 'chartLabel', 'notes']);
+const NO_CHECK = new Set(['name', 'names', 'emails', 'phone', 'phoneHref', 'code', 'doi', 'icon', 'id', 'tone', 'theme', 'link', 'where', 'authors', 'venue', 'funder', 'shortFunder', 'outlet', 'source', 'place', 'degree', 'year', 'years', 'date', 'when', 'chip', 'chips', 'nameLines', 'personLabel', 'office', 'address', 'value', 'defaultNumber', 'k', 'type', 'inputmode', 'options']);
+// Longer text gets a box that wraps and grows, so nothing is cut off. Phones wrap sooner.
+const wrapAt = () => (typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches ? 26 : 44);
+const LONG = new Set(['lines', 'websites', 'text', 'lead', 'intro', 'detail', 'lede', 'note', 'credits', 'visiting', 'community', 'paragraphs', 'fundingText', 'publicationsIntro', 'grantsNote', 'coursesNote', 'talksNote', 'research', 'headline', 'chartLabel', 'notes']);
 const LINK_KEYS = new Set(['pdf', 'personHref', 'joinHref', 'moreHref', 'linkHref', 'buttonHref', 'researchLinkHref', 'href', 'url', 'mapUrl', 'inviteHref', 'dimoHref', 'scholar', 'linkedin', 'conversation', 'expertsDirectory', 'cv', 'dept', 'dimolab', 'dimolabPage', 'join', 'people']);
 
 export const isUrlish = (v) => typeof v === 'string' && /^(https?:\/\/|mailto:|tel:|#)|\.html(#.*)?$|\.pdf$/i.test(v.trim());
@@ -239,6 +328,7 @@ const isPaperTitle = (path) => /(keyPapers|selectedWork|publications)/.test(path
 function shouldCheck(path, key, value) {
   if (NO_CHECK.has(key) || LINK_KEYS.has(key) || isUrlish(value)) return false;
   if (key === 'title' && isPaperTitle(path)) return false;
+  if (/\.synonyms(\.|$)/.test(path)) return false; // search words, not sentences
   if (/^[\w.-]+\.[a-z]{2,4}$/i.test(String(value || '').trim())) return false; // a file name, such as dimolab-publications.bib
   if (/file$/i.test(key)) return false;
   return true;
@@ -321,7 +411,7 @@ function renderNodeInner(path, key, ctx, opts = {}) {
     const warn = h('div', { class: 'f-error token-warn', role: 'status', hidden: true });
     const wrap = textField({
       label, value, check: shouldCheck(path, key, value), placeholder: exampleFor(path),
-      multiline: LONG.has(key) || value.length > 70 || value.includes('\n'),
+      multiline: LONG.has(key) || value.length > wrapAt() || value.includes('\n'),
       oninput: (v) => {
         put(path, v, ctx);
         const gone = tokens.filter((t) => !v.includes(t));
@@ -466,7 +556,8 @@ export function photoField(objPath, srcKey, label, ctx) {
   const obj = at(objPath) || {};
   const id = nextId('ph');
   // Logos and drawings are shown whole; photos fill the frame.
-  const whole = /logo|uni|mark/i.test(srcKey + ' ' + objPath) || /\.(svg|png)$/i.test(String(obj[srcKey] || ''));
+  const isLogo = /logo|uni|mark/i.test(srcKey + ' ' + objPath);
+  const whole = isLogo || /\.(svg|png)$/i.test(String(obj[srcKey] || ''));
   const dark = /reversed|onDark/i.test(srcKey + ' ' + objPath);
   const frame = h('div', { class: 'photo-frame' + (whole || dark ? ' whole' : '') + (dark ? ' dark' : '') });
   const draw = () => {
@@ -480,6 +571,8 @@ export function photoField(objPath, srcKey, label, ctx) {
   draw();
   const altKey = 'alt';
   const altVal = obj[altKey] ?? '';
+  // A logo kept as one field of a bigger record (such as the university logo) is read out by the name next to it.
+  const named = srcKey !== 'src' && !(altKey in obj);
   const err = h('div', { class: 'f-error', hidden: !!String(altVal).trim() || !obj[srcKey] }, 'Add a short description before this photo goes live.');
   const alt = textField({
     label: 'Short description, for people who cannot see the photo', value: altVal, multiline: true, rows: 2, check: true, placeholder: exampleFor(join(objPath, 'alt')),
@@ -489,9 +582,9 @@ export function photoField(objPath, srcKey, label, ctx) {
   const controls = h('div', { class: 'fields' },
     h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px' } },
       fileButton({ label: obj[srcKey] ? 'Replace photo' : 'Add a photo', onfile: (f) => replacePhoto(objPath, srcKey, f, ctx, () => { draw(); err.hidden = !!String(at(objPath)?.alt || '').trim(); }) }),
-      obj[srcKey] ? h('a', { class: 'btn btn-sm', href: '#/photos?path=' + pathParam }, 'Choose focus and zoom') : null),
-    alt, err,
-    h('div', { class: 'f-hint' }, 'The focus point decides which part shows on small screens.'));
+      obj[srcKey] && !isLogo ? h('a', { class: 'btn btn-sm', href: '#/photos?path=' + pathParam }, 'Choose focus and zoom') : null),
+    named ? h('div', { class: 'f-hint' }, 'People who cannot see the logo hear its name instead, so it needs no description.') : alt, named ? null : err,
+    isLogo ? null : h('div', { class: 'f-hint' }, 'The focus point decides which part shows on small screens.'));
   return h('div', { class: 'f', role: 'group', 'aria-labelledby': id },
     h('div', { class: 'f-label', id }, label),
     h('div', { class: 'photo-field' }, frame, controls));
@@ -506,8 +599,10 @@ export async function replacePhoto(objPath, srcKey, file, ctx, done) {
       o[srcKey] = set.src;
       o[srcKey + '800'] = set.src800;
       o[srcKey + '400'] = set.src400;
-      if (!('alt' in o)) o.alt = '';
-      if (!('focus' in o)) o.focus = '50% 50%';
+      if (srcKey === 'src') {
+        if (!('alt' in o)) o.alt = '';
+        if (!('focus' in o)) o.focus = '50% 50%';
+      }
     }, ctx.note, { immediate: true });
     t.remove();
     if (set.small) toast('This photo is ' + set.originalWidth + ' pixels wide, so it may look blurry on large screens. A photo at least 1000 pixels wide looks sharp.', { kind: 'err', timeout: 10000 });
@@ -597,7 +692,7 @@ function stringList(path, key, label, ctx) {
     const items = h('div', { class: 'items' });
     arr.forEach((s, i) => {
       const f = textField({
-        label: humanize(one) + ' ' + (i + 1), value: s, check: shouldCheck(path, key, s), multiline: LONG.has(key) || s.length > 70, placeholder: exampleFor(join(path, i)),
+        label: humanize(one) + ' ' + (i + 1), value: s, check: shouldCheck(path, key, s), multiline: LONG.has(key) || s.length > wrapAt(), placeholder: exampleFor(join(path, i)),
         oninput: (v) => put(join(path, i), v, ctx),
       });
       const tools = h('div', { style: { display: 'flex', paddingTop: '30px' } },

@@ -135,7 +135,13 @@ export function livePreview(file, onPick) {
       onPick?.({ sectionId: sec ? sec.id.slice(2) : null, text: words.replace(/\s+/g, ' ').trim().slice(0, 200), src: im?.getAttribute('src') || '', chrome: !!t.closest('header, footer, #site-header, #lab-header') });
     }, true);
   };
+  // Inside the editor the page's own main area is a preview, not a second main area of the editor.
+  const unmain = () => {
+    try { frame.contentDocument?.querySelectorAll('main').forEach((m) => { m.setAttribute('role', 'region'); m.setAttribute('aria-label', 'Preview of the page'); }); } catch { /* another origin */ }
+  };
   frame.addEventListener('load', () => {
+    unmain();
+    setTimeout(unmain, 300);
     wire();
     setTimeout(wire, 300);
     // Pages draw themselves a moment after they load.

@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "settings": {
     "layout": "1",
     "theme": "sdsu-classic",
@@ -15,6 +15,26 @@
       "honors": 5,
       "courses": 15,
       "papersPerPage": 10
+    },
+    "words": {
+      "showAllCourses": "Show all {n} courses",
+      "showAllHonors": "Show all {n} honors",
+      "showAllHighlights": "Show all {n} highlights",
+      "showAllStories": "Show all {n} stories",
+      "showAllTalks": "Show all {n} talks",
+      "downloadCv": "Download CV",
+      "copy": "Copy",
+      "copied": "Copied",
+      "majorHonor": "Major honor",
+      "notFoundTitle": "Page not found",
+      "notFoundText": "This page does not exist or has moved.",
+      "goHome": "Go to the home page",
+      "goLab": "Visit DiMoLab",
+      "goContact": "Contact",
+      "goLabHome": "Go to the lab home page",
+      "onThisPage": "On this page",
+      "skipLink": "Skip to content",
+      "menu": "Menu"
     }
   },
   "person": {
@@ -133,11 +153,160 @@
           "about": "your question"
         }
       ],
+      "extras": {
+        "student": {
+          "title": "About your plans",
+          "fields": [
+            {
+              "k": "program",
+              "label": "Program you are interested in",
+              "type": "select",
+              "options": [
+                "Undergraduate research",
+                "Master’s",
+                "PhD",
+                "Postdoctoral position"
+              ]
+            },
+            {
+              "k": "start",
+              "label": "When would you start?",
+              "placeholder": "e.g. Fall 2027"
+            },
+            {
+              "k": "interests",
+              "label": "Research interests",
+              "placeholder": "e.g. HIV modeling, dengue and climate, machine learning",
+              "wide": true
+            },
+            {
+              "k": "cv",
+              "label": "Link to your CV or website",
+              "type": "url",
+              "placeholder": "https://",
+              "wide": true
+            }
+          ]
+        },
+        "collab": {
+          "title": "About the collaboration",
+          "fields": [
+            {
+              "k": "area",
+              "label": "Disease or area",
+              "placeholder": "e.g. malaria in South Asia"
+            },
+            {
+              "k": "bring",
+              "label": "What you can bring",
+              "type": "select",
+              "options": [
+                "Data",
+                "Experiments or clinical work",
+                "Modeling or methods",
+                "Funding or a grant proposal"
+              ]
+            }
+          ]
+        },
+        "talk": {
+          "title": "About the event",
+          "fields": [
+            {
+              "k": "event",
+              "label": "Event name",
+              "wide": true
+            },
+            {
+              "k": "date",
+              "label": "Date",
+              "type": "date"
+            },
+            {
+              "k": "format",
+              "label": "Format",
+              "type": "select",
+              "options": [
+                "In person",
+                "Online",
+                "Hybrid"
+              ]
+            },
+            {
+              "k": "place",
+              "label": "City and venue",
+              "wide": true
+            }
+          ]
+        },
+        "media": {
+          "title": "About the story",
+          "fields": [
+            {
+              "k": "outlet",
+              "label": "News outlet"
+            },
+            {
+              "k": "deadline",
+              "label": "Your deadline",
+              "type": "date"
+            }
+          ]
+        },
+        "current": {
+          "title": "",
+          "fields": [
+            {
+              "k": "course",
+              "label": "Course",
+              "placeholder": "e.g. MATH 150"
+            },
+            {
+              "k": "redid",
+              "label": "Red ID",
+              "placeholder": "Optional",
+              "inputmode": "numeric"
+            }
+          ]
+        }
+      },
       "form": {
         "minChars": 20,
         "maxChars": 2000,
         "maxLinks": 3,
         "minutesBetween": 2
+      },
+      "words": {
+        "topicLabel": "What is this about?",
+        "topicError": "Choose what your message is about.",
+        "nameLabel": "Full name",
+        "nameError": "Enter your name.",
+        "emailLabel": "Email",
+        "emailError": "Enter an email address like name@university.edu.",
+        "orgLabel": "University or organization",
+        "roleLabel": "Your role",
+        "rolePlaceholder": "Student or professor",
+        "subjectLabel": "Subject",
+        "subjectError": "Add a short subject.",
+        "messageLabel": "Message",
+        "messageError": "Please write a little more so I can give you a proper reply.",
+        "linksErrorOne": "Please keep it to one web link.",
+        "linksErrorMany": "Please keep it to {n} web links or fewer.",
+        "agreeLabel": "I agree that my details are used only to reply to this message.",
+        "agreeError": "Please tick the box so I can keep your message.",
+        "requiredNote": "Required",
+        "sendLabel": "Send message",
+        "sentTitle": "Message sent",
+        "sentText": "Thank you, {first}. Your message about {about} has been sent, and the reply will come to {email}.",
+        "againLabel": "Send another message",
+        "waitError": "You sent a message a moment ago. Please wait {time} before you send another.",
+        "failError": "Your message could not be sent. Please email me instead.",
+        "emailHeading": "Email",
+        "phoneHeading": "Phone",
+        "officeHeading": "Office",
+        "hoursHeading": "Office hours",
+        "chooseOne": "Choose one",
+        "formHeading": "Send a message"
       },
       "blocks": []
     }
@@ -369,6 +538,11 @@
       }
     ],
     "recognitionHeading": "Recognition",
+    "recognitionTabs": {
+      "honors": "Honors",
+      "mentoring": "Mentoring",
+      "service": "Service"
+    },
     "honors": [
       {
         "id": "pant-award-2021",
@@ -2359,6 +2533,7 @@
       "title": "Publications",
       "lead": "{n} refereed papers since {first}. Authors appear as they do in each paper.",
       "searchPlaceholder": "Try dengue, Nepal, machine learning, Barker or 2021",
+      "searchPlaceholderShort": "Try dengue or 2021",
       "searchLabel": "Search publications",
       "bibtexLabel": "Export BibTeX",
       "bibtexFile": "dimolab-publications.bib",
@@ -4123,7 +4298,7 @@
       "steps": [
         {
           "title": "You send this form",
-          "text": "It takes about five minutes. Have a PDF of your CV ready."
+          "text": "It takes about five minutes. If you have a CV or a project online, have the link ready."
         },
         {
           "title": "Dr. Vaidya reads it",

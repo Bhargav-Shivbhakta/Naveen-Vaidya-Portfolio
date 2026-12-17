@@ -1,0 +1,110 @@
+// Checks for the problems found in the December 2026 review of every page and editor screen.
+import { test, expect } from '@playwright/test';
+import { watch, ready, signIn } from './helpers.js';
+import seed from '../src/data/content.json' with { type: 'json' };
+
+test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'Runs once, on desktop'));
+
+const withCopy = async (page, change) => {
+  const c = structuredClone(seed);
+  change(c);
+  await page.addInitScript((x) => localStorage.setItem('nv-published', JSON.stringify(x)), c);
+};
+
+test('alumni marked as alumni show on People, whatever their end year', async ({ page }) => {
+  await watch(page);
+  await page.goto('dimolab/people.html');
+  await ready(page);
+  for (const name of seed.lab.people.list.filter((p) => p.group === 'alum').map((p) => p.name).slice(0, 5)) {
+    await expect(page.locator('main')).toContainText(name);
+  }
+});
+
+test('Contact has the same footer as every other page', async ({ page }) => {
+  await watch(page);
+  await page.goto('contact.html');
+  await ready(page);
+  await expect(page.locator('footer.site-footer')).toHaveCount(1);
+});
+
+test('the Contact form words and extra questions come from the editor', async ({ page }) => {
+  await withCopy(page, (c) => {
+    c.contact.page.words.sendLabel = 'Send it';
+    c.contact.page.words.nameLabel = 'Your name';
+    const first = c.contact.page.topics[0].id;
+    c.contact.page.extras[first] = { title: 'One more thing', fields: [{ k: 'x"><img', label: 'Saved question' }] };
+  });
+  const errors = await watch(page);
+  await page.goto('contact.html');
+  await ready(page);
+  await expect(page.locator('.c-form .send')).toHaveText('Send it');
+  await expect(page.locator('label[for="f-name"]')).toContainText('Your name');
+  await page.locator('.topic').first().click();
+  await expect(page.locator('.extra:not([hidden])')).toContainText('Saved question');
+  await expect(page.locator('.extra img')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('Show all buttons and the side menu heading use his words', async ({ page }) => {
+  await withCopy(page, (c) => {
+    c.settings.lists = { ...c.settings.lists, honors: 1, courses: 1 };
+    c.settings.words.showAllHonors = 'Every honor ({n})';
+    c.settings.words.showAllCourses = 'Every course ({n})';
+    c.settings.words.onThisPage = 'Jump to';
+  });
+  await page.goto('about.html');
+  await ready(page);
+  await expect(page.locator('.btn-more').first()).toContainText(`Every honor (${seed.about.honors.length})`);
+  await expect(page.locator('.rail-h')).toHaveText('Jump to');
+  await page.goto('teaching.html');
+  await ready(page);
+  await expect(page.locator('.btn-more').first()).toContainText('Every course (');
+});
+
+test('a course with no code still has a row header', async ({ page }) => {
+  await withCopy(page, (c) => { c.teaching.courses[0].code = ''; });
+  await page.goto('teaching.html');
+  await ready(page);
+  const row = page.locator('.course-table tbody tr').first();
+  await expect(row.locator('th')).toHaveText(seed.teaching.courses[0].title);
+});
+
+test('names like SARS-CoV-2 stay on one line in paper titles', async ({ page }) => {
+  await page.goto('dimolab/publications.html');
+  await ready(page);
+  await page.fill('#pb-q', 'ferrets');
+  await expect(page.locator('.paper h3 .nw', { hasText: 'SARS-CoV-2' }).first()).toBeVisible();
+});
+
+test('papers in the last research area show their area name', async ({ page }) => {
+  const area = seed.lab.areas.find((a) => a.id === 'more');
+  test.skip(!area, 'No catch-all area');
+  await page.goto('dimolab/publications.html');
+  await ready(page);
+  await expect(page.locator('main')).toContainText(area.name);
+});
+
+test('the Join panel on People asks once', async ({ page }) => {
+  await page.goto('dimolab/people.html');
+  await ready(page);
+  const panel = page.locator('#s-join');
+  await expect(panel.getByRole('link', { name: seed.lab.people.join.buttonLabel })).toHaveCount(1);
+  const dup = seed.lab.people.join.paths.find((p) => p.href === seed.lab.people.join.buttonHref);
+  if (dup) await expect(panel.getByRole('link', { name: dup.label, exact: true })).toHaveCount(0);
+});
+
+test('the page-not-found words can be changed', async ({ page }) => {
+  await withCopy(page, (c) => { c.settings.words.notFoundTitle = 'Nothing here'; });
+  await page.goto('page.html?p=no-such-page');
+  await ready(page);
+  await expect(page.locator('main h1')).toHaveText('Nothing here');
+});
+
+test('the editor has Words on buttons, and logos ask for no description', async ({ page }) => {
+  await signIn(page);
+  await page.goto('admin/#/page/site-words');
+  await expect(page.locator('#view h1')).toHaveText('Words on buttons and labels');
+  await expect(page.getByLabel('CV button at the top')).toHaveValue(seed.settings.words.downloadCv);
+  await page.goto('admin/#/page/contact?section=university');
+  await expect(page.locator('#view')).not.toContainText('Add a short description before this photo goes live');
+});

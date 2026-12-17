@@ -1,5 +1,5 @@
 // Page editor (AdminPage), for every page: sections with up, down and hide, and every field of the chosen section.
-import { h, getPath, toast } from '../ui.js';
+import { h, getPath, toast, plural } from '../ui.js';
 import { app, edit, publishAll, openPreview } from '../app.js';
 import { pageDef, orderedSections, isFixed, PAGES } from '../pages-def.js';
 import { renderNode, renderObjectInto, labelFor, itemList, openPath } from '../fields.js';
@@ -195,7 +195,7 @@ export default {
       panel.append(h('h2', { id: 'pe-sec-h', class: 'a-h2-serif', tabindex: '-1' }, s.name),
         blockType ? guideBox(blockType) : h('p', { class: 'a-help' }, s.help || 'Change any of these. The live preview shows the result, and visitors see it after you press Publish changes.'));
       if (hiddenList().includes(s.id)) panel.append(h('p', { class: 'note note-warn' }, 'This section is hidden on your website. Press Show in the list to bring it back.'));
-      if (!isFixed(pageId, s, app.draft) && def.hiddenPath) panel.append(roomControl(s, def, pageId));
+      if (!isFixed(pageId, s, app.draft) && def.hiddenPath && !s.noRoom) panel.append(roomControl(s, def, pageId));
       const fields = h('div', { class: 'fields' });
       if (s.block) {
         renderObjectInto(fields, s.paths[0], ctx);
@@ -219,7 +219,7 @@ export default {
         if (el) fields.append(el);
       }
       if (s.id === 'latest' && app.draft.settings?.lists) {
-        fields.append(h('p', { class: 'a-help', style: { margin: 0 } }, 'Home shows ' + (app.draft.settings.lists.homeLatest ?? 1) + ' latest item. Change how many in ', h('a', { href: '#/lists' }, 'Lists and pins'), '.'));
+        fields.append(h('p', { class: 'a-help', style: { margin: 0 } }, 'Home shows ' + ((app.draft.settings?.lists?.homeLatest ?? 1) === 1 ? 'the newest item' : 'the newest ' + plural(app.draft.settings.lists.homeLatest, 'item')) + ' from your ', h('a', { href: '#/news' }, 'News'), '. Add news there. Change how many show in ', h('a', { href: '#/lists' }, 'Lists and pins'), '.'));
       }
       panel.append(fields);
       if (params.add === '1' && s.id === params.section) {
@@ -231,9 +231,9 @@ export default {
 
     view.replaceChildren(...[
       h('div', { class: 'a-head' },
-        h('div', null, h('div', { class: 'a-eyebrow' }, def.own ? (def.site === 'lab' ? 'Your own DiMoLab page' : 'Your own page') : pageId.startsWith('lab-') ? 'DiMoLab' : 'Your pages'),
+        h('div', null, h('div', { class: 'a-eyebrow' }, def.eyebrow ? def.eyebrow : def.own ? (def.site === 'lab' ? 'Your own DiMoLab page' : 'Your own page') : pageId.startsWith('lab-') ? 'DiMoLab' : 'Your pages'),
           h('h1', { class: 'a-h1' }, def.name),
-          h('p', { class: 'a-lede' }, def.blocksPath ? 'Every word, number, photo and button on this page is here. Move sections up or down, hide one, or add a block.' : 'Every word, number, photo and button on this page is here. Move sections up or down, or hide one.')),
+          h('p', { class: 'a-lede' }, def.lede ? def.lede : def.blocksPath ? 'Every word, number, photo and button on this page is here. Move sections up or down, hide one, or add a block.' : 'Every word, number, photo and button on this page is here. Move sections up or down, or hide one.')),
         h('div', { class: 'a-head-actions' },
           previewBtn,
           h('button', { type: 'button', class: 'btn', onclick: () => openPreview(def.file) }, 'Open preview in a new tab'),
@@ -288,7 +288,7 @@ const NICE = {
   'grants': 'Grants', 'grantsNote': 'Note under the grants', 'links': 'Your links', 'about.heading': 'Heading', 'about.button': 'Button',
 };
 function sectionLabel(p, key) {
-  return NICE[p] || labelFor(key);
+  return NICE[p] || labelFor(key, p);
 }
 
 /**

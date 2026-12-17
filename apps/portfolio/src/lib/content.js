@@ -97,6 +97,14 @@ async function readSupabase(cfg) {
  *    so a new field inside list items must have a safe default where it is read.
  */
 export const MIGRATIONS = {
+  // Version 6 to 7: the Join form takes a link instead of a CV file, so the first step stops asking
+  // for a PDF. Only the original wording is replaced; words he changed himself stay.
+  6: (c) => {
+    for (const st of c.lab?.join?.steps || []) {
+      if (st && st.text === 'It takes about five minutes. Have a PDF of your CV ready.') st.text = 'It takes about five minutes. If you have a CV or a project online, have the link ready.';
+    }
+    return c;
+  },
   // Version 5 to 6: each figure in a Numbers block can count by itself (count names what it counts).
   5: (c) => {
     const walk = (o) => {

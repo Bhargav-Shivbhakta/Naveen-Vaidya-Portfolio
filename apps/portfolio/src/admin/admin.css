@@ -110,7 +110,7 @@ a { color: inherit; }
 .f-label-row { display: flex; justify-content: space-between; gap: 12px; }
 .f-hint { display: block; margin-top: 6px; font-size: 16px; line-height: 22px; color: var(--a-muted); font-weight: 400; }
 .input, .textarea, .select { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--a-field); border-radius: 6px; background: #FFFFFF; color: var(--a-ink); font: 400 17px var(--a-sans); }
-.textarea { line-height: 26px; resize: vertical; }
+.textarea { line-height: 26px; resize: vertical; min-height: 64px; overflow-y: auto; }
 .input[readonly] { background: var(--a-bg); }
 .input::placeholder, .textarea::placeholder { color: #6C717A; }
 .input-num { font-family: var(--a-serif); font-size: 24px; color: var(--a-red); }
@@ -459,7 +459,8 @@ dl.meta-list dd { margin: 0; color: var(--a-muted); overflow-wrap: anywhere; }
   .photo-field { grid-template-columns: minmax(0, 1fr); }
   .photo-field .photo-frame { max-width: 220px; }
   .news-grid { display: flex; flex-direction: column; margin: 0 -20px -48px; }
-  .news-aside { order: -1; border-top: 0; border-bottom: 1px solid var(--a-line); }
+  .news-aside { border-left: 0; border-top: 1px solid var(--a-line); }
+  .news-grid.is-editing .news-aside { order: -1; border-top: 0; border-bottom: 1px solid var(--a-line); }
   .news-list, .news-aside { padding: 24px 20px; }
   .news-row { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 16px; }
   .news-row .d { grid-column: 1 / -1; }
@@ -609,7 +610,14 @@ html.a-big .pe-wrap.with-preview { grid-template-columns: minmax(440px, 1.25fr) 
   .msg-layout { align-items: start; }
 }
 /* Lists and pins: the Order choice has room for its words */
-@media (min-width: 901px) { .lp-row { grid-template-columns: minmax(0, 1fr) 150px 240px; } }
+/* Lists and pins: name and count on one line, the order choice under them, until the screen is wide enough for three columns. */
+@media (max-width: 1599px) {
+  .lp-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; }
+  .lp-row > :last-child { grid-column: 1 / -1; }
+  .lp-row > :last-child select, .lp-row select { width: 100%; }
+  .lp-head { display: none; }
+}
+@media (min-width: 1600px) { .lp-row { grid-template-columns: minmax(0, 1fr) 150px 240px; } }
 /* Logos in the editor: a modest box, not a tall portrait frame */
 .photo-frame.whole { aspect-ratio: 16 / 9; }
 /* Photos on a phone: the previews stack instead of squeezing */
@@ -639,3 +647,12 @@ html.a-big .pe-wrap.with-preview { grid-template-columns: minmax(440px, 1.25fr) 
 .numrow .count-note { grid-column: 1 / -1; margin: 0; }
 .count-note { color: #2f4f86; }
 .pick-flash { outline: 3px solid #A6192E; outline-offset: 6px; border-radius: 6px; transition: outline-color 1.2s; }
+
+/* Buttons beside a photo wrap their words instead of running out of the box. */
+.photo-field .btn { white-space: normal; max-width: 100%; text-align: center; }
+/* A photo and its description sit side by side only when there is room for both. */
+.f:has(> .photo-field) { container-type: inline-size; }
+@container (max-width: 560px) {
+  .photo-field { grid-template-columns: minmax(0, 1fr); }
+  .photo-field .photo-frame { max-width: 260px; }
+}
