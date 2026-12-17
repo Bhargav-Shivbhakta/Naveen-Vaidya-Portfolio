@@ -17,18 +17,18 @@ export default {
     if (params.section) selected[pageId] = params.section;
 
     const hiddenList = () => getPath(app.draft, def.hiddenPath) || [];
-    const setOrder = (ids) => edit((d) => {
+    const setOrder = (ids, what = 'order of sections') => edit((d) => {
       const parts = def.orderPath.split('.');
       let o = d;
       for (const p of parts.slice(0, -1)) o = o[p] ??= {};
       o[parts.at(-1)] = ids;
-    }, def.name + ': order of sections');
-    const setHidden = (ids) => edit((d) => {
+    }, def.name + ': ' + what);
+    const setHidden = (ids, what = 'shown sections') => edit((d) => {
       const parts = def.hiddenPath.split('.');
       let o = d;
       for (const p of parts.slice(0, -1)) o = o[p] ??= {};
       o[parts.at(-1)] = ids;
-    }, def.name + ': shown sections');
+    }, def.name + ': ' + what);
 
     const listBox = h('section', { class: 'a-card pe-list', 'aria-labelledby': 'pe-list-h' });
     const panel = h('section', { class: 'a-card pe-panel', 'aria-labelledby': 'pe-sec-h' });
@@ -52,7 +52,7 @@ export default {
           const ids = movable.map((x) => x.id);
           [ids[i], ids[i + d]] = [ids[i + d], ids[i]];
           const keep = (getPath(app.draft, def.orderPath) || []).filter((x) => !ids.includes(x));
-          setOrder([...ids, ...keep]);
+          setOrder([...ids, ...keep], 'moved ' + s.name + (d < 0 ? ' up' : ' down'));
           drawList({ id: s.id, btn: d < 0 ? 'up' : 'down' });
         };
         const li = h('li', { class: 'pe-sec' + (on ? ' on' : '') + (hid ? ' hid' : ''), style: { borderTop: ul.children.length ? '' : '0' } },
@@ -61,7 +61,7 @@ export default {
           still ? null : h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Move ' + s.name + ' up', disabled: i === 0, dataset: { up: s.id }, onclick: () => move(-1) }, '↑'),
           still ? null : h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Move ' + s.name + ' down', disabled: i === movable.length - 1, dataset: { down: s.id }, onclick: () => move(1) }, '↓'),
           fixed ? null : h('button', { type: 'button', class: 'pe-eye', 'aria-pressed': String(hid), 'aria-label': (hid ? 'Show ' : 'Hide ') + s.name, dataset: { eye: s.id }, onclick: () => {
-            setHidden(hid ? hidden.filter((x) => x !== s.id) : [...hidden, s.id]);
+            setHidden(hid ? hidden.filter((x) => x !== s.id) : [...hidden, s.id], (hid ? 'showed ' : 'hid ') + s.name);
             drawList({ id: s.id, btn: 'eye' });
             toast(s.name + (hid ? ' will show again' : ' is hidden') + ' once you publish.');
           } }, hid ? 'Show' : 'Hide'));

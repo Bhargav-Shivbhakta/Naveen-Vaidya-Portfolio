@@ -191,7 +191,11 @@ const singularFor = (path, key) => (key === 'cards' && /\.blocks\./.test(path) ?
 export const labelFor = (key, path = '') => {
   if (/^\d+$/.test(String(key))) return null;
   for (const [re, l] of PATH_LABELS) if (re.test(path)) return l;
-  return LABELS[key] || humanize(key);
+  if (LABELS[key]) return LABELS[key];
+  // Never show code words. linkHref becomes "Where the link goes", buttonHref "Where the button goes".
+  const m = String(key).match(/^(.*?)(Href|Url|Src)$/);
+  if (m && m[1]) return 'Where the ' + humanize(m[1]).toLowerCase() + ' goes';
+  return humanize(key).replace(/\bHref\b|\bhref\b/g, 'link').replace(/\bUrl\b|\burl\b/g, 'web address');
 };
 
 const SKIP = new Set(['sectionOrder', 'hidden', 'focus', 'zoom', 'fix', 'pinned', 'pinnedOn', 'pinnedUntil', 'major', 'auto', 'width', 'height', 'originalWidth', 'originalHeight', 'id', 'version']);
