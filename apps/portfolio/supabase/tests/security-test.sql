@@ -60,4 +60,14 @@ update public.site_content set content = jsonb_set(content, '{edited}', 'true') 
 reset role;
 select pg_temp.check((select content ? 'edited' from public.site_content where id = 'published'), 'the owner changes the site');
 
+-- An editor added by the owner has the same rights. Someone not listed still has none.
+insert into public.settings (key, value) values ('editor_email_1', 'helper@example.org');
+set role authenticated;
+select set_config('request.jwt.claims', '{"role":"authenticated","email":"Helper@Example.org"}', false);
+select pg_temp.check((select count(*) = 6 from public.messages), 'an editor reads messages');
+select set_config('request.jwt.claims', '{"role":"authenticated","email":"editor_email_1@example.org"}', false);
+select pg_temp.check((select count(*) = 0 from public.messages), 'a stranger named like the setting sees nothing');
+reset role;
+delete from public.settings where key = 'editor_email_1';
+
 select 'All database security checks passed' as result;

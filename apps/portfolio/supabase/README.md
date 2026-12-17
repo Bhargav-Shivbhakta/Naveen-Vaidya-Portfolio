@@ -34,6 +34,14 @@ update public.settings set value = 'your.address@example.edu' where key = 'owner
 
 Only that address can make changes. Anyone else who signs in sees nothing and can change nothing.
 
+To let one more person edit with the same rights (for example the person who looks after the site), run this with their address. Their email stays in Supabase, never in the code:
+
+```sql
+insert into public.settings (key, value) values ('editor_email_1', 'their.address@example.edu');
+```
+
+Use `editor_email_2` and so on for more people, and `delete from public.settings where key = 'editor_email_1';` to take access away. They can read messages and join requests too, so add only people the professor trusts.
+
 ## 4. Turn on sign in by email link
 
 1. Open **Authentication**, then **Sign In / Providers**.

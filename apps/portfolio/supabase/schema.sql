@@ -15,7 +15,13 @@ on conflict (key) do nothing;
 -- To change the owner later:
 -- update public.settings set value = 'new.address@example.edu' where key = 'owner_email';
 
--- True when the signed in person is the owner. Used by every rule below and by the admin.
+-- To let someone else edit with the same rights as the owner (for example the person who looks
+-- after the site), add one row per person. Their email is kept here in Supabase, never in the code:
+-- insert into public.settings (key, value) values ('editor_email_1', 'their.address@example.edu');
+-- To take it away again:
+-- delete from public.settings where key = 'editor_email_1';
+
+-- True when the signed in person is the owner or an editor. Used by every rule below and by the admin.
 create or replace function public.is_owner()
 returns boolean
 language sql
@@ -24,7 +30,7 @@ security definer
 set search_path = public
 as $$
   select coalesce(
-    lower(auth.jwt() ->> 'email') = (select lower(value) from public.settings where key = 'owner_email')
+    lower(auth.jwt() ->> 'email') in (select lower(value) from public.settings where key = 'owner_email' or key like 'editor\_email\_%')
     and coalesce((auth.jwt() -> 'user_metadata' ->> 'email_verified')::boolean, true),
     false
   );

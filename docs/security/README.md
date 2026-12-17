@@ -28,6 +28,7 @@ There is one owner. His address is stored in the table `settings` under `owner_e
 
 ## Database rules (schema.sql)
 
+- The owner is the email in `settings`, `owner_email`. He can add editors with the same rights as rows named `editor_email_1`, `editor_email_2` and so on, and remove them again. Their emails live only in Supabase.
 - Row Level Security is on for every table. `npm run check:rules` fails if a new table lacks it.
 - Visitors may only insert into `messages` and `join_requests`. They cannot read them back.
 - Field limits are enforced by the database, not only by the form. Names up to 120 characters, emails up to 200, message bodies 1 to 5,000, and the reason for joining up to 2,000.
