@@ -65,3 +65,13 @@ test('a copy saved before Home country existed gets the box for every person, an
   await page.goto('dimolab/index.html');
   await expect(page.locator('.reach-box svg')).toBeVisible();
 });
+
+test('a Numbers block saved before figures could count still shows, and gets the choice', async ({ page }) => {
+  const c = structuredClone(seed);
+  c.version = 5;
+  c.about.blocks = [{ id: 'blk-old1', type: 'numbers', heading: 'Old figures', figures: [{ value: '12', label: 'things' }] }];
+  c.about.sectionOrder = [...(c.about.sectionOrder || []), 'blk-old1'];
+  await page.addInitScript((x) => localStorage.setItem('nv-published', JSON.stringify(x)), c);
+  await page.goto('about.html');
+  await expect(page.locator('#s-blk-old1 .blk-nv')).toHaveText('12');
+});

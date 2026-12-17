@@ -12,7 +12,7 @@ export const BLOCK_KINDS = [
   { type: 'photoText', name: 'Photo and text', about: 'A photo beside a heading, text and a button', make: () => ({ heading: '', text: '', photo: photo(), side: 'left', button: link() }) },
   { type: 'cards', name: 'Cards', about: 'Two or more cards, each with a title, text and link', make: () => ({ heading: '', lead: '', cards: [{ title: '', text: '', link: link() }, { title: '', text: '', link: link() }] }) },
   { type: 'list', name: 'List', about: 'Rows with a title, detail and year, like awards or projects', make: () => ({ heading: '', lead: '', rows: [{ title: '', detail: '', year: '', href: '' }] }) },
-  { type: 'numbers', name: 'Numbers', about: 'A few big figures with labels', make: () => ({ heading: '', figures: [{ value: '', label: '' }, { value: '', label: '' }, { value: '', label: '' }] }) },
+  { type: 'numbers', name: 'Numbers', about: 'A few big figures with labels', make: () => ({ heading: '', figures: [{ value: '', label: '', count: '' }, { value: '', label: '', count: '' }, { value: '', label: '', count: '' }] }) },
   { type: 'quote', name: 'Quote', about: 'A quote with who said it', make: () => ({ quote: '', who: '', role: '' }) },
   { type: 'gallery', name: 'Photo gallery', about: 'A grid of photos with captions', make: () => ({ heading: '', photos: [{ ...photo(), caption: '' }, { ...photo(), caption: '' }, { ...photo(), caption: '' }] }) },
   { type: 'buttons', name: 'Buttons', about: 'A short line with one or more buttons', make: () => ({ heading: '', text: '', buttons: [link()] }) },
@@ -40,7 +40,7 @@ export const BLOCK_GUIDES = {
     examples: { heading: 'Recent awards', lead: '', 'rows.title': 'Outstanding Faculty Award', 'rows.detail': 'San Diego State University', 'rows.year': '2024', 'rows.href': 'https://…' },
   },
   numbers: {
-    steps: ['Type a heading, or leave it empty.', 'Open each figure. In Number, type the big number, such as 65+. In Label, type the words under it, such as refereed papers.', 'Two to four figures look best. Press Add figure for more.'],
+    steps: ['Type a heading, or leave it empty.', 'Open each figure. In Number, type the big number, such as 65+. In Label, type the words under it, such as refereed papers.', 'Or let a figure count by itself: under Count it by itself?, pick what to count, such as refereed papers. It then goes up on its own.', 'Two to four figures look best. Press Add figure for more.'],
     examples: { heading: 'Our work in numbers', 'figures.value': '65+', 'figures.label': 'refereed papers' },
   },
   quote: {

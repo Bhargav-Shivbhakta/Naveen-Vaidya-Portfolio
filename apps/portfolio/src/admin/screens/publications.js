@@ -290,8 +290,11 @@ export default {
           listBox),
         side));
     if (params.doi === '1') { current = 'new'; draftPaper = { theme: 'more' }; }
+    // Opened from a click on a paper in the live preview.
+    const want = Number(params.paper);
+    if (params.paper !== undefined && Number.isInteger(want) && pubs()[want]) current = want;
     drawList();
-    drawSide(params.doi === '1');
+    drawSide(params.doi === '1' || current === want);
     if (params.doi === '1') side.querySelector('input')?.focus();
     view.refresh = () => { if (typeof current === 'number' && !pubs()[current]) current = null; drawList(); drawSide(); };
   },

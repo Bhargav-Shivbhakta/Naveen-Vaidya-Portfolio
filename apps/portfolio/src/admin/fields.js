@@ -7,6 +7,7 @@ import { app, edit } from './app.js';
 import { uploadPhotoSet } from '../lib/store.js';
 import { isPinList, pinPanel, getPin, pinActive, itemTitle } from './pins.js';
 import { autoRule, autoValue, countedNote, countFor } from './auto.js';
+import { COUNTS, countValue, countWhat } from '../lib/counts.js';
 
 /* ----------------------------------------------------------------- labels */
 
@@ -72,6 +73,8 @@ const LABELS = {
 
 // Fields that pick from a list. Each returns [[value, label], ...] or null.
 const CHOICES = [
+  [/\.blocks\.\d+\.figures\.\d+$/, 'count', () => [['', 'No, I type the number'], ...COUNTS.map(([id, what]) => [id, 'Yes: ' + what])]],
+  [/^teaching$/, 'defaultNumber', (c) => (c.teaching?.numbers || []).filter((n) => n && n.id).map((n) => [n.id, [n.value, n.label].filter(Boolean).join(' ') || n.id])],
   [/^lab\.people\.list\.\d+$/, 'group', (c) => [...(c.lab?.people?.groups || []).map((g) => [g.id, g.one]), ['alum', 'Alumni (finished with the lab)']]],
   [/^lab\.people\.list\.\d+$/, 'area', (c) => [['', 'None'], ...(c.lab?.areas || []).map((a) => [a.id, a.name])]],
   [/^(publications|submitted|lab\.research\.projects\.items)\.\d+$/, 'theme', (c) => (c.lab?.areas || []).map((a) => [a.id, a.name])],
@@ -143,36 +146,37 @@ const PATH_LABELS = [
   [/^lab\.news\.stories\.\d+\.pinned$/, 'Keep first in its section'],
   [/^lab\.news\.stories\.\d+\.people$/, 'People in this story (linked to the People page)'],
   [/^lab\.people$/, 'People page'],
-  [/\\.blocks\\.\\d+\\.heading$/, 'Heading'],
-  [/\\.blocks\\.\\d+\\.lead$/, 'Short line under the heading'],
-  [/\\.blocks\\.\\d+\\.paragraphs$/, 'Paragraphs'],
-  [/\\.blocks\\.\\d+\\.text$/, 'Text'],
-  [/\\.blocks\\.\\d+\\.photo$/, 'Photo'],
-  [/\\.blocks\\.\\d+\\.side$/, 'Photo goes on the'],
-  [/\\.blocks\\.\\d+\\.button$/, 'Button'],
-  [/\\.blocks\\.\\d+\\.cards$/, 'Cards'],
-  [/\\.blocks\\.\\d+\\.cards\\.\\d+\\.title$/, 'Title'],
-  [/\\.blocks\\.\\d+\\.cards\\.\\d+\\.text$/, 'Text'],
-  [/\\.blocks\\.\\d+\\.cards\\.\\d+\\.link$/, 'Link'],
-  [/\\.blocks\\.\\d+\\.rows$/, 'Rows'],
-  [/\\.blocks\\.\\d+\\.rows\\.\\d+\\.title$/, 'Title'],
-  [/\\.blocks\\.\\d+\\.rows\\.\\d+\\.detail$/, 'Detail'],
-  [/\\.blocks\\.\\d+\\.rows\\.\\d+\\.year$/, 'Year or date'],
-  [/\\.blocks\\.\\d+\\.rows\\.\\d+\\.href$/, 'Link (optional)'],
-  [/\\.blocks\\.\\d+\\.figures$/, 'Figures'],
-  [/\\.blocks\\.\\d+\\.figures\\.\\d+\\.value$/, 'Figure'],
-  [/\\.blocks\\.\\d+\\.figures\\.\\d+\\.label$/, 'Label'],
-  [/\\.blocks\\.\\d+\\.quote$/, 'Quote'],
-  [/\\.blocks\\.\\d+\\.who$/, 'Who said it'],
-  [/\\.blocks\\.\\d+\\.role$/, 'Their role (optional)'],
-  [/\\.blocks\\.\\d+\\.photos$/, 'Photos'],
-  [/\\.blocks\\.\\d+\\.photos\\.\\d+\\.caption$/, 'Caption (optional)'],
-  [/\\.blocks\\.\\d+\\.buttons$/, 'Buttons'],
-  [/^pages\\.\\d+\\.title$/, 'Page title'],
-  [/^pages\\.\\d+\\.intro$/, 'Opening line (optional)'],
-  [/^pages\\.\\d+\\.menuLabel$/, 'Shorter name for the menu (optional)'],
-  [/^pages\\.\\d+\\.inMenu$/, 'Show in the menu'],
-  [/^pages\\.\\d+\\.description$/, 'Short description for search engines (optional)'],
+  [/\.blocks\.\d+\.heading$/, 'Heading'],
+  [/\.blocks\.\d+\.lead$/, 'Short line under the heading'],
+  [/\.blocks\.\d+\.paragraphs$/, 'Paragraphs'],
+  [/\.blocks\.\d+\.text$/, 'Text'],
+  [/\.blocks\.\d+\.photo$/, 'Photo'],
+  [/\.blocks\.\d+\.side$/, 'Photo goes on the'],
+  [/\.blocks\.\d+\.button$/, 'Button'],
+  [/\.blocks\.\d+\.cards$/, 'Cards'],
+  [/\.blocks\.\d+\.cards\.\d+\.title$/, 'Title'],
+  [/\.blocks\.\d+\.cards\.\d+\.text$/, 'Text'],
+  [/\.blocks\.\d+\.cards\.\d+\.link$/, 'Link'],
+  [/\.blocks\.\d+\.rows$/, 'Rows'],
+  [/\.blocks\.\d+\.rows\.\d+\.title$/, 'Title'],
+  [/\.blocks\.\d+\.rows\.\d+\.detail$/, 'Detail'],
+  [/\.blocks\.\d+\.rows\.\d+\.year$/, 'Year or date'],
+  [/\.blocks\.\d+\.rows\.\d+\.href$/, 'Link (optional)'],
+  [/\.blocks\.\d+\.figures$/, 'Figures'],
+  [/\.blocks\.\d+\.figures\.\d+\.value$/, 'Number'],
+  [/\.blocks\.\d+\.figures\.\d+\.label$/, 'Label'],
+  [/\.blocks\.\d+\.figures\.\d+\.count$/, 'Count it by itself?'],
+  [/\.blocks\.\d+\.quote$/, 'Quote'],
+  [/\.blocks\.\d+\.who$/, 'Who said it'],
+  [/\.blocks\.\d+\.role$/, 'Their role (optional)'],
+  [/\.blocks\.\d+\.photos$/, 'Photos'],
+  [/\.blocks\.\d+\.photos\.\d+\.caption$/, 'Caption (optional)'],
+  [/\.blocks\.\d+\.buttons$/, 'Buttons'],
+  [/^pages\.\d+\.title$/, 'Page title'],
+  [/^pages\.\d+\.intro$/, 'Opening line (optional)'],
+  [/^pages\.\d+\.menuLabel$/, 'Shorter name for the menu (optional)'],
+  [/^pages\.\d+\.inMenu$/, 'Show in the menu'],
+  [/^pages\.\d+\.description$/, 'Short description for search engines (optional)'],
   [/^submitted$/, 'Submitted papers'],
   [/^terms$/, 'Terms you introduced'],
   [/^terms\.\d+\.term$/, 'Short name, like MINN'],
@@ -266,6 +270,25 @@ const join = (path, key) => (path ? path + '.' + key : String(key));
 
 /** Render the fields for one value at a content path. */
 export function renderNode(path, key, ctx, opts = {}) {
+  const el = renderNodeInner(path, key, ctx, opts);
+  // Each box knows which piece of content it edits, so a click in the live preview can find it.
+  if (el?.dataset && !el.dataset.path) el.dataset.path = path;
+  return el;
+}
+
+/** Unfold the list items on the way to a piece of content, so its box is drawn open. */
+export function openPath(path) {
+  const parts = String(path).split('.');
+  for (let i = 1; i < parts.length; i++) {
+    if (!/^\d+$/.test(parts[i])) continue;
+    const list = parts.slice(0, i).join('.');
+    if (!Array.isArray(at(list))) continue;
+    if (!expandedState.has(list)) expandedState.set(list, new Set());
+    expandedState.get(list).add(Number(parts[i]));
+  }
+}
+
+function renderNodeInner(path, key, ctx, opts = {}) {
   const value = at(path);
   if (SKIP.has(key) && !opts.force) return null;
   if (key === 'type' && /\.blocks\.\d+\.type$/.test(path)) return null; // a block's kind never changes
@@ -317,6 +340,12 @@ export function renderNode(path, key, ctx, opts = {}) {
       hint: HINTS[key] || (key === 'seeAll' || tokens.length ? 'Keep the words in curly brackets, like ' + (tokens[0] || '{n}') + ', exactly as they are. The website fills in the real number or name there.' : null),
     });
     if (tokens.length) wrap.append(warn);
+    const fig = /\.blocks\.\d+\.figures\.\d+\.value$/.test(path) ? path.replace(/\.value$/, '') : null;
+    if (fig) {
+      const note = h('span', { class: 'f-hint count-note', role: 'status', dataset: { countNote: fig } });
+      wrap.append(note);
+      figureNote(fig, note);
+    }
     const total = countFor(path, app.draft);
     if (total) {
       const note = h('span', { class: 'f-hint count-note', role: 'status' });
@@ -398,7 +427,12 @@ function selectField(path, label, value, choices, ctx) {
   const list = choices.some(([v]) => v === value) ? choices : [[value, value || 'None'], ...choices];
   for (const [v, l] of list) sel.append(h('option', { value: v }, l));
   sel.value = value;
-  sel.addEventListener('change', () => put(path, sel.value, ctx));
+  sel.addEventListener('change', () => {
+    put(path, sel.value, ctx);
+    const fig = path.replace(/\.count$/, '');
+    const note = path.endsWith('.count') && document.querySelector('[data-count-note="' + CSS.escape(fig) + '"]');
+    if (note) figureNote(fig, note);
+  });
   const wrap = h('div', { class: 'f' }, h('label', { class: 'f-label', for: id }, label), sel);
   const key = path.split('.').at(-1);
   if (HINTS[key]) wrap.append(h('span', { class: 'f-hint' }, HINTS[key]));
@@ -485,6 +519,14 @@ export async function replacePhoto(objPath, srcKey, file, ctx, done) {
   }
 }
 
+/** Under a figure in a Numbers block: what it counts right now, or a reminder that it can count by itself. */
+function figureNote(fig, note) {
+  const f = at(fig) || {};
+  const v = f.count ? countValue(f.count, app.draft) : null;
+  note.textContent = v != null ? 'Counts by itself: ' + v + ' right now (' + countWhat(f.count).replace(/ \(.*\)$/, '').toLowerCase() + '). It goes up by itself. What you type here is not shown.'
+    : 'Or let it count by itself: pick what to count under Count it by itself?';
+}
+
 /* ------------------------------------------------------------- numbers */
 
 function numbersEditor(path, label, ctx) {
@@ -529,7 +571,7 @@ function numbersEditor(path, label, ctx) {
     };
     val.addEventListener('input', showCount);
     showCount();
-    const row = h('div', { class: 'numrow' }, val, lab,
+    const row = h('div', { class: 'numrow', dataset: { path: p } }, val, lab,
       h('div', null, h('label', { class: 'switch-row' }, sw, mode), rule ? null : h('span', { class: 'f-hint', id: modeId + '-why' }, 'Nothing to count this from yet')), counted);
     if ('sub' in n) {
       const sub = textField({ label: 'Small line under it', value: n.sub || '', check: true, oninput: (v) => put(join(p, 'sub'), v, ctx) });

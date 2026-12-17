@@ -638,3 +638,4 @@ html.a-big .pe-wrap.with-preview { grid-template-columns: minmax(440px, 1.25fr) 
 @media (prefers-reduced-motion: reduce) { .room-box { transition: none; } }
 .numrow .count-note { grid-column: 1 / -1; margin: 0; }
 .count-note { color: #2f4f86; }
+.pick-flash { outline: 3px solid #A6192E; outline-offset: 6px; border-radius: 6px; transition: outline-color 1.2s; }

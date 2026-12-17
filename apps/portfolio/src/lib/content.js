@@ -97,6 +97,17 @@ async function readSupabase(cfg) {
  *    so a new field inside list items must have a safe default where it is read.
  */
 export const MIGRATIONS = {
+  // Version 5 to 6: each figure in a Numbers block can count by itself (count names what it counts).
+  5: (c) => {
+    const walk = (o) => {
+      if (!o || typeof o !== 'object') return;
+      if (Array.isArray(o)) { o.forEach(walk); return; }
+      if (Array.isArray(o.blocks)) for (const b of o.blocks) if (b?.type === 'numbers' && Array.isArray(b.figures)) for (const f of b.figures) if (f && typeof f === 'object' && !('count' in f)) f.count = '';
+      for (const v of Object.values(o)) if (v && typeof v === 'object') walk(v);
+    };
+    walk(c);
+    return c;
+  },
   // Version 1 to 2 (December 2026): the Research page drops "How we work" and "How we model",
   // and its four area blocks become one editable list of research areas.
   1: (c) => {

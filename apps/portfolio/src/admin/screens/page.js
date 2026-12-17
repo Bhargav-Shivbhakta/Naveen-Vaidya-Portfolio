@@ -1,8 +1,8 @@
 // Page editor (AdminPage), for every page: sections with up, down and hide, and every field of the chosen section.
 import { h, getPath, toast } from '../ui.js';
 import { app, edit, publishAll, openPreview } from '../app.js';
-import { pageDef, orderedSections, isFixed } from '../pages-def.js';
-import { renderNode, renderObjectInto, labelFor, itemList } from '../fields.js';
+import { pageDef, orderedSections, isFixed, PAGES } from '../pages-def.js';
+import { renderNode, renderObjectInto, labelFor, itemList, openPath } from '../fields.js';
 import { BLOCK_KINDS, BLOCK_GUIDES, newBlock } from '../../lib/blocks-def.js';
 import { livePreview } from '../live-preview.js';
 
@@ -128,13 +128,50 @@ export default {
     let preview = null;
     const wrap = h('div', { class: 'pe-wrap' });
     const previewBtn = h('button', { type: 'button', class: 'btn', 'aria-pressed': 'false' });
+    // He clicked something in the preview: open its section here and put the cursor in the box that holds those words.
+    // Put the cursor in the box for one piece of content, or the nearest box around it, and flash it.
+    const focusPath = (path) => {
+      // The box for that exact piece of content, or the nearest one around it.
+      let hit = null;
+      if (path) {
+        const parts = path.split('.');
+        for (let n = parts.length; n > 0 && !hit; n--) {
+          const box = panel.querySelector('[data-path="' + CSS.escape(parts.slice(0, n).join('.')) + '"]');
+          if (box) hit = (path.endsWith('.value') && box.matches('.numrow') ? box.querySelector('input') : null) || box.querySelector('input:not([type="file"]):not([type="search"]), textarea, select, button.ph-btn') || box;
+        }
+      }
+      const target = hit || panel.querySelector('h2');
+      target.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (hit) {
+        hit.focus?.({ preventScroll: true });
+        const box = hit.closest('.f, .numrow') || hit;
+        box.classList.add('pick-flash');
+        setTimeout(() => box.classList.remove('pick-flash'), 1800);
+      } else panel.querySelector('h2')?.focus?.();
+    };
+    const pickFromPreview = ({ sectionId, text, src, chrome }) => {
+      const found = findSection(pageId, { sectionId, text, src, chrome });
+      if (!found) { toast('Could not tell which part that is. Pick it in the list of sections.'); return; }
+      if (found.screen) { toast('Papers are kept under ' + found.name + '. Opening it.'); navigate(found.screen); return; }
+      if (found.pageId !== pageId) {
+        toast('That is edited on ' + found.pageName + '. Opening it.');
+        if (found.path) openPath(found.path);
+        navigate('#/page/' + found.pageId + '?section=' + encodeURIComponent(found.sectionId) + (found.path ? '&at=' + encodeURIComponent(found.path) : ''));
+        return;
+      }
+      if (found.path) openPath(found.path);
+      selected[pageId] = found.sectionId;
+      drawList();
+      drawPanel();
+      focusPath(found.path);
+    };
     const setPreviewOn = (on) => {
       showPreview = on;
       try { localStorage.setItem('nv-live-preview', on ? 'on' : 'off'); } catch { /* fine */ }
       previewBtn.textContent = on ? 'Hide live preview' : 'Show live preview';
       previewBtn.setAttribute('aria-pressed', String(on));
       wrap.classList.toggle('with-preview', on);
-      if (on && !preview && def.file) { preview = livePreview(def.file); wrap.append(preview.el); preview.show(selected[pageId]); }
+      if (on && !preview && def.file) { preview = livePreview(def.file, pickFromPreview); wrap.append(preview.el); preview.show(selected[pageId]); }
       if (!on && preview) { preview.destroy(); preview.el.remove(); preview = null; }
     };
     previewBtn.addEventListener('click', () => setPreviewOn(!showPreview));
@@ -155,7 +192,7 @@ export default {
       const note = def.name + ': ' + s.name;
       const ctx = { note };
       const blockType = s.block ? getPath(app.draft, s.paths[0])?.type : null;
-      panel.append(h('h2', { id: 'pe-sec-h', class: 'a-h2-serif' }, s.name),
+      panel.append(h('h2', { id: 'pe-sec-h', class: 'a-h2-serif', tabindex: '-1' }, s.name),
         blockType ? guideBox(blockType) : h('p', { class: 'a-help' }, s.help || 'Change any of these. The live preview shows the result, and visitors see it after you press Publish changes.'));
       if (hiddenList().includes(s.id)) panel.append(h('p', { class: 'note note-warn' }, 'This section is hidden on your website. Press Show in the list to bring it back.'));
       if (!isFixed(pageId, s, app.draft) && def.hiddenPath) panel.append(roomControl(s, def, pageId));
@@ -211,7 +248,8 @@ export default {
     setPreviewOn(showPreview && window.innerWidth >= 1100);
     obs.observe(view.parentNode || document.body, { childList: true, subtree: true });
     view.refresh = () => { drawList(); drawPanel(); };
-    if (params.section) setTimeout(() => panel.querySelector('h2')?.scrollIntoView({ block: 'start' }));
+    if (params.at) setTimeout(() => focusPath(params.at));
+    else if (params.section) setTimeout(() => panel.querySelector('h2')?.scrollIntoView({ block: 'start' }));
   },
 };
 
@@ -320,4 +358,60 @@ function roomControl(s, def, pageId) {
   return h('div', { class: 'room' }, h('h3', { class: 'room-h' }, 'Room on the page'),
     h('p', { class: 'a-help' }, 'Drag the edge of the box to make this section bigger or smaller, or press a size.'),
     track, h('div', { class: 'room-chips' }, ...chips), help);
+}
+
+/**
+ * Which editor section holds what he clicked in the preview: the section whose content has those
+ * exact words (or that photo) wins, first on this page, then on the other pages. The part of the
+ * page he clicked in breaks ties.
+ */
+const norm = (v) => String(v ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+function strings(v, path, out = []) {
+  if (typeof v === 'string' || typeof v === 'number') out.push([path, String(v)]);
+  else if (Array.isArray(v)) v.forEach((x, i) => strings(x, path + '.' + i, out));
+  else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) strings(x, path + '.' + k, out);
+  return out;
+}
+function score(values, want, src) {
+  let best = 0, at = null;
+  const file = src ? decodeURIComponent(String(src).split('?')[0]).replace(/^(\.\.\/)+|^\.\//, '') : '';
+  for (const [where, raw] of values) {
+    const v = norm(raw);
+    const was = best;
+    if (!v) continue;
+    if (file && (v === norm(file) || norm(file).endsWith(v.replace(/^(\.\.\/)+|^\.\//, '')) || v.endsWith(norm(file)))) best = Math.max(best, 120);
+    if (!want) continue;
+    if (v === want) best = Math.max(best, 100);
+    else if (want.length >= 4 && v.includes(want)) best = Math.max(best, 60 + 20 * (want.length / v.length));
+    else if (v.length >= 6 && want.includes(v)) best = Math.max(best, 50 * (v.length / want.length));
+    if (best > was) at = where;
+  }
+  return { n: best, at };
+}
+function findSection(pageId, { sectionId, text, src, chrome }) {
+  const want = norm(text);
+  const ids = [pageId, ...Object.keys(PAGES).filter((x) => x !== pageId)];
+  let top = null;
+  for (const id of ids) {
+    const def = pageDef(id, app.draft);
+    if (!def) continue;
+    for (const s of orderedSections(id, app.draft)) {
+      const r = score(s.paths.flatMap((p) => strings(getPath(app.draft, p), p)), want, src);
+      const n = r.n;
+      if (!n) continue;
+      const bonus = (id === pageId ? 5 : 0) + (id === pageId && s.id === sectionId ? 10 : 0) + (chrome && /header|footer|university/.test(s.id) ? 8 : 0);
+      if (!top || n + bonus > top.n) top = { n: n + bonus, pageId: id, pageName: def.name, sectionId: s.id, path: r.at };
+    }
+    if (top && top.pageId === pageId && top.n >= 100) break;
+  }
+  if (!(top && top.n >= 100) && want.length >= 12) {
+    const papers = strings(app.draft.publications || [], 'publications').concat(strings(app.draft.submitted || [], 'submitted'));
+    const r = score(papers, want, '');
+    const i = /^publications\.(\d+)\./.exec(r.at || '');
+    if (r.n >= 60 && (!top || r.n > top.n)) return { screen: '#/publications' + (i ? '?paper=' + i[1] : ''), name: 'Papers' };
+  }
+  if (top && top.n >= 30) return top;
+  const here = orderedSections(pageId, app.draft);
+  const own = here.find((x) => x.id === sectionId);
+  return own ? { pageId, sectionId: own.id } : null;
 }

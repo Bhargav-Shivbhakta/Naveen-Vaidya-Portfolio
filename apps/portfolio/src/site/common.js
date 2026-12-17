@@ -1,5 +1,6 @@
 // Shared helpers for the public pages: settings, header, footer, menu, tabs, lists.
 import '../styles/base.css';
+import { useContent } from '../lib/counts.js';
 import { getContent } from '../lib/content.js';
 
 export { getContent };
@@ -247,6 +248,7 @@ function wireCopy(root) {
  */
 export async function boot({ active, footer = true } = {}) {
   const c = await getContent();
+  useContent(c);
   applySettings(c);
   const head = document.getElementById('site-header');
   if (head) { head.innerHTML = renderHeader(c, active); wireMenu(head); }

@@ -1,6 +1,7 @@
 // Shared parts of the DiMoLab pages: header, footer, side menu, section order and the data helpers
 // that keep counts, alumni and stories up to date by themselves.
 import '../styles/lab.css';
+import { useContent } from '../lib/counts.js';
 import { getContent, applySettings, esc, url, icon, scrollSpy, isPlaceholder, customPages, pageHref } from './common.js';
 import { arrange as arrangeAll } from './blocks.js';
 
@@ -165,6 +166,7 @@ export function wireRail() {
 /** Load content, draw header and footer. Returns content. */
 export async function bootLab(active, opts = {}) {
   const c = await getContent();
+  useContent(c);
   applySettings(c);
   document.body.classList.add('lab-page');
   const head = document.getElementById('lab-header');
