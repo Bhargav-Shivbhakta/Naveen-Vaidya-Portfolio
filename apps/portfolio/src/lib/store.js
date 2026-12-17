@@ -374,6 +374,18 @@ const backend = mode === 'supabase' ? supa : demo;
 // it ships in the public code, and demo edits stay in the visitor's own browser anyway.
 export const DEMO_LOGIN = { email: 'nvaidya@sdsu.edu', password: 'DiMoLab2026' };
 
+/** Whether Continue with Google is turned on in Supabase (Authentication, Sign In / Providers). */
+export async function googleEnabled() {
+  if (mode !== 'supabase') return true;
+  try {
+    const r = await fetch(URL_ENV.replace(/\/$/, '') + '/auth/v1/settings', { headers: { apikey: KEY_ENV } });
+    if (!r.ok) return false;
+    return !!(await r.json())?.external?.google;
+  } catch {
+    return false;
+  }
+}
+
 export async function signIn(method = 'google', email = OWNER_EMAIL_DEFAULT, password = '') {
   if (mode === 'demo') {
     if (method === 'password' && (email.trim().toLowerCase() !== DEMO_LOGIN.email || password !== DEMO_LOGIN.password)) {
