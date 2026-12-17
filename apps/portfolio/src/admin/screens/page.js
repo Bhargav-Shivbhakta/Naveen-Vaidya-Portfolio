@@ -4,6 +4,7 @@ import { app, edit, publishAll, openPreview } from '../app.js';
 import { pageDef, orderedSections, isFixed } from '../pages-def.js';
 import { renderNode, renderObjectInto, labelFor, itemList } from '../fields.js';
 import { BLOCK_KINDS, newBlock } from '../../lib/blocks-def.js';
+import { livePreview } from '../live-preview.js';
 
 const selected = {};
 const ADD = '__add';
@@ -121,9 +122,29 @@ export default {
         h('div', { class: 'blk-kinds' }, ...BLOCK_KINDS.map((k) => h('button', { type: 'button', class: 'blk-kind', onclick: () => addBlock(k.type) }, h('span', { class: 'n' }, k.name), h('span', { class: 's' }, k.about)))));
     };
 
+    // The live preview beside the editor. He can hide it, and the choice is remembered.
+    let showPreview = true;
+    try { showPreview = localStorage.getItem('nv-live-preview') !== 'off'; } catch { /* keep it on */ }
+    let preview = null;
+    const wrap = h('div', { class: 'pe-wrap' });
+    const previewBtn = h('button', { type: 'button', class: 'btn', 'aria-pressed': 'false' });
+    const setPreviewOn = (on) => {
+      showPreview = on;
+      try { localStorage.setItem('nv-live-preview', on ? 'on' : 'off'); } catch { /* fine */ }
+      previewBtn.textContent = on ? 'Hide live preview' : 'Show live preview';
+      previewBtn.setAttribute('aria-pressed', String(on));
+      wrap.classList.toggle('with-preview', on);
+      if (on && !preview && def.file) { preview = livePreview(def.file); wrap.append(preview.el); preview.show(selected[pageId]); }
+      if (!on && preview) { preview.destroy(); preview.el.remove(); preview = null; }
+    };
+    previewBtn.addEventListener('click', () => setPreviewOn(!showPreview));
+    const unwatch = () => { if (!document.body.contains(wrap)) { preview?.destroy(); obs.disconnect(); } };
+    const obs = new MutationObserver(unwatch);
+
     const drawPanel = () => {
       const secs = orderedSections(pageId, app.draft);
       panel.replaceChildren();
+      preview?.show(selected[pageId]);
       if (selected[pageId] === ADD) { drawPicker(); return; }
       const s = secs.find((x) => x.id === selected[pageId]);
       if (!s) {
@@ -175,14 +196,18 @@ export default {
           h('h1', { class: 'a-h1' }, def.name),
           h('p', { class: 'a-lede' }, def.blocksPath ? 'Every word, number, photo and button on this page is here. Move sections up or down, hide one, or add a block.' : 'Every word, number, photo and button on this page is here. Move sections up or down, or hide one.')),
         h('div', { class: 'a-head-actions' },
-          h('button', { type: 'button', class: 'btn', onclick: () => openPreview(def.file) }, 'Preview'),
+          previewBtn,
+          h('button', { type: 'button', class: 'btn', onclick: () => openPreview(def.file) }, 'Open preview in a new tab'),
           h('button', { type: 'button', class: 'btn btn-primary', onclick: () => publishAll(def.name + ': published changes') }, 'Publish changes'))),
       pageId === 'news' ? h('p', { class: 'a-help' }, 'To add a news item with a photo, use ', h('a', { href: '#/news?new=1' }, 'Add a news item'), '.') : null,
       pageId === 'lab-publications' ? h('p', { class: 'a-help' }, 'To add papers, attach PDFs or check Crossref for new ones, go to ', h('a', { href: '#/publications' }, 'Publications'), '.') : null,
       pageId === 'lab-join' ? h('p', { class: 'a-help' }, 'Requests people send arrive in ', h('a', { href: '#/join-requests' }, 'Join requests'), '.') : null,
-      h('div', { class: 'pe' }, listBox, panel)].filter(Boolean));
+      wrap].filter(Boolean));
+    wrap.append(h('div', { class: 'pe' }, listBox, panel));
     drawList();
     drawPanel();
+    setPreviewOn(showPreview && window.innerWidth >= 1100);
+    obs.observe(view.parentNode || document.body, { childList: true, subtree: true });
     view.refresh = () => { drawList(); drawPanel(); };
     if (params.section) setTimeout(() => panel.querySelector('h2')?.scrollIntoView({ block: 'start' }));
   },

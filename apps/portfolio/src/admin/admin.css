@@ -506,3 +506,51 @@ dl.meta-list dd { margin: 0; color: var(--a-muted); overflow-wrap: anywhere; }
 .pg-name { font-weight: 600; font-size: 17px; color: var(--a-ink); }
 .pg-acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 @media (max-width: 700px) { .pg-row { flex-direction: column; align-items: flex-start; } }
+
+/* Moving items in a list: drag handle, Move to picker, search */
+.drag-grip { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; min-height: 52px; margin-left: 4px; color: var(--a-muted); font-size: 22px; cursor: grab; touch-action: none; user-select: none; border-radius: 6px; }
+.drag-grip:hover { background: #F2F0EA; color: var(--a-ink); }
+.item.dragging { opacity: .55; outline: 2px dashed var(--a-red); }
+.item.drop-before { box-shadow: 0 -4px 0 0 var(--a-red); }
+.item.drop-after { box-shadow: 0 4px 0 0 var(--a-red); }
+.item.just-moved { outline: 3px solid var(--a-red); outline-offset: 2px; transition: outline-color 1.2s; }
+.move-to { flex: none; min-height: 44px; }
+.move-panel { display: grid; gap: 10px; padding: 14px 16px 16px; border-top: 1px solid var(--a-line); background: #FBFAF7; }
+.move-panel select { max-width: 520px; }
+.move-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.list-find-row { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; flex-wrap: wrap; }
+.list-find { max-width: 360px; }
+@media (max-width: 560px) { .move-to { padding: 0 10px; } }
+.hist-actions { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.discard-box { margin: 0 0 24px; padding: 16px 18px; border: 1px solid var(--a-line); border-radius: 8px; background: #FFFFFF; max-width: 640px; }
+
+/* Live preview beside the page editor */
+.pe-wrap.with-preview { display: grid; grid-template-columns: minmax(400px, 1fr) minmax(0, 1.15fr); gap: 24px; align-items: start; }
+.pe-wrap.with-preview .pe { grid-template-columns: minmax(0, 1fr); }
+.livep { position: sticky; top: 16px; display: block; width: 100%; min-width: 0; overflow: hidden; }
+.livep-stage, .livep-bar { width: 100%; box-sizing: border-box; }
+.livep-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--a-rule); font-size: 16px; }
+.livep-state { color: var(--a-muted); font-size: 15px; }
+.livep-sizes { margin-left: auto; display: inline-flex; border: 1px solid var(--a-line); border-radius: 8px; overflow: hidden; }
+.livep-size { min-height: 40px; padding: 0 14px; border: 0; background: #FFFFFF; font: inherit; font-size: 15px; cursor: pointer; color: var(--a-ink); }
+.livep-size[aria-pressed="true"] { background: var(--a-ink); color: #FFFFFF; }
+.livep-stage { position: relative; height: calc(100vh - 170px); min-height: 420px; overflow: hidden; background: #E9E6DF; }
+.livep-frame { position: absolute; top: 0; left: 0; border: 0; background: #FFFFFF; transform-origin: 0 0; }
+.livep-note { margin: 0; padding: 8px 14px; border-top: 1px solid var(--a-rule); }
+@media (max-width: 1099px) { .pe-wrap.with-preview { grid-template-columns: minmax(0, 1fr); } .livep { position: static; } .livep-stage { height: 70vh; } }
+
+/* Folding groups in the side menu */
+.a-nav-fold { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 10px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 16px; font-weight: 600; color: rgba(255,255,255,.88); text-align: left; cursor: pointer; }
+.a-nav-fold:hover { background: rgba(255,255,255,.07); color: #FFFFFF; }
+.a-nav-fold .chev { display: inline-block; width: 14px; transition: transform .15s; }
+.a-nav-fold[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.a-nav ul[hidden] { display: none; }
+.a-nav-fold + ul a.a-nav-item { padding-left: 34px; }
+/* The editing panel is narrower beside the live preview: rows stack when there is little room. */
+.pe-panel { container-type: inline-size; }
+@container (max-width: 640px) {
+  .numrow { grid-template-columns: minmax(0, 1fr); }
+  .numrow .sub-field { grid-column: auto; }
+}
+/* Long names wrap instead of being cut off, so he always sees whose row it is. */
+.item-toggle .ttl { white-space: normal; overflow: visible; text-overflow: clip; }

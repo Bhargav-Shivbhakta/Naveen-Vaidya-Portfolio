@@ -56,7 +56,7 @@ export function pinActive(item, listPath) {
 
 export function itemTitle(item) {
   if (!item || typeof item !== 'object') return String(item ?? '');
-  const t = item.title || item.name || item.label || item.text || item.venue || item.outlet || item.degree || item.code || item.shortTitle || item.id || 'Item';
+  const t = item.title || item.name || item.label || item.text || item.venue || item.outlet || item.degree || item.code || item.shortTitle || item.many || item.one || item.id || 'Item';
   const extra = item.code && item.title ? item.code + ', ' + item.title : null;
   return String(extra || t).replace(/\n/g, ' ');
 }

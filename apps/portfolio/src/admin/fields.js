@@ -93,6 +93,7 @@ const HINTS = {
   pdf: 'Optional. Upload or link a PDF, and the paper shows a Download PDF link.',
 };
 const PATH_LABELS = [
+  [/^lab\.people\.groups$/, 'Groups, in the order they show on the page'],
   [/^contact\.page\.form$/, 'Message rules'],
   [/^contact\.page\.form\.minChars$/, 'Fewest characters in a message'],
   [/^contact\.page\.form\.maxChars$/, 'Most characters in a message'],
@@ -493,11 +494,24 @@ export function itemList(path, key, label, ctx, { addAtTop } = {}) {
   const topFirst = addAtTop ?? ['honors', 'positions', 'education', 'talks', 'press', 'highlights', 'latest', 'grants', 'courses', 'mentoring', 'rows', 'service'].includes(key);
   if (!expandedState.has(path)) expandedState.set(path, new Set());
   const open = expandedState.get(path);
+  let filter = '';
 
   const draw = (focusSel) => {
     wrap.replaceChildren(h('div', { class: 'f-label', id: lblId }, label, h('span', { class: 'a-muted', style: { fontWeight: 400 } }, ' (' + (at(path) || []).length + ')')));
     const arr = at(path) || [];
+    // Long lists get a search box, so one person or paper is found without scrolling.
+    if (arr.length > 8) {
+      const findId = nextId('find');
+      const find = h('input', { id: findId, class: 'input list-find', type: 'search', value: filter, placeholder: 'Type a name or word', autocomplete: 'off' });
+      find.addEventListener('input', () => {
+        filter = find.value;
+        const q = filter.trim().toLowerCase();
+        wrap.querySelectorAll('.items > .item').forEach((el) => { el.hidden = !!q && !el.dataset.title.includes(q); });
+      });
+      wrap.append(h('div', { class: 'list-find-row' }, h('label', { for: findId, class: 'a-small' }, 'Find in this list'), find));
+    }
     const items = h('div', { class: 'items' });
+    const q = filter.trim().toLowerCase();
     arr.forEach((item, i) => {
       const p = join(path, i);
       const bodyId = nextId('ib');
@@ -509,10 +523,15 @@ export function itemList(path, key, label, ctx, { addAtTop } = {}) {
       const toggle = h('button', { type: 'button', class: 'item-toggle', 'aria-expanded': String(isOpen), 'aria-controls': bodyId, dataset: { i } },
         h('span', { class: 'chev', 'aria-hidden': 'true' }, '›'), h('span', { class: 'ttl' }, itemTitle(item) || 'New ' + one), tags);
       toggle.addEventListener('click', () => { if (open.has(i)) open.delete(i); else open.add(i); draw('[data-i="' + i + '"]'); });
-      const head = h('div', { class: 'item-head' }, toggle,
+      const grip = h('span', { class: 'drag-grip', title: 'Drag to move', 'aria-hidden': 'true' }, '⠿');
+      grip.addEventListener('pointerdown', (e) => startDrag(e, i));
+      const head = h('div', { class: 'item-head' }, arr.length > 1 ? grip : null, toggle,
+        arr.length > 2 ? h('button', { type: 'button', class: 'btn btn-sm move-to', 'aria-label': 'Move to: ' + (itemTitle(item) || one), onclick: () => moveMenu(i) }, 'Move to') : null,
         h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Move up: ' + itemTitle(item), disabled: i === 0, onclick: () => move(i, -1) }, '↑'),
         h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Move down: ' + itemTitle(item), disabled: i === arr.length - 1, onclick: () => move(i, 1) }, '↓'));
-      const box = h('div', { class: 'item' }, head);
+      const title = (itemTitle(item) || '').toLowerCase();
+      const box = h('div', { class: 'item', dataset: { title, i } }, head);
+      if (q && !title.includes(q)) box.hidden = true;
       if (isOpen) {
         const body = h('div', { class: 'item-body', id: bodyId });
         const fields = h('div', { class: 'fields' });
@@ -536,6 +555,91 @@ export function itemList(path, key, label, ctx, { addAtTop } = {}) {
     wrap.append(items, h('button', { type: 'button', class: 'btn btn-sm add-btn', style: { marginTop: '12px' }, onclick: add }, '+ Add ' + one));
     if (focusSel) wrap.querySelector(focusSel)?.focus();
   };
+  /** Put item `from` at position `to` (both counted from 0, in the list before the move). */
+  const moveTo = (from, to) => {
+    const arr = at(path) || [];
+    to = Math.max(0, Math.min(arr.length - 1, to));
+    if (to === from) return;
+    const wasOpen = open.has(from);
+    const title = itemTitle(arr[from]);
+    edit((dr) => { const a = getPath(dr, path); const [x] = a.splice(from, 1); a.splice(to, 0, x); }, ctx.note);
+    open.clear();
+    if (wasOpen) open.add(to);
+    draw();
+    const moved = wrap.querySelectorAll('.items > .item')[to];
+    moved?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    moved?.classList.add('just-moved');
+    setTimeout(() => moved?.classList.remove('just-moved'), 1600);
+    moved?.querySelector('.item-toggle')?.focus({ preventScroll: true });
+    toast('Moved “' + title.slice(0, 50) + '” to place ' + (to + 1) + ' of ' + arr.length + '.', {
+      action: 'Undo',
+      onAction: () => { edit((dr) => { const a = getPath(dr, path); const [x] = a.splice(to, 1); a.splice(from, 0, x); }, ctx.note); open.clear(); draw(); },
+    });
+  };
+
+  /** A picker: To the top, After <each other item>, To the bottom. */
+  const moveMenu = (i) => {
+    const arr = at(path) || [];
+    const box = wrap.querySelectorAll('.items > .item')[i];
+    if (!box || box.querySelector('.move-panel')) { box?.querySelector('.move-panel select')?.focus(); return; }
+    const selId = nextId('mv');
+    const sel = h('select', { id: selId, class: 'input' },
+      h('option', { value: '' }, 'Choose a place'),
+      i > 0 ? h('option', { value: '0' }, 'To the top of the list') : null,
+      arr.map((x, j) => (j === i || j === i - 1 ? null : h('option', { value: String(j < i ? j + 1 : j) }, 'After ' + (itemTitle(x) || 'item ' + (j + 1))))),
+      i < arr.length - 1 ? h('option', { value: String(arr.length - 1) }, 'To the bottom of the list') : null);
+    const go = h('button', { type: 'button', class: 'btn btn-sm btn-primary' }, 'Move here');
+    const cancel = h('button', { type: 'button', class: 'btn btn-sm' }, 'Cancel');
+    const panel = h('div', { class: 'move-panel' }, h('label', { for: selId, class: 'f-label' }, 'Where should “' + (itemTitle(arr[i]) || one) + '” go?'), sel, h('div', { class: 'move-actions' }, go, cancel));
+    go.addEventListener('click', () => { if (sel.value !== '') moveTo(i, Number(sel.value)); else sel.focus(); });
+    sel.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } if (e.key === 'Escape') cancel.click(); });
+    cancel.addEventListener('click', () => { panel.remove(); box.querySelector('.move-to')?.focus(); });
+    box.querySelector('.item-head').after(panel);
+    sel.focus();
+  };
+
+  /** Drag by the ⠿ handle, with a mouse, a pen or a finger. */
+  const startDrag = (e, from) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    const rows = [...wrap.querySelectorAll('.items > .item')];
+    const me = rows[from];
+    const grip = e.currentTarget;
+    grip.setPointerCapture?.(e.pointerId);
+    me.classList.add('dragging');
+    let to = from;
+    let scrollTimer = null;
+    const mark = (y) => {
+      to = from;
+      let best = Infinity;
+      rows.forEach((r, j) => {
+        if (r.hidden) return;
+        const b = r.getBoundingClientRect();
+        const d = Math.abs(y - (b.top + b.height / 2));
+        if (d < best) { best = d; to = j; }
+      });
+      rows.forEach((r, j) => { r.classList.toggle('drop-before', j === to && to < from); r.classList.toggle('drop-after', j === to && to > from); });
+    };
+    const onMove = (ev) => {
+      mark(ev.clientY);
+      clearInterval(scrollTimer);
+      const edge = 80;
+      if (ev.clientY < edge) scrollTimer = setInterval(() => { window.scrollBy(0, -18); mark(ev.clientY); }, 30);
+      else if (ev.clientY > window.innerHeight - edge) scrollTimer = setInterval(() => { window.scrollBy(0, 18); mark(ev.clientY); }, 30);
+    };
+    const onUp = () => {
+      clearInterval(scrollTimer);
+      grip.removeEventListener('pointermove', onMove);
+      grip.removeEventListener('pointerup', onUp);
+      grip.removeEventListener('pointercancel', onUp);
+      rows.forEach((r) => r.classList.remove('dragging', 'drop-before', 'drop-after'));
+      moveTo(from, to);
+    };
+    grip.addEventListener('pointermove', onMove);
+    grip.addEventListener('pointerup', onUp);
+    grip.addEventListener('pointercancel', onUp);
+  };
+
   const shiftOpen = (fn) => { const next = new Set([...open].map(fn).filter((x) => x >= 0)); open.clear(); next.forEach((x) => open.add(x)); };
   const move = (i, d) => {
     edit((dr) => { const a = getPath(dr, path); [a[i], a[i + d]] = [a[i + d], a[i]]; }, ctx.note);
