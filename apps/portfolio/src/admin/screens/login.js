@@ -57,15 +57,15 @@ export default {
     const signedOutForm = () => {
       box.replaceChildren(
         h('h1', null, 'Sign in'),
-        h('p', null, 'Use the account the website already knows. Only Naveen Vaidya can sign in here.'));
+        h('p', null, 'Use the account the website already knows. Only the owner and the editors he has added can sign in here.'));
       if (user && !owner) {
-        box.append(h('p', { class: 'note note-warn', role: 'alert' }, 'You are signed in as ' + user.email + ', which is not the owner of this website. Sign out and use the owner account.'),
+        box.append(h('p', { class: 'note note-warn', role: 'alert' }, 'You are signed in as ' + user.email + ', which is not the owner or an editor of this website. Sign out and use the owner account.'),
           h('button', { type: 'button', class: 'login-btn', onclick: async () => { await store.signOut(); app.user = null; navigate('#/login'); } }, 'Sign out'));
         return;
       }
       if (store.mode === 'demo') { passwordForm(); return; }
       const google = h('button', { type: 'button', class: 'login-btn' }, googleIcon(), 'Continue with Google');
-      const sdsu = h('button', { type: 'button', class: 'login-btn red' }, lockIcon(), 'Continue with SDSU account');
+      const sdsu = h('button', { type: 'button', class: 'login-btn red' }, lockIcon(), 'Continue with email');
       google.addEventListener('click', async () => {
         try {
           google.disabled = true;
@@ -85,6 +85,8 @@ export default {
         }
         emailForm();
       });
+      google.hidden = true; // shown once Supabase says Google is turned on
+      store.googleEnabled().then((on) => { google.hidden = !on; });
       box.append(google, sdsu,
         h('div', { class: 'login-note' }, 'On a new device you will get a one time code by email. You stay signed in for 30 days on your own computer and phone.'));
     };
@@ -113,7 +115,7 @@ export default {
     };
 
     const emailForm = () => {
-      const email = textField({ label: 'Your SDSU email', value: store.OWNER_EMAIL_DEFAULT, type: 'email', autocomplete: 'email' });
+      const email = textField({ label: 'Your email', value: '', type: 'email', autocomplete: 'email' });
       const send = h('button', { type: 'submit', class: 'login-btn red' }, 'Email me a sign in link');
       const form = h('form', { class: 'fields' }, email, send,
         h('button', { type: 'button', class: 'btn-link', onclick: signedOutForm }, 'Back'));
@@ -129,7 +131,7 @@ export default {
           toast(err.message || 'Could not send the link.', { kind: 'err' });
         }
       });
-      box.replaceChildren(h('h1', null, 'Sign in'), h('p', null, 'We will email you a link. Only the owner of this website can sign in.'), form);
+      box.replaceChildren(h('h1', null, 'Sign in'), h('p', null, 'We will email you a link. Use the owner email or an editor email added in Supabase.'), form);
       email.control.focus();
     };
 
