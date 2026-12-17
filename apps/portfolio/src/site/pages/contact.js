@@ -2,6 +2,7 @@
 import '../../styles/contact.css';
 import { arrange } from '../blocks.js';
 import { boot, esc, url, isExternal, shown } from '../common.js';
+import { HONEYPOT, isBot, linkCount, EMAIL, waitLeft, markSent, waitWords, clampNum } from '../form-guard.js';
 
 // store.js belongs to the admin agent. Load it only if it exists so this page builds either way.
 const storeModules = import.meta.glob('../../lib/store.js');
@@ -50,12 +51,20 @@ function field(f, prefix) {
   const ph = f.placeholder ? ` placeholder="${esc(f.placeholder)}"` : '';
   const control = f.type === 'select'
     ? `<select id="${id}" name="${f.k}"><option value="">Choose one</option>${f.options.map((o) => `<option>${esc(o)}</option>`).join('')}</select>`
-    : `<input id="${id}" name="${f.k}" type="${f.type || 'text'}"${ph}${f.inputmode ? ` inputmode="${f.inputmode}"` : ''}>`;
+    : `<input id="${id}" name="${f.k}" type="${f.type || 'text'}" maxlength="${f.type === 'url' ? 300 : 200}"${ph}${f.inputmode ? ` inputmode="${f.inputmode}"` : ''}>`;
   return `<div class="fld${f.wide ? ' wide' : ''}"><label for="${id}">${esc(f.label)}</label>${control}</div>`;
+}
+
+// The message rules, from Contact, Message rules in the editor.
+function rules(c) {
+  const r = c.contact?.page?.form || {};
+  const max = clampNum(r.maxChars, 100, 5000, 2000);
+  return { min: Math.min(clampNum(r.minChars, 1, 1000, 20), max), max, links: clampNum(r.maxLinks, 1, 50, 3), wait: clampNum(r.minutesBetween, 1, 1440, 2) * 60000 };
 }
 
 function render(c) {
   const ct = c.contact || {}, pg = ct.page || {}, l = c.links || {}, p = c.person || {};
+  const R = rules(c);
   const email = (ct.emails || [])[0];
   const dl = [
     email && ['Email', `<a href="mailto:${esc(email)}">${esc(email)}</a>`],
@@ -94,18 +103,19 @@ ${left}
 <fieldset class="topics-fs"><legend>What is this about? ${REQ}<span class="sr-only"> (required)</span></legend>
 <div class="topics">${topics}</div><p class="err" id="err-topic" hidden>Choose what your message is about.</p></fieldset>
 <div class="fgrid">
-<div class="fld"><label for="f-name">Full name ${REQ}</label><input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="err-name"><span class="err" id="err-name" hidden>Enter your name.</span></div>
-<div class="fld"><label for="f-email">Email ${REQ}</label><input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="err-email"><span class="err" id="err-email" hidden>Enter an email address like name@university.edu.</span></div>
-<div class="fld"><label for="f-org">University or organization</label><input id="f-org" name="org" type="text" autocomplete="organization"></div>
-<div class="fld"><label for="f-role">Your role</label><input id="f-role" name="role" type="text" placeholder="e.g. Undergraduate, Professor, Reporter"></div>
+<div class="fld"><label for="f-name">Full name ${REQ}</label><input id="f-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="err-name"><span class="err" id="err-name" hidden>Enter your name.</span></div>
+<div class="fld"><label for="f-email">Email ${REQ}</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" spellcheck="false" required aria-describedby="err-email"><span class="err" id="err-email" hidden>Enter an email address like name@university.edu.</span></div>
+<div class="fld"><label for="f-org">University or organization</label><input id="f-org" name="org" type="text" autocomplete="organization" maxlength="200"></div>
+<div class="fld"><label for="f-role">Your role</label><input id="f-role" name="role" type="text" maxlength="120" placeholder="e.g. Undergraduate, Professor, Reporter"></div>
 </div>
 ${extras}
 <div class="fstack">
-<div class="fld"><label for="f-subject">Subject ${REQ}</label><input id="f-subject" name="subject" type="text" required aria-describedby="err-subject"><span class="err" id="err-subject" hidden>Add a short subject.</span></div>
-<div class="fld"><label for="f-message" class="lab-row"><span>Message ${REQ}</span><span class="count" aria-hidden="true"><span class="n">0</span> / 2000</span></label><textarea id="f-message" name="message" rows="7" maxlength="2000" required aria-describedby="err-message"></textarea><span class="err" id="err-message" hidden>Please write a little more so I can give you a proper reply.</span></div>
+<div class="fld"><label for="f-subject">Subject ${REQ}</label><input id="f-subject" name="subject" type="text" maxlength="200" required aria-describedby="err-subject"><span class="err" id="err-subject" hidden>Add a short subject.</span></div>
+<div class="fld"><label for="f-message" class="lab-row"><span>Message ${REQ}</span><span class="count" aria-hidden="true"><span class="n">0</span> / ${R.max}</span></label><textarea id="f-message" name="message" rows="7" maxlength="${R.max}" required aria-describedby="err-message"></textarea><span class="err" id="err-message" hidden>Please write a little more so I can give you a proper reply.</span></div>
 <label class="agree"><input type="checkbox" name="agree" aria-describedby="err-agree" required><span>I agree that my details are used only to reply to this message. ${REQ}</span></label>
 <span class="err" id="err-agree" hidden>Please tick the box so I can keep your message.</span>
 </div>
+${HONEYPOT}
 <p class="err send-err" role="alert" hidden></p>
 <div class="f-foot"><span class="m">${REQ} Required</span><button type="submit" class="btn btn-primary send">Send message</button></div>
 </form>
@@ -127,6 +137,9 @@ function wire(c, root) {
   const form = root.querySelector('.c-form');
   const sent = root.querySelector('.sent');
   const topics = c.contact?.page?.topics || [];
+  const R = rules(c);
+  const msgErr = root.querySelector('#err-message');
+  const shortMsg = msgErr.textContent;
   const show = (id, on) => { const el = root.querySelector('#' + id); el.hidden = !on; };
   const mark = (input, bad) => { input.setAttribute('aria-invalid', String(bad)); };
   const count = root.querySelector('.count .n');
@@ -146,7 +159,10 @@ function wire(c, root) {
     e.preventDefault();
     const v = (k) => (form.elements[k]?.value || '').trim();
     const topic = form.querySelector('input[name="topic"]:checked')?.value || '';
-    const errs = { topic: !topic, name: !v('name'), email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')), subject: !v('subject'), message: v('message').length < 20, agree: !form.elements.agree.checked };
+    const body = v('message');
+    const tooManyLinks = linkCount(body + ' ' + v('subject')) > R.links;
+    msgErr.textContent = body.length >= R.min && tooManyLinks ? (R.links === 1 ? 'Please keep it to one web link.' : `Please keep it to ${R.links} web links or fewer.`) : shortMsg;
+    const errs = { topic: !topic, name: v('name').length < 2, email: !EMAIL.test(v('email')), subject: !v('subject'), message: body.length < R.min || tooManyLinks, agree: !form.elements.agree.checked };
     Object.entries(errs).forEach(([k, bad]) => { show('err-' + k, bad); if (k !== 'topic' && form.elements[k]) mark(form.elements[k], bad); });
     const first = Object.keys(errs).find((k) => errs[k]);
     if (first) {
@@ -156,8 +172,20 @@ function wire(c, root) {
     const t = topics.find((x) => x.id === topic) || {};
     const fields = {};
     root.querySelectorAll(`.extra[data-topic="${topic}"] [name]`).forEach((el) => { if (el.value.trim()) fields[el.closest('.fld').querySelector('label').textContent.trim()] = el.value.trim(); });
-    const btn = form.querySelector('.send'); btn.disabled = true;
+    const btn = form.querySelector('.send');
     const sendErr = form.querySelector('.send-err'); sendErr.hidden = true;
+    const firstName = v('name').split(/\s+/)[0] || 'you';
+    const done = () => {
+      sent.querySelector('.sent-text').textContent = `Thank you, ${firstName}. Your message about ${t.about || 'your question'} has been sent, and the reply will come to ${v('email')}.`;
+      form.hidden = true; sent.hidden = false; sent.focus();
+    };
+    if (isBot(form)) { done(); return; } // a program filled the hidden field
+    const wait = waitLeft('contact', R.wait);
+    if (wait) {
+      sendErr.textContent = `You sent a message a moment ago. Please wait ${waitWords(wait)} before you send another.`;
+      sendErr.hidden = false; return;
+    }
+    btn.disabled = true;
     try {
       await deliver({ topic: t.label || topic, name: v('name'), email: v('email'), org: v('org'), role: v('role'), fields, subject: v('subject'), body: v('message') });
     } catch (err) {
@@ -165,9 +193,8 @@ function wire(c, root) {
       sendErr.hidden = false; btn.disabled = false; return;
     }
     btn.disabled = false;
-    const firstName = v('name').split(/\s+/)[0] || 'you';
-    sent.querySelector('.sent-text').textContent = `Thank you, ${firstName}. Your message about ${t.about || 'your question'} has been sent, and the reply will come to ${v('email')}.`;
-    form.hidden = true; sent.hidden = false; sent.focus();
+    markSent('contact');
+    done();
   });
 
   root.querySelector('.again').addEventListener('click', () => {

@@ -21,9 +21,13 @@ Redirect 301 /join.html /dimolab/join.html
   <FilesMatch "\.(js|css|woff2)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "\.(html|txt|xml)$">
+  <FilesMatch "\.(html|txt|xml|json)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
+  # The editor on GitHub Pages reads this small file to tell whether this site is up to date.
+  <Files "version.json">
+    Header set Access-Control-Allow-Origin "*"
+  </Files>
 </IfModule>
 
 # Never serve hidden files such as .git or .env.

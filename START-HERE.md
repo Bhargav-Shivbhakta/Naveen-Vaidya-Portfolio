@@ -64,9 +64,16 @@ This is the safe place to explore. Nothing you do here can break the real site.
 
 ---
 
-## Part B. Put it online at nvaidya.sdsu.edu
+## Part B. Put it online
 
-The website lives on RohanCP, SDSU's web hosting, in the `public_html` folder that holds the current site. GitHub keeps the code and builds a ready-to-upload folder. Supabase keeps the content you edit in the editor, so editing never needs an upload.
+There are two copies of the same website, and both use the same content.
+
+| Copy | Address | What it is for |
+| --- | --- | --- |
+| Working copy | `https://dimolab.github.io/Naveen-Vaidya-Portfolio/` | Built by GitHub after every change. You finish the site and edit it here first. Search engines are told to skip it |
+| Official site | `https://nvaidya.sdsu.edu/` | On RohanCP, in `public_html`. You upload a ready-made folder when the site is finished, and again whenever the code changes |
+
+Supabase keeps the content you edit, so a change you publish in either editor shows on both copies at once, with no upload.
 
 You do each step once. Passwords stay in your own accounts. Nobody else needs them, and they never go into the code.
 
@@ -76,12 +83,12 @@ Your copy is at **github.com/DiMoLab/Naveen-Vaidya-Portfolio**. Give Bhargav acc
 
 ### B2. Create the online database
 
-Follow [apps/portfolio/supabase/README.md](apps/portfolio/supabase/README.md) from step 1 to step 6. It takes about 20 minutes and is free with no payment card. Two settings use the RohanCP address.
+Follow [apps/portfolio/supabase/README.md](apps/portfolio/supabase/README.md) from step 1 to step 6. It takes about 20 minutes and is free with no payment card. In **Authentication**, **URL Configuration**:
 
-- **Authentication**, **URL Configuration**, **Site URL**: `https://nvaidya.sdsu.edu/admin/`
-- **Redirect URLs**: the same address
+- **Site URL**: `https://nvaidya.sdsu.edu/admin/`
+- **Redirect URLs**: both editor addresses, `https://nvaidya.sdsu.edu/admin/` and `https://dimolab.github.io/Naveen-Vaidya-Portfolio/admin/`
 
-Running `schema.sql` creates everything both sites need: the live and draft copies with History, the Messages inbox, the Join requests inbox with private CV storage, and folders for photos and paper PDFs. The owner email is `nvaidya@sdsu.edu`. Only that address can change the site or read messages, requests and CVs.
+Running `schema.sql` creates everything both sites need: the live and draft copies with History, the Messages inbox, the Join requests inbox, and folders for photos and paper PDFs. The owner email is `nvaidya@sdsu.edu`. Only that address can change the site or read messages and requests.
 
 ### B3. Add the two public keys to GitHub
 
@@ -92,13 +99,16 @@ In GitHub, open **Settings**, **Secrets and variables**, **Actions**, **New repo
 
 Never paste the **service_role** key or the database password anywhere.
 
-### B4. Build the website folder
+### B4. Turn on the working copy and build
 
-1. Open **Actions**. If GitHub asks, press **I understand my workflows, go ahead and enable them**.
-2. Open **Build, test and deploy**, press **Run workflow**, keep **main**, and press **Run workflow** again.
-3. Wait about five minutes for the green check. It checks the rules, the writing, the database security and every page, then builds the folder.
+1. In GitHub, open **Settings**, **Pages**, and under **Source** choose **GitHub Actions**.
+2. Open **Actions**. If GitHub asks, press **I understand my workflows, go ahead and enable them**.
+3. Open **Build, test and deploy**, press **Run workflow**, keep **main**, and press **Run workflow** again.
+4. Wait about five minutes for the green check. It checks the rules, the writing, the database security and every page, then publishes the working copy and builds the folder for RohanCP.
 
-The folder is then always at this link:
+The working copy is now at `https://dimolab.github.io/Naveen-Vaidya-Portfolio/`, and its editor at `/admin/`. Sign in there with your SDSU email, finish the content, and publish. When everything looks right, move on to B5.
+
+The folder for RohanCP is always at this link, and the editor's Dashboard has a **Download website files** button for it:
 
 **https://github.com/DiMoLab/Naveen-Vaidya-Portfolio/releases/download/website/nvaidya-website.zip**
 
@@ -111,7 +121,7 @@ The folder is then always at this link:
 
 ### B6. Upload the new website
 
-1. Download `nvaidya-website.zip` from the link in B4.
+1. Download `nvaidya-website.zip` from the editor's Dashboard (**Download website files**) or the link in B4.
 2. In File Manager, open `public_html` and press **Upload**. Choose `nvaidya-website.zip` and wait for 100 percent.
 3. Back in `public_html`, select `nvaidya-website.zip`, press **Extract**, keep the folder as `/public_html`, and press **Extract Files**. Allow it to replace existing files.
 4. Delete `nvaidya-website.zip` from `public_html`.
@@ -142,7 +152,7 @@ Everything happens in the editor at `/admin/`. You never need Terminal again.
 | Show where an alumnus went | Open the person, switch on **Show in Where our alumni went** and fill **Where they are now** |
 | Post a story or award | DiMoLab, News |
 | Add a paper or attach its PDF | DiMoLab, Publications. **Check for new papers** looks up your ORCID record |
-| Read join requests and CVs | Join requests. Set a status and reply from there |
+| Read join requests | Join requests. Set a status and reply from there |
 | Read contact messages | Messages |
 | Undo a mistake | History, then **Undo** next to the change |
 
@@ -152,9 +162,9 @@ Everything happens in the editor at `/admin/`. You never need Terminal again.
 
 Words, photos, people, papers, pages and themes change in the editor and show at once, with no upload. Only changes to the code (by Bhargav, by you through an AI tool, or by anyone else) need an upload.
 
-1. The change is merged into `main` on GitHub, and **Actions** shows a green check.
-2. Download `nvaidya-website.zip` from the same link as in B4. It is always the newest version.
-3. Upload and extract it in `public_html` as in B6.
+1. The change is merged into `main` on GitHub, and **Actions** shows a green check. The working copy updates by itself.
+2. The editor's Dashboard says **A newer version is ready**. Press **Download website files**.
+3. Upload and extract it in `public_html` as in B6. The Dashboard then says your site is up to date.
 
 Uploading once a month also refreshes `llms.txt` and the sitemap, which describe your work to search engines and AI tools.
 

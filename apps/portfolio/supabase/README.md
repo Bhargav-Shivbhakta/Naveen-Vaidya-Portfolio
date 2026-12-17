@@ -40,8 +40,8 @@ Only that address can make changes. Anyone else who signs in sees nothing and ca
 2. Make sure **Email** is turned on. Turn off **Allow new users to sign up**, so strangers cannot make accounts.
 3. Open **Authentication**, then **Users**, press **Add user**, choose **Send invitation** and enter the owner email. Accept the invitation from your inbox.
 4. Open **Authentication**, then **URL Configuration**:
-   - **Site URL**: `https://<your GitHub user name>.github.io/Naveen-Vaidya-Portfolio/admin/`
-   - **Redirect URLs**: add the same address, and `http://localhost:5173/**` if someone works on the site on their computer.
+   - **Site URL**: `https://nvaidya.sdsu.edu/admin/`
+   - **Redirect URLs**: add both editor addresses, `https://nvaidya.sdsu.edu/admin/` and `https://dimolab.github.io/Naveen-Vaidya-Portfolio/admin/`, and `http://localhost:5173/**` if someone works on the site on their computer. The sign in link then brings you back to whichever copy of the editor you started from.
 
 ## 5. Turn on Continue with Google
 

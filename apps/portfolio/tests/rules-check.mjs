@@ -17,6 +17,7 @@ const files = execSync('git ls-files', { cwd: repo, encoding: 'utf8' }).split('\
 const SECRET = [
   [/sb_secret_[A-Za-z0-9_-]{10,}/, 'a Supabase secret key'],
   [/service_role["'\s]*[:=]\s*["']?eyJ/i, 'a Supabase service_role key'],
+  [/sb_secret_[A-Za-z0-9_-]{10,}/, 'a Supabase secret key'],
   [/eyJ[A-Za-z0-9_-]{20,}\.eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/, 'a signed token (JWT)'],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'a private key'],
   [/(ghp|gho|github_pat)_[A-Za-z0-9_]{20,}/, 'a GitHub token'],

@@ -61,8 +61,8 @@ const LABELS = {
   autoGraduations: 'Make a story for graduates by itself', autoYears: 'Years of automatic stories', paperTitle: 'Title of paper stories', gradTitle: 'Title of graduate stories',
   one: 'For one', many: 'For more than one', honorRoll: 'Honor roll', stay: 'Stay in touch', stayRail: 'Side menu name for Stay in touch', stories: 'Stories',
   tags: 'Kinds of story', section: 'Section on the News page', color: 'Color', tint: 'Light color', alsoNew: 'Also new heading', meet: 'Meet line ({names})',
-  form: 'Form', minChars: 'Fewest characters in the answer', maxChars: 'Most characters in the answer', cvMaxMB: 'Largest CV in MB',
-  cvRequiredFor: 'CV required for', undergradEmailDomain: 'Email ending required for undergraduates', daysBetween: 'Days before the same email can send again',
+  form: 'Form', minChars: 'Fewest characters in the answer', maxChars: 'Most characters in the answer', maxLinks: 'Most web links in the answer',
+  undergradEmailDomain: 'Email ending required for undergraduates', daysBetween: 'Days before the same email can send again',
   consent: 'Agreement line', levels: 'Choices', levelLabel: 'Question', thanks: 'Words in the thank you line', starts: 'Start choices', hours: 'Hour choices',
   skills: 'Skills', msPrograms: 'Master’s programs', only: 'Picks alone',
 };
@@ -93,6 +93,12 @@ const HINTS = {
   pdf: 'Optional. Upload or link a PDF, and the paper shows a Download PDF link.',
 };
 const PATH_LABELS = [
+  [/^contact\.page\.form$/, 'Message rules'],
+  [/^contact\.page\.form\.minChars$/, 'Fewest characters in a message'],
+  [/^contact\.page\.form\.maxChars$/, 'Most characters in a message'],
+  [/^contact\.page\.form\.maxLinks$/, 'Most web links in a message'],
+  [/^contact\.page\.form\.minutesBetween$/, 'Minutes before the same browser can send again'],
+  [/^lab\.join\.form\.daysBetween$/, 'Days before the same email or browser can send again'],
   [/^lab\.people\.list\.\d+\.featured$/, 'Show in Where our alumni went'],
   [/^lab\.news\.stories\.\d+\.featured$/, 'Feature at the top of the News page'],
   [/^lab\.news\.stories\.\d+\.pinned$/, 'Keep first in its section'],
@@ -256,7 +262,6 @@ export function renderNode(path, key, ctx, opts = {}) {
     return h('div', { class: 'switch-row' }, switchBtn({ checked: value, labelledby: id, onchange: (on) => put(path, on, ctx) }), h('span', { id }, label));
   }
   if (Array.isArray(value)) {
-    if (key === 'cvRequiredFor') return pathChecklist(path, label, ctx);
     if (isStatsList(value) && !/\.blocks\./.test(path)) return numbersEditor(path, label, ctx);
     if (value.every((x) => typeof x === 'string') && !value.some((x) => isPhotoString('', x))) return stringList(path, key, label, ctx);
     return itemList(path, key, label, ctx);
@@ -428,26 +433,6 @@ function numbersEditor(path, label, ctx) {
   });
   wrap.append(h('p', { class: 'a-help', style: { margin: '16px 0 0' } }, 'Counting by itself means the number goes up when you add a paper or a grant. Switch it off to type your own.'));
   return wrap;
-}
-
-/* ------------------------------------------------- who must attach a CV */
-
-/** Tick boxes for each way of joining, instead of typing their ids. */
-function pathChecklist(path, label, ctx) {
-  const paths = getPath(app.draft, 'lab.join.form.paths') || [];
-  const fs = h('fieldset', { class: 'group' }, h('legend', null, label));
-  paths.forEach((pt) => {
-    const id = nextId('cv');
-    const box = h('input', { type: 'checkbox', id, style: { width: '20px', height: '20px', accentColor: '#A6192E' } });
-    box.checked = (at(path) || []).includes(pt.id);
-    box.addEventListener('change', () => {
-      const cur = new Set(at(path) || []);
-      if (box.checked) cur.add(pt.id); else cur.delete(pt.id);
-      put(path, paths.map((x) => x.id).filter((x) => cur.has(x)), ctx);
-    });
-    fs.append(h('label', { for: id, style: { display: 'flex', gap: '10px', alignItems: 'center', minHeight: '44px', fontSize: '18px' } }, box, pt.label));
-  });
-  return fs;
 }
 
 /* ---------------------------------------------------------- string lists */

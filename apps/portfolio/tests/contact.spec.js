@@ -64,8 +64,32 @@ test.describe('contact form', () => {
     await expect(page.getByLabel(/Full name/)).toHaveValue('Test Visitor');
     await expect(page.getByLabel(/^Subject/)).toHaveValue('');
 
+    // A second message right away waits a few minutes.
+    await page.locator('label.topic').first().click();
+    await page.getByLabel(/^Subject/).fill('Second message');
+    await page.getByLabel(/^Message/).fill('This is a second message that is long enough to pass.');
+    await page.getByRole('checkbox').check();
+    await page.getByRole('button', { name: 'Send message' }).click();
+    await expect(page.locator('.send-err')).toContainText('Please wait');
+
     await signIn(page);
     await page.goto('admin/#/messages');
     await expect(page.locator('#view')).toContainText('Playwright test message');
+  });
+
+  test('spam rules: too many links, and the hidden field', async ({ page }) => {
+    await page.locator('label.topic').first().click();
+    await page.getByLabel(/Full name/).fill('Link Sender');
+    await page.getByLabel(/^Email/).fill('links@example.com');
+    await page.getByLabel(/^Subject/).fill('Offer');
+    await page.getByLabel(/^Message/).fill('Visit https://a.example https://b.example https://c.example https://d.example today.');
+    await page.getByRole('checkbox').check();
+    await page.getByRole('button', { name: 'Send message' }).click();
+    await expect(page.getByText('Please keep it to 3 web links or fewer.')).toBeVisible();
+    await page.getByLabel(/^Message/).fill('A message that a program wrote, long enough to pass the checks.');
+    await page.locator('input[name="website"]').evaluate((el) => { el.value = 'filled'; });
+    await page.getByRole('button', { name: 'Send message' }).click();
+    await expect(page.getByRole('heading', { name: 'Message sent' })).toBeVisible();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nv-messages') || '[]').some((m) => m.name === 'Link Sender'))).toBe(false);
   });
 });

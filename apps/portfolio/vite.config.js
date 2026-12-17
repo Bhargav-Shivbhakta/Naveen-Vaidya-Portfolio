@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
-import { discovery } from './tools/discovery.js';
+import { discovery, OFFICIAL_URL } from './tools/discovery.js';
 
 // GitHub Pages serves the repo at /Naveen-Vaidya-Portfolio/. Set BASE=/ for a custom domain.
 const base = process.env.BASE ?? '/Naveen-Vaidya-Portfolio/';
@@ -32,7 +32,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.crossref.org https://fonts.googleapis.com https://fonts.gstatic.com",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.crossref.org https://fonts.googleapis.com https://fonts.gstatic.com https://api.github.com https://nvaidya.sdsu.edu",
   "media-src 'self' https:",
   "frame-src 'none'",
   "object-src 'none'",
@@ -49,9 +49,26 @@ const securityHeaders = {
   ],
 };
 
+// Which version of the code this is. The editor compares it with the newest download on GitHub
+// and with the version on nvaidya.sdsu.edu, so the professor knows when to upload a new folder.
+const BUILD = {
+  commit: (process.env.GITHUB_SHA || 'local').slice(0, 7),
+  built: new Date().toISOString(),
+  repo: process.env.GITHUB_REPOSITORY || 'DiMoLab/Naveen-Vaidya-Portfolio',
+  official: OFFICIAL_URL,
+};
+const versionFile = {
+  name: 'version-file',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ commit: BUILD.commit, built: BUILD.built }) + '\n' });
+  },
+};
+
 export default defineConfig({
   base,
-  plugins: [securityHeaders, discovery({ base })],
+  plugins: [securityHeaders, discovery({ base }), versionFile],
+  define: { __NV_BUILD__: JSON.stringify(BUILD) },
   // Multi page site: unknown paths are 404s, as on GitHub Pages, instead of falling back to index.html.
   appType: 'mpa',
   build: {

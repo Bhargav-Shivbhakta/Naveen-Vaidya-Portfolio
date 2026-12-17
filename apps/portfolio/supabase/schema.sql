@@ -104,7 +104,7 @@ create policy "owner reads messages"   on public.messages for select using (publ
 create policy "owner updates messages" on public.messages for update using (public.is_owner()) with check (public.is_owner());
 create policy "owner deletes messages" on public.messages for delete using (public.is_owner());
 
--- Slow down floods: at most 20 messages a minute for the whole site.
+-- Slow down floods: at most 20 messages a minute for the whole site, and 5 an hour from one email.
 create or replace function public.messages_rate_limit()
 returns trigger
 language plpgsql
@@ -114,6 +114,9 @@ as $$
 begin
   if (select count(*) from public.messages where at > now() - interval '1 minute') >= 20 then
     raise exception 'Too many messages right now. Please try again in a minute.';
+  end if;
+  if new.email <> '' and (select count(*) from public.messages where lower(email) = lower(new.email) and at > now() - interval '1 hour') >= 5 then
+    raise exception 'You have sent several messages in the last hour. Please wait a little before you send another.';
   end if;
   new.at := now();
   new.read := false;
@@ -207,9 +210,7 @@ begin
   new.status := 'new';
   new.notes := '';
   new.email := lower(new.email);
-  if new.cv_path <> '' and new.cv_path <> (new.id::text || '.pdf') then
-    raise exception 'Invalid file name.';
-  end if;
+  new.cv_path := ''; -- visitors share a CV as a link; files are no longer accepted
   return new;
 end;
 $$;
@@ -220,31 +221,18 @@ create trigger join_requests_rules before insert on public.join_requests
 grant insert on public.join_requests to anon, authenticated;
 grant select, update, delete on public.join_requests to authenticated;
 
--- A CV may be stored only for a request sent in the last 10 minutes that names this file and has none yet.
-create or replace function public.cv_slot_open(file text)
-returns boolean
-language sql
-security definer
-stable
-set search_path = public
-as $$
-  select exists (
-    select 1 from public.join_requests r
-    where r.cv_path = file and r.at > now() - interval '10 minutes'
-      and not exists (select 1 from storage.objects o where o.bucket_id = 'cvs' and o.name = file)
-  );
-$$;
-grant execute on function public.cv_slot_open(text) to anon, authenticated;
+-- Visitors used to attach a CV file. They now share a link instead, so nobody but the owner
+-- can put a file in the cvs bucket. Older CVs stay private and readable by the owner only.
+drop policy if exists "anyone adds a cv" on storage.objects;
+drop function if exists public.cv_slot_open(text);
 
--- 8. Private CV storage (PDF only, 5 MB) ------------------------------------------------
+-- 8. Private CV storage for requests sent before CVs became links (PDF only, 5 MB) ------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('cvs', 'cvs', false, 5242880, array['application/pdf'])
 on conflict (id) do update set public = false, file_size_limit = 5242880, allowed_mime_types = array['application/pdf'];
 
-drop policy if exists "anyone adds a cv"    on storage.objects;
 drop policy if exists "owner reads cvs"     on storage.objects;
 drop policy if exists "owner removes cvs"   on storage.objects;
-create policy "anyone adds a cv"  on storage.objects for insert to anon, authenticated with check (bucket_id = 'cvs' and public.cv_slot_open(name));
 create policy "owner reads cvs"   on storage.objects for select to authenticated using (bucket_id = 'cvs' and public.is_owner());
 create policy "owner removes cvs" on storage.objects for delete to authenticated using (bucket_id = 'cvs' and public.is_owner());
 

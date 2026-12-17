@@ -16,7 +16,7 @@ The websites of Dr. Naveen K. Vaidya, Professor of Mathematics and Statistics at
 ## How it works
 
 - A static site, built with Vite from plain JavaScript and CSS, and hosted on RohanCP, SDSU's web hosting, at nvaidya.sdsu.edu. After every change GitHub builds a ready-to-upload folder, `nvaidya-website.zip`, under Releases.
-- Supabase holds the live content, drafts, History, contact messages, join requests, CVs, photos and paper PDFs. Row Level Security lets visitors read the published site and send forms, and lets only the owner do anything else.
+- Supabase holds the live content, drafts, History, contact messages, join requests, photos and paper PDFs. Row Level Security lets visitors read the published site and send forms, and lets only the owner do anything else.
 - Until the Supabase keys are added, the editor runs in demo mode and saves in the browser.
 - GitHub Actions checks every change (repository rules, writing rules, database security rules and browser tests at three screen sizes) before it builds the folder.
 

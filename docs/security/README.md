@@ -12,7 +12,7 @@ To report a problem, see [SECURITY.md](../../SECURITY.md).
 | Drafts and History | `site_content` row `draft`, table `history` | The owner only |
 | Contact messages | Table `messages` | The owner only |
 | Join requests | Table `join_requests` | The owner only |
-| CVs sent with join requests | Private storage bucket `cvs` | The owner only |
+| CVs sent with join requests before December 2026 | Private storage bucket `cvs` | The owner only. Visitors now share a CV as a link |
 | Photos and paper PDFs | Public buckets `photos` and `papers` | Everyone, as on the site |
 | The owner's sign in | Supabase Auth | The owner |
 
@@ -22,7 +22,7 @@ There is one owner. His address is stored in the table `settings` under `owner_e
 
 | Person | Can | Cannot |
 | --- | --- | --- |
-| Visitor | Read the published site. Send a contact message. Send a join request with one PDF CV | Read drafts, messages, requests, CVs or settings. Change anything |
+| Visitor | Read the published site. Send a contact message. Send a join request | Read drafts, messages, requests, CVs or settings. Change anything |
 | Someone signed in who is not the owner | The same as a visitor | Anything more. Signing up is turned off in Supabase |
 | The owner | Everything: edit and publish, read and answer messages and requests, upload and remove files | Nothing is blocked |
 
@@ -31,24 +31,26 @@ There is one owner. His address is stored in the table `settings` under `owner_e
 - Row Level Security is on for every table. `npm run check:rules` fails if a new table lacks it.
 - Visitors may only insert into `messages` and `join_requests`. They cannot read them back.
 - Field limits are enforced by the database, not only by the form. Names up to 120 characters, emails up to 200, message bodies 1 to 5,000, and the reason for joining up to 2,000.
-- Rate limits: at most 20 contact messages and 10 join requests a minute across the whole site.
+- Rate limits: at most 20 contact messages and 10 join requests a minute across the whole site, and at most 5 contact messages an hour from one email.
 - Join requests:
   - One request per email within the number of days the professor sets in the editor (Join the lab, Rules). The database reads that number from the published site, keeps it between 1 and 365, and uses 30 if it is missing.
   - The work link must start with `https://`.
   - The path must be undergraduate, master's or PhD.
   - The database sets the date, status and notes itself, so a sender cannot fake them.
-- CV uploads are PDF only, up to 5 MB, in a private bucket. A file can only be added for a request made in the last 10 minutes, under that request's own name, and only once.
+- Visitors cannot add any file. Join the lab asks for a link to a CV instead of a file, and the database clears any file name a request names. The private `cvs` bucket keeps older CVs for the owner only.
 - Photos: JPEG, PNG or WebP up to 10 MB. Paper PDFs: up to 20 MB. Only the owner can add or remove either.
 - `schema.sql` can be run again at any time. It updates rules without losing data.
 
 ## In the browser
+
+- **Form rules on the website.** Contact and Join the lab check required fields, lengths, the email format and the number of web links before sending, and carry a hidden field that only programs fill in. A browser can send one contact message every few minutes and one join request within the days the professor sets. He changes these numbers in the editor (Contact, Message rules, and Join the lab, Rules). The shared code is `src/site/form-guard.js`. These rules stop casual spam. The database rules above are the ones that cannot be skipped.
 
 - **Escaping.** Every value from the content is passed through `esc()` before it goes into a page, so text can never become code. `npm run check:rules` fails if a link or image in page code skips it.
 - **Safe links.** Every link and image path passes through `url()`, `linkAttrs()` or the DiMoLab `href()`. They allow only `https:`, `http:`, `mailto:`, `tel:`, image data and site paths. A `javascript:` link becomes harmless.
 - **Content Security Policy**, added to every page at build time in `vite.config.js`:
   - Scripts come only from the site itself. No inline scripts and no `eval`.
   - Styles come from the site and Google Fonts, and fonts from Google Fonts.
-  - Connections go only to Supabase, Crossref (Check for new papers) and Google Fonts.
+  - Connections go only to Supabase, Crossref (Check for new papers), Google Fonts, `api.github.com` (the Dashboard checks for the newest website folder) and `nvaidya.sdsu.edu` (the Dashboard reads `version.json` there). `.htaccess` lets any site read `version.json`, which holds only a commit number and a date.
   - No frames, no plugins, and forms post only to the site.
   - To allow a new outside service, add its exact host there, explain why in the pull request, and add it to this list.
 - **Embeds are off.** No YouTube or map frames. Videos are links that open in a new tab.
@@ -114,7 +116,7 @@ Undo the change in History. If the editor cannot be reached, revert the last pul
 - [ ] Sign ups off, owner invited, Site URL and Redirect URLs set to the live `/admin/` address
 - [ ] Two GitHub secrets added, the folder built and uploaded to `public_html`, and the yellow demo banner gone on the live editor
 - [ ] A backup of the old `public_html` downloaded and kept
-- [ ] A test message and a test join request reach the editor, and a CV downloads
+- [ ] A test message and a test join request reach the editor
 - [ ] From a private window, the draft, messages and CVs cannot be reached
 
 ## History of this document

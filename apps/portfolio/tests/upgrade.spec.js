@@ -44,3 +44,15 @@ test('missing parts come from the defaults, saved text stays', async ({ page }) 
   await page.goto('index.html');
   await expect(page.locator('main')).toContainText(seed.person.nameLines[1]);
 });
+
+test('a copy saved when Join the lab took CV files keeps its words and drops the file fields', async ({ page }) => {
+  const c = structuredClone(seed);
+  c.version = 3;
+  Object.assign(c.lab.join.form, { cvLabel: 'Your CV', cvMaxMB: 5, cvRequiredFor: ['phd'], cvChoose: 'Choose a PDF' });
+  c.lab.join.form.whyLabel = 'Saved question from the professor';
+  await page.addInitScript((x) => localStorage.setItem('nv-published', JSON.stringify(x)), c);
+  await page.goto('dimolab/join.html');
+  await expect(page.locator('label[for="why"]')).toContainText('Saved question from the professor');
+  await expect(page.locator('input[type="file"]')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText('Choose a PDF');
+});
