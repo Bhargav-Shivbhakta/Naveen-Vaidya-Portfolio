@@ -397,13 +397,45 @@ export async function signIn(method = 'google', email = OWNER_EMAIL_DEFAULT, pas
     return user;
   }
   const c = await sb();
-  const back = location.href.split('#')[0] + '#/dashboard';
+  // No # in the return address: Supabase adds ?code=… to it, and after a # the sign in code would
+  // be lost, so the editor would ask to sign in again. The editor opens the Dashboard by itself.
+  const back = location.origin + location.pathname;
+  if (method === 'password') {
+    const { data, error } = await c.auth.signInWithPassword({ email: String(email).trim(), password });
+    if (error) throw new Error(/invalid login/i.test(error.message) ? 'That email and password do not match. Check both, or set a new password.' : error.message);
+    const u = data?.user;
+    emit('auth');
+    return { email: u.email, name: u.user_metadata?.full_name || u.user_metadata?.name || u.email };
+  }
   if (method === 'google') {
     check(await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back, queryParams: { prompt: 'select_account' } } }));
     return null; // the browser leaves for Google
   }
   check(await c.auth.signInWithOtp({ email, options: { emailRedirectTo: back, shouldCreateUser: false } }));
   return { pending: true, email };
+}
+
+/** Email a link to choose a new password. It works for a first password too. */
+export async function sendPasswordReset(email) {
+  if (mode === 'demo') return;
+  const c = await sb();
+  check(await c.auth.resetPasswordForEmail(String(email).trim(), { redirectTo: location.origin + location.pathname + '?reset=1' }));
+}
+
+/** True after arriving from a password link, until a new password is saved. */
+export function wantsNewPassword() {
+  try {
+    if (/[?&]reset=1/.test(location.search)) sessionStorage.setItem('nv-reset', '1');
+    return sessionStorage.getItem('nv-reset') === '1';
+  } catch { return /[?&]reset=1/.test(location.search); }
+}
+
+/** Save a new password for the signed in person. */
+export async function setPassword(password) {
+  if (mode === 'demo') return;
+  const c = await sb();
+  check(await c.auth.updateUser({ password }));
+  try { sessionStorage.removeItem('nv-reset'); } catch { /* ignore */ }
 }
 
 export async function signOut() {
@@ -418,6 +450,8 @@ export async function currentUser() {
   const c = await sb();
   const { data } = await c.auth.getSession();
   const u = data?.session?.user;
+  // After the sign in link, take the one-time code out of the address bar.
+  if (u && /[?&](code|reset)=/.test(location.search)) { wantsNewPassword(); history.replaceState(null, '', location.pathname + (location.hash || '#/dashboard')); }
   if (!u) return null;
   return { email: u.email, name: u.user_metadata?.full_name || u.user_metadata?.name || u.email };
 }
