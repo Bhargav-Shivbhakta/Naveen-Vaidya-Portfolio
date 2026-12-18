@@ -51,7 +51,8 @@ Use `editor_email_2` and so on for more people, and `delete from public.settings
    - **Site URL**: `https://nvaidya.sdsu.edu/admin/`
    - **Redirect URLs**: add both editor addresses with two stars at the end, `https://nvaidya.sdsu.edu/admin/**` and `https://dimolab.github.io/Naveen-Vaidya-Portfolio/admin/**`. The stars matter, because the sign in link comes back with a code added, like `admin/?code=…`. Also add `http://localhost:5173/**` if someone works on the site on their computer. The sign in link then brings you back to whichever copy of the editor you started from.
 
-5. Open **Authentication**, then **Emails** (or **Email Templates**). Replace two templates so their links work in any browser and are not used up by email safety scanners, and so each email also carries a code that can be typed in instead:
+5. Email links and codes are off at first, and the sign in screen offers only email and password. To set a password, use **SQL Editor** (see START-HERE.md). Supabase lets you edit email templates only after you add your own mail sender under **Authentication**, **Emails**, **Set up SMTP**. After that, and after the templates below, turn the email options on: in GitHub, **Settings**, **Secrets and variables**, **Actions**, **Variables**, add `EMAIL_SIGN_IN` with the value `on`, then run the deploy again.
+6. Open **Authentication**, then **Emails** (or **Email Templates**). Replace two templates so their links work in any browser and are not used up by email safety scanners, and so each email also carries a code that can be typed in instead:
    - **Reset Password**. Subject `Choose your website password`. Message:
      ```html
      <h2>Choose your website password</h2>

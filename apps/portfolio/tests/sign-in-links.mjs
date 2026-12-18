@@ -5,7 +5,7 @@ import { execSync } from 'node:child_process';
 import os from 'node:os';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nv-signin-'));
-execSync(`npx vite build --outDir ${root}`, { stdio: 'ignore', env: { ...process.env, VITE_SUPABASE_URL: 'https://mockproj.supabase.co', VITE_SUPABASE_ANON_KEY: 'sb_publishable_mock' } });
+execSync(`npx vite build --outDir ${root}`, { stdio: 'ignore', env: { ...process.env, VITE_SUPABASE_URL: 'https://mockproj.supabase.co', VITE_SUPABASE_ANON_KEY: 'sb_publishable_mock', VITE_EMAIL_SIGN_IN: 'on' } });
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const srv = http.createServer((req, res) => {
   let u = decodeURIComponent(req.url.split('?')[0]).replace(/^\/Naveen-Vaidya-Portfolio/, '');
@@ -43,6 +43,15 @@ await p.getByRole('button', { name: 'I have a code from a password email' }).cli
 await p.getByLabel('Code from the email').fill('123456');
 await p.getByRole('button', { name: /Continue to choose a password/ }).click(); await p.waitForTimeout(2500);
 expectText('code from the email', await p.locator('.a-login-box').innerText(), 'Choose a password');
+// Without the email switch the screen offers email and password only.
+const root2 = fs.mkdtempSync(path.join(os.tmpdir(), 'nv-signin-'));
+execSync(`npx vite build --outDir ${root2}`, { stdio: 'ignore', env: { ...process.env, VITE_SUPABASE_URL: 'https://mockproj.supabase.co', VITE_SUPABASE_ANON_KEY: 'sb_publishable_mock', VITE_EMAIL_SIGN_IN: '' } });
+fs.cpSync(root2, root, { recursive: true });
+await p.goto('about:blank'); await p.goto(base + '#/login'); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await p.reload(); await p.waitForTimeout(1500);
+const plain = await p.locator('.a-login-box').innerText();
+expectText('password only, without email set up', plain, 'Ask the person who set up your account');
+if (/forgot your password\?$|Email me a sign in link|I have a code/m.test(plain.replace('Forgot your password? Ask', ''))) { failed++; console.log('FAIL email options still shown'); }
+fs.rmSync(root2, { recursive: true, force: true });
 await b.close(); srv.close();
 fs.rmSync(root, { recursive: true, force: true });
 if (failed) { console.log(failed + ' failed'); process.exit(1); }

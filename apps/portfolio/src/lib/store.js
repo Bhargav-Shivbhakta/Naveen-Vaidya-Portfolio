@@ -6,6 +6,8 @@ const URL_ENV = import.meta.env.VITE_SUPABASE_URL;
 const KEY_ENV = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 export const mode = URL_ENV && KEY_ENV ? 'supabase' : 'demo';
+/** Email links and codes on the sign in screen. On only when the site's own mail sender is set up in Supabase. Demo mode shows them. */
+export const emailSignIn = mode === 'demo' || import.meta.env.VITE_EMAIL_SIGN_IN === 'on';
 export const OWNER_EMAIL_DEFAULT = 'nvaidya@sdsu.edu';
 
 export const KEYS = {

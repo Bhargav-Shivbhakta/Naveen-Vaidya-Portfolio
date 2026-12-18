@@ -48,6 +48,8 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          # 'on' shows email links and codes on the sign in screen. Needs custom SMTP in Supabase.
+          VITE_EMAIL_SIGN_IN: ${{ vars.EMAIL_SIGN_IN }}
       - name: The build is connected to Supabase when the keys are set
         env:
           HAS_KEYS: ${{ secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_ANON_KEY != '' }}
@@ -114,6 +116,8 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL || 'https://nvaidya.sdsu.edu/' }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          # 'on' shows email links and codes on the sign in screen. Needs custom SMTP in Supabase.
+          VITE_EMAIL_SIGN_IN: ${{ vars.EMAIL_SIGN_IN }}
       - name: The download is connected to Supabase when the keys are set
         env:
           HAS_KEYS: ${{ secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_ANON_KEY != '' }}

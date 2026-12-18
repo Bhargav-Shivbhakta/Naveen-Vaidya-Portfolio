@@ -126,10 +126,15 @@ export default {
         try { google.disabled = true; await store.signIn('google'); } catch (x) { google.disabled = false; toast(x.message || 'Google sign in did not start.', { kind: 'err' }); }
       });
       store.googleEnabled().then((on) => { google.hidden = !on; });
+      // Email links and codes need the website's own mail sender in Supabase (custom SMTP).
+      // Until the owner sets that up and turns on VITE_EMAIL_SIGN_IN, the screen offers only the
+      // email and password, which always works.
       box.append(form,
-        h('p', { style: { margin: '18px 0 0' } }, h('button', { type: 'button', class: 'btn-link', onclick: resetForm }, 'First time here, or forgot your password?')),
-        h('p', { style: { margin: '8px 0 0' } }, h('button', { type: 'button', class: 'btn-link', onclick: emailForm }, 'Email me a sign in link instead')),
-        h('p', { style: { margin: '8px 0 18px' } }, h('button', { type: 'button', class: 'btn-link', onclick: () => { const a = email.control.value.trim(); if (!a) { toast('Type your email first, then press this again.', { kind: 'err' }); email.control.focus(); return; } codeForm(a, 'recovery'); } }, 'I have a code from a password email')),
+        ...(store.emailSignIn ? [
+          h('p', { style: { margin: '18px 0 0' } }, h('button', { type: 'button', class: 'btn-link', onclick: resetForm }, 'First time here, or forgot your password?')),
+          h('p', { style: { margin: '8px 0 0' } }, h('button', { type: 'button', class: 'btn-link', onclick: emailForm }, 'Email me a sign in link instead')),
+          h('p', { style: { margin: '8px 0 18px' } }, h('button', { type: 'button', class: 'btn-link', onclick: () => { const a = email.control.value.trim(); if (!a) { toast('Type your email first, then press this again.', { kind: 'err' }); email.control.focus(); return; } codeForm(a, 'recovery'); } }, 'I have a code from a password email')),
+        ] : [h('p', { class: 'f-hint', style: { margin: '18px 0' } }, 'Forgot your password? Ask the person who set up your account to reset it.')]),
         google);
       email.control.focus();
     };
